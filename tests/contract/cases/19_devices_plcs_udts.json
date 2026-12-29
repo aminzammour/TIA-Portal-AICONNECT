@@ -1,0 +1,26 @@
+{
+  "name": "project.list_devices, project.list_plc_software and udt.list",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "project.list_devices", "params": {} },
+      "expect": {
+        "ok": true,
+        "result_sorted": { "array": "/devices", "key": "path" },
+        "result_array_contains": { "/devices": [ { "path": "Devices/PLC_1", "name": "PLC_1" } ] }
+      }
+    },
+    {
+      "request": { "method": "project.list_plc_software", "params": {} },
+      "expect": { "ok": true, "result_array_contains": { "/plcs": [ { "name": "PLC_1" } ] } }
+    },
+    {
+      "request": { "method": "udt.list", "params": { "plc": "PLC_1" } },
+      "expect": {
+        "ok": true,
+        "result_sorted": { "array": "/udts", "key": "path" },
+        "result_array_contains": { "/udts": [ { "path": "PLC_1/PLC data types/UDT_Motor", "name": "UDT_Motor" } ] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+description = "Call of the fixture FC \"FC_Scale\" (Raw, Factor -> Scaled) from LAD"
+instructions = ["FC call"]
+expected = "pass"
+source = "real V21 corpus (\"Fc\"( x := ..., y => ... ))"
+
+[interface]
+input = ["raw : Real", "factor : Real"]
+output = ["scaled : Real"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    "FC_Scale"(
+        Raw := #raw,
+        Factor := #factor,
+        Scaled => #scaled
+    )
+END_RUNG
+"""

@@ -1,0 +1,32 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_78_branch_or_then_series" : Void
+    VAR_INPUT
+        start : Bool;
+        stop : Bool;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+        lamp : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #start )
+            wire#w1
+            I_Contact( #stop )
+            wire#w2
+            Coil( #q )
+        END_RUNG
+        RUNG wire#powerrail
+            Contact( #q )
+        END_RUNG wire#w1
+        RUNG wire#w2
+            Coil( #lamp )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

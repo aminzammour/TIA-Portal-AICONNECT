@@ -1,0 +1,53 @@
+{
+  "name": "tags.create_table / rename_table / delete_table; duplicate table is ALREADY_EXISTS; dry_run keeps the hash (AC-030, AC-032)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "tags.create_table", "params": { "plc": "PLC_1", "name": "T_Table" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "table": "PLC_1/PLC tags/T_Table" } }
+    },
+    {
+      "request": { "method": "tags.list_tables", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_len": { "/tables": 2 }, "result_sorted": { "array": "/tables", "key": "path" },
+        "result_array_contains": { "/tables": [ { "path": "PLC_1/PLC tags/T_Table", "tag_count": 0 } ] } }
+    },
+    {
+      "request": { "method": "tags.create_table", "params": { "plc": "PLC_1", "name": "T_Table" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.rename_table", "params": { "table": "PLC_1/PLC tags/T_Table", "new_name": "T_Table_Dry", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "tags.delete_table", "params": { "table": "PLC_1/PLC tags/T_Table", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.rename_table", "params": { "table": "PLC_1/PLC tags/T_Table", "new_name": "T_Table_Renamed" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "table": "PLC_1/PLC tags/T_Table_Renamed" } }
+    },
+    {
+      "request": { "method": "tags.create_tag", "params": { "table": "PLC_1/PLC tags/T_Table_Renamed", "name": "T_TableTag", "datatype": "Int", "address": "%MW140" } },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/T_Table_Renamed" } },
+      "expect": { "ok": true, "result_equals": { "tags": [ { "name": "T_TableTag", "datatype": "Int", "address": "%MW140" } ] } }
+    },
+    {
+      "request": { "method": "tags.delete_table", "params": { "table": "PLC_1/PLC tags/T_Table_Renamed" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "tags.list_tables", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_len": { "/tables": 1 } }
+    },
+    {
+      "request": { "method": "tags.delete_table", "params": { "table": "PLC_1/PLC tags/T_Table_Renamed" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

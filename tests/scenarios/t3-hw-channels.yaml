@@ -1,0 +1,102 @@
+# T3 scenario for the channels of a device item and their parameters (docs/worker-protocol.md section 6.10; AC-123)
+# through the MCP stdio path. Mode edit, edit strategy copy: every write goes to the working copy of the copied
+# fixture, which is discarded at the end (the original stays untouched).
+#
+# T2 (fake): runs as is via e2e_scenario.rs.
+# T3 (real, run by the orchestrator only; never while another job uses TIA): copy the fixture project folder to
+#   <scratch>\hwchan\Sample\, then
+#   tia-mcp e2e tests/scenarios/t3-hw-channels.yaml --worker <Worker.Vxx.exe> --project <scratch>\hwchan\Sample\Sample.ap21
+#     --allowed-root <scratch>\hwchan --mode edit --verbose
+# Type identifiers come from catalog_search at run time. Facts asserted (T3 V21 2026-12-14, docs/verified-facts.md):
+# an ET 200SP AQ 2xI ST has two analog output channels on its built-in sub item; OperatingType / OperatingRange /
+# ReactionToCpuStop are UInt64 codes named by the HW enums of the same name (default Current / Value4To20mA);
+# the module accepts Value0To20mA, refuses a voltage range, and hides the range while the channel is deactivated.
+{
+  "name": "t3-hw-channels",
+  "mode": "edit",
+  "edit_strategy": "copy",
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+
+    { "name": "catalog_search finds the IM 155-6 PN", "tool": "tia_hw",
+      "args": { "action": "catalog_search", "filter": "OrderNumber:6ES7 155-6AU01-0BN0/V4.2" },
+      "expect": { "ok": true },
+      "save": { "im_type": "/data/entries/0/type_identifier" } },
+    { "name": "create an ET 200SP station", "tool": "tia_hw",
+      "args": { "action": "create_device", "type_identifier": "${im_type}", "name": "T3CH_ET", "item_name": "T3CH_IM" },
+      "expect": { "ok": true } },
+    { "name": "catalog_search finds the AQ 2xI ST for the rack", "tool": "tia_hw",
+      "args": { "action": "catalog_search", "filter": "6ES7 135-6GB00-0BA1", "compatible_with": "Devices/T3CH_ET/Rack_0" },
+      "expect": { "ok": true, "data": { "entries": [ { "article_number": "6ES7 135-6GB00-0BA1", "type_name": "AQ 2xI ST" } ] } },
+      "save": { "aq_type": "/data/entries/0/type_identifier" } },
+    { "name": "plug the AQ module", "tool": "tia_hw",
+      "args": { "action": "plug_module", "parent": "Devices/T3CH_ET/Rack_0", "type_identifier": "${aq_type}", "name": "T3CH_AQ", "position": 1 },
+      "expect": { "ok": true, "data": { "path": "Devices/T3CH_ET/T3CH_AQ" } } },
+
+    { "name": "AC-123 list_channels on the station: two analog output channels, 4..20 mA current", "tool": "tia_hw",
+      "args": { "action": "list_channels", "path": "Devices/T3CH_ET" },
+      "expect": { "ok": true, "data": { "truncated": false, "channels": [
+        { "index": 0, "number": 0, "io_type": "output", "type": "analog",
+          "attributes": { "OperatingType": "Current", "OperatingRange": "Value4To20mA" } },
+        { "index": 1, "number": 1, "io_type": "output", "type": "analog",
+          "attributes": { "OperatingType": "Current", "OperatingRange": "Value4To20mA" } } ] } },
+      "save": { "ch_item": "/data/channels/0/item" } },
+    { "name": "AC-123 infos: OperatingRange is writable, its values are the members of HW.OperatingRange", "tool": "tia_hw",
+      "args": { "action": "list_channels", "path": "${ch_item}", "recursive": false, "infos": true },
+      "expect": { "ok": true, "data": { "channels": [ { "index": 0, "infos": [
+        { "name": "OperatingRange", "access": "readwrite", "value_enum": "OperatingRange",
+          "enum_values": [ "PlusMinus20mA", "Value0To20mA", "Value4To20mA" ] },
+        { "name": "Number", "access": "read" } ] } ] } } },
+    { "name": "AC-123 describe of the item shows its channels", "tool": "tia_hw",
+      "args": { "action": "describe", "path": "${ch_item}" },
+      "expect": { "ok": true, "data": { "channels": [ { "index": 0 }, { "index": 1 } ] } } },
+    { "name": "AC-123 channel 0 to 0..20 mA (class W, read back)", "tool": "tia_hw",
+      "args": { "action": "set_attributes", "path": "${ch_item}", "scope": "channel", "index": 0,
+                "values": [ { "name": "OperatingRange", "value": "Value0To20mA" } ] },
+      "expect": { "ok": true, "data": { "changed": true, "readback": { "OperatingRange": "Value0To20mA" } } } },
+    { "name": "AC-123 channel 0 reads 0..20 mA, channel 1 still 4..20 mA", "tool": "tia_hw",
+      "args": { "action": "list_channels", "path": "${ch_item}", "recursive": false },
+      "expect": { "ok": true, "data": { "channels": [
+        { "index": 0, "attributes": { "OperatingRange": "Value0To20mA" } },
+        { "index": 1, "attributes": { "OperatingRange": "Value4To20mA" } } ] } } },
+    { "name": "AC-123 a value that is not a member of HW.OperatingRange is refused", "tool": "tia_hw",
+      "args": { "action": "set_attributes", "path": "${ch_item}", "scope": "channel", "index": 0,
+                "values": [ { "name": "OperatingRange", "value": "FourToTwenty" } ] },
+      "expect": { "ok": false, "error_code": "VALIDATION_FAILED" } },
+    { "name": "AC-123 a member the current module refuses (voltage range): TIA rejected, nothing changed", "tool": "tia_hw",
+      "args": { "action": "set_attributes", "path": "${ch_item}", "scope": "channel", "index": 0,
+                "values": [ { "name": "OperatingRange", "value": "PlusMinus10V" } ] },
+      "expect": { "ok": false, "error_code": "VALIDATION_FAILED" } },
+    { "name": "the range is unchanged after the refusal", "tool": "tia_hw",
+      "args": { "action": "get_attributes", "path": "${ch_item}", "scope": "channel", "index": 0, "names": [ "OperatingRange" ] },
+      "expect": { "ok": true, "data": { "values": { "OperatingRange": "Value0To20mA" } } } },
+    { "name": "a read-only channel attribute is not writable", "tool": "tia_hw",
+      "args": { "action": "set_attributes", "path": "${ch_item}", "scope": "channel", "index": 0,
+                "values": [ { "name": "Number", "value": 5 } ] },
+      "expect": { "ok": false, "error_code": "UNSUPPORTED_BY_API" } },
+    { "name": "a channel index out of range", "tool": "tia_hw",
+      "args": { "action": "get_attributes", "path": "${ch_item}", "scope": "channel", "index": 7 },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+    { "name": "AC-123 deactivate channel 1 (OperatingType)", "tool": "tia_hw",
+      "args": { "action": "set_attributes", "path": "${ch_item}", "scope": "channel", "index": 1,
+                "values": [ { "name": "OperatingType", "value": "Deactivated" } ] },
+      "expect": { "ok": true, "data": { "readback": { "OperatingType": "Deactivated" } } } },
+    { "name": "a deactivated channel no longer reports a range", "tool": "tia_hw",
+      "args": { "action": "get_attributes", "path": "${ch_item}", "scope": "channel", "index": 1, "names": [ "OperatingRange" ] },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+
+    { "name": "discard the working copy", "tool": "tia_session", "args": { "action": "discard", "confirm": true },
+      "expect": { "ok": true, "data": { "reopened": true } } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean", "tia_pid": "${tia_pid}" } } },
+    { "name": "the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 15, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

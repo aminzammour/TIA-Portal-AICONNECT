@@ -1,0 +1,27 @@
+description = "TON on a multi-instance static (TON_TIME); IN from an operand, PT typed constant, ET to an output"
+instructions = ["TON"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (26_ton_fb: TON Version 1.0, Instance, time_type, pins IN/PT/ET); FBD wiring without power rail is the experiment"
+start = { golden = "lad/26_ton_fb" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "TON", version = "1.0", instance = { scope = "LocalVariable", path = ["T1"] }, template_values = [{ name = "time_type", kind = "Type", value = "Time" }] } }, inputs = [
+        { pin = "IN", endpoint = { operand = { local = { path = [{ name = "start" }] } } } },
+        { pin = "PT", endpoint = { operand = { typed = { value = "T#5s" } } } },
+    ], outputs = [
+        { pin = "ET", endpoint = { operand = { local = { path = [{ name = "elapsed" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["TON"]]

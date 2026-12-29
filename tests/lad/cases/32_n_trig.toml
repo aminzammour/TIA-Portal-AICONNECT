@@ -1,0 +1,18 @@
+description = "N_Trig on the RLO with an edge memory bit"
+instructions = ["N_Trig"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): N_Trig( edge memory ) then an element on its output"
+
+[interface]
+input = ["a : Bool"]
+in_out = ["edge_mem : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    N_Trig( #edge_mem )
+    Coil( #q )
+END_RUNG
+"""

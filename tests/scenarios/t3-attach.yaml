@@ -1,0 +1,70 @@
+# T3 attach scenario (AC-020 attach): two MCP sessions against one TIA Portal.
+#   main: launches TIA Portal WITH its user interface and opens the fixture project; keeps it running.
+#   b:    a second tia-mcp server (own worker) attaches to that pid, reads the project, disconnects and
+#         stops; detaching must leave TIA Portal and its open project untouched.
+#   main: still connected with the project open, then disconnects (closes the TIA it launched: the result
+#         must say closed=clean and the launched pid must be gone within 15 s, process_gone).
+# Sessions are a feature of the scenario runner ("session": "b", see crates/tia-mcp/src/scenario.rs);
+# this is simpler and more robust than a helper process in t3.ps1: the pid comes from the launch
+# response and every server is stopped by the runner, also on failure.
+#
+# T2 (fake): every fake worker is its own process with its own fake TIA list, so session b cannot see
+#   the pid launched by main: b attaches without pid to the fake's pre-existing process instead
+#   (fake_only), the cross-session steps are real_only.
+# T3 (real): scripts/t3.ps1 check attach-<Version>:
+#   tia-mcp e2e tests/scenarios/t3-attach.yaml --worker <Worker.Vxx.exe> --project <copy>\Sample.ap21
+#     --allowed-root <copy>
+#   It shows a TIA Portal window on the desktop while it runs (attach needs a running instance; a UI
+#   instance is the user-facing case). It attaches by pid only: never to a TIA the run did not launch.
+{
+  "name": "t3-attach",
+  "mode": "readonly",
+  "fixtures": ["Sample.ap21"],
+  "project": "${fixtures}/Sample.ap21",
+  "steps": [
+    { "name": "main: launch TIA Portal with UI", "tool": "tia_session", "args": { "action": "launch", "ui": true },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "main: open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "b: a bad timeout_s is refused before any attach", "session": "b",
+      "tool": "tia_session", "args": { "action": "attach", "timeout_s": 0 },
+      "expect": { "ok": false, "error_code": "VALIDATION_FAILED" } },
+    { "name": "b: the launched TIA is listed with its project", "session": "b", "real_only": true,
+      "tool": "tia_session", "args": { "action": "list_running" },
+      "expect": { "ok": true, "data": { "processes": [ { "pid": "${tia_pid}", "mode": "ui" } ] } } },
+    { "name": "b: attach to it by pid (timeout 120 s)", "session": "b", "real_only": true,
+      "tool": "tia_session", "args": { "action": "attach", "pid": "${tia_pid}", "timeout_s": 120 },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "attached", "tia_pid": "${tia_pid}",
+                  "project": { "name": "Sample" } } } },
+    { "name": "b: attach without pid (fake: its pre-existing process)", "session": "b", "fake_only": true,
+      "tool": "tia_session", "args": { "action": "attach", "timeout_s": 120 },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "attached" } } },
+    { "name": "b: project tree through the attached session", "session": "b", "real_only": true,
+      "tool": "tia_project", "args": { "action": "tree", "depth": 2 },
+      "expect": { "ok": true, "data": { "nodes": [ { "path": "Devices/PLC_1", "name": "PLC_1", "kind": "Device" } ] } } },
+    { "name": "b: blocks through the attached session", "session": "b", "real_only": true,
+      "tool": "tia_blocks", "args": { "action": "list", "plc": "PLC_1" },
+      "expect": { "ok": true, "data": { "blocks": [ { "name": "FB_Motor", "path": "PLC_1/Program blocks/Motors/FB_Motor" } ] } } },
+    { "name": "b: detach", "session": "b", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "detached" } } },
+    { "name": "b: no longer connected", "session": "b", "tool": "tia_session", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "connected": false } } },
+    { "name": "b: stop the second server", "session": "b", "shutdown": true },
+    { "name": "main: TIA Portal and the project survived the detach", "tool": "tia_session",
+      "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched", "tia_pid": "${tia_pid}",
+                  "project": { "name": "Sample" } } } },
+    { "name": "main: still readable", "tool": "tia_project", "args": { "action": "list_plc_software" },
+      "expect": { "ok": true, "data": { "plcs": [ { "name": "PLC_1" } ] } } },
+    { "name": "main: disconnect (closes the TIA it launched)", "tool": "tia_session", "fake_only": true,
+      "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean", "tia_pid": "${tia_pid}" } } },
+    { "name": "main: disconnect closes the UI TIA it launched via its main window (Dispose does not end a UI instance on V21), never by force", "tool": "tia_session", "real_only": true,
+      "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "window_closed", "tia_pid": "${tia_pid}" } } },
+    { "name": "main: the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 15, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

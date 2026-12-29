@@ -1,0 +1,75 @@
+<Project>
+  <!--
+    All V21 handlers, the Compat/ layer and marshalling (ADR-0003). Compiled with TIA_V21 against the V21
+    Openness assemblies of the local installation; links the shared Tia.Worker.Common sources.
+    If the V21 PublicAPI is not found the project is skipped with a message (SPEC 3.3), not failed.
+    The SDK is imported explicitly so that SkipWithoutTia.targets can override Build after Sdk.targets.
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Tia.Worker.V21.Handlers</AssemblyName>
+    <RootNamespace>Tia.Worker.Handlers</RootNamespace>
+    <DefineConstants>$(DefineConstants);TIA_V21</DefineConstants>
+    <OutputPath>$(TiaWorkersRoot)bin\V21\$(Configuration)\</OutputPath>
+    <TiaVersionLabel>V21</TiaVersionLabel>
+    <TiaPublicApiDir>$(TIA_PUBLICAPI_V21)</TiaPublicApiDir>
+    <TiaAvailable>$(TiaV21Available)</TiaAvailable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!-- .NET Framework assemblies: ZipArchive for multi-file SIMATIC SD exports, XmlDocument for SimaticML. -->
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml" />
+    <!-- ADR-0023: the password dialog (Handlers/PasswordDialog.cs) a person answers when TIA asks for a PLC password. -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(TiaWorkerCommonDir)**\*.cs" Link="Common\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- M6: member ids of object.invoke use the same XML-doc id builder as the coverage inventory. -->
+    <Compile Include="$(TiaWorkersRoot)Worker.Inspect\XmlDocId.cs" Link="Common\XmlDocId.cs" />
+  </ItemGroup>
+
+  <!-- Siemens Openness V21: reference from the installation only, never copied (Private=False). -->
+  <ItemGroup Condition="'$(TiaV21Available)' == 'true'">
+    <Reference Include="Siemens.Engineering.Base">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.Base.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.Step7">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.Step7.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.WinCC">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.WinCC.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.WinCC.Extension">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.WinCC.Extension.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.WinCCUnified">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.WinCCUnified.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.AddIn.Base">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.AddIn.Base.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    M5: the PLCSIM Advanced runtime API is NOT referenced here. Only the helper process Worker.V21.SimHost loads it
+    (docs/worker-protocol.md 6.3.1); the handlers start it on demand (Compat/V21/SimRuntimeV21.cs, SimHostClient).
+  -->
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(TiaWorkersRoot)SkipWithoutTia.targets" Condition="'$(TiaAvailable)' != 'true'" />
+</Project>

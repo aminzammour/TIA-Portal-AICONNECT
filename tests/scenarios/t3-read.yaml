@@ -1,0 +1,132 @@
+# T3 read-path scenario: the MCP stdio path (tia-mcp -> worker -> TIA) on the sample fixture.
+# It asserts only what the real fixture fixes (tests/fixtures/sample.v21.json): names, paths, groups,
+# interfaces, tags, UDT. Never block numbers, the CPU type identifier or the language of the
+# TIA-created OB Main. The only node kind asserted is `Device` for Devices/PLC_1.
+# AC-022: every export format is exported twice and both sha256 must be equal (determinism).
+# AC-023: find_usages is read on Start (no fixture block uses a global tag, so only the shape is
+#   asserted; usages of a tag used by a block are asserted in t3-write.yaml after creating one).
+# AC-081: tia_object get_attributes / list_children on a block, the PLC software and a group.
+# AC-010 (real only): list_installations reports the installed Openness with its assemblies on disk and the
+#   "Siemens TIA Openness" group status of this logon (token and local group); hints explain what is missing.
+#
+# T2 (fake): runs as is via scripts/mcp-e2e.ps1 / e2e_scenario.rs; ${project} defaults to
+#   ${fixtures}/Sample.ap21 (an empty file -> the fake loads its sample project).
+# T3 (real): scripts/t3.ps1 runs
+#   tia-mcp e2e tests/scenarios/t3-read.yaml --worker <Worker.V21.exe> --project <copy>\Sample.ap21
+#     --allowed-root <copy>
+#   on a fresh copy of the fixture project and records selftest-<ver> from the exit code.
+{
+  "name": "t3-read",
+  "mode": "readonly",
+  "fixtures": ["Sample.ap21"],
+  "project": "${fixtures}/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "AC-010 list_installations: installed Openness, assemblies on disk, Openness group in this logon", "tool": "tia_server",
+      "real_only": true, "args": { "action": "list_installations" },
+      "expect": { "ok": true, "data": {
+        "installations": [ { "assemblies": [ { "name": "Siemens.Engineering.Base", "exists": true } ] } ],
+        "openness_group": { "group": "Siemens TIA Openness", "in_token": true, "in_local_group": true } } } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "project tree", "tool": "tia_project", "args": { "action": "tree", "depth": 2 },
+      "expect": { "ok": true, "data": { "nodes": [ { "path": "Devices/PLC_1", "name": "PLC_1", "kind": "Device" } ] } } },
+    { "name": "list devices", "tool": "tia_project", "args": { "action": "list_devices" },
+      "expect": { "ok": true, "data": { "devices": [ { "path": "Devices/PLC_1", "name": "PLC_1" } ] } } },
+    { "name": "list PLC software", "tool": "tia_project", "args": { "action": "list_plc_software" },
+      "expect": { "ok": true, "data": { "plcs": [ { "name": "PLC_1" } ] } } },
+    { "name": "list blocks", "tool": "tia_blocks", "args": { "action": "list", "plc": "PLC_1" },
+      "expect": { "ok": true, "data": { "blocks": [
+        { "name": "Main", "path": "PLC_1/Program blocks/Main" },
+        { "name": "FB_Motor", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+        { "name": "DB_Motor1", "path": "PLC_1/Program blocks/Motors/DB_Motor1" },
+        { "name": "FC_Scale", "path": "PLC_1/Program blocks/FC_Scale" },
+        { "name": "DB_Global", "path": "PLC_1/Program blocks/DB_Global" } ] } } },
+    { "name": "list blocks of a group by its name alone (unique in the PLC)", "tool": "tia_blocks",
+      "args": { "action": "list", "plc": "PLC_1", "group": "Motors" },
+      "expect": { "ok": true, "data": { "blocks": [
+        { "name": "FB_Motor", "path": "PLC_1/Program blocks/Motors/FB_Motor" }, { "name": "DB_Motor1" } ] } } },
+    { "name": "list blocks of a group by its path below Program blocks", "tool": "tia_blocks",
+      "args": { "action": "list", "plc": "PLC_1", "group": "Program blocks/Motors" },
+      "expect": { "ok": true, "data": { "blocks": [ { "path": "PLC_1/Program blocks/Motors/FB_Motor" } ] } } },
+    { "name": "list blocks of a group by its full path", "tool": "tia_blocks",
+      "args": { "action": "list", "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors" },
+      "expect": { "ok": true, "data": { "blocks": [ { "path": "PLC_1/Program blocks/Motors/DB_Motor1" } ] } } },
+    { "name": "an unknown group name is NOT_FOUND", "tool": "tia_blocks",
+      "args": { "action": "list", "plc": "PLC_1", "group": "NoSuchGroup" },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+    { "name": "export FB_Motor as XML", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true, "data": { "media_type": "application/xml" } },
+      "save": { "xml_id": "/data/export_id", "xml_sha": "/data/sha256" } },
+    { "name": "read XML export", "resource": "tia://exports/${xml_id}",
+      "expect_starts_with": "<?xml", "expect_contains": "FB_Motor" },
+    { "name": "export FC_Scale as SCL source", "tool": "tia_blocks",
+      "args": { "action": "export_source", "path": "PLC_1/Program blocks/FC_Scale" },
+      "expect": { "ok": true },
+      "save": { "scl_id": "/data/export_id", "scl_sha": "/data/sha256" } },
+    { "name": "read SCL export", "resource": "tia://exports/${scl_id}", "expect_contains": "FC_Scale" },
+    { "name": "export FB_Motor as SIMATIC SD", "tool": "tia_blocks",
+      "args": { "action": "export_simatic_sd", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true }, "save": { "sd_sha": "/data/sha256" } },
+    { "name": "AC-022 XML export is deterministic (same sha256 twice)", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true, "data": { "sha256": "${xml_sha}" } } },
+    { "name": "AC-022 SCL source export is deterministic", "tool": "tia_blocks",
+      "args": { "action": "export_source", "path": "PLC_1/Program blocks/FC_Scale" },
+      "expect": { "ok": true, "data": { "sha256": "${scl_sha}" } } },
+    { "name": "AC-022 SIMATIC SD export is deterministic", "tool": "tia_blocks",
+      "args": { "action": "export_simatic_sd", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true, "data": { "sha256": "${sd_sha}" } } },
+    { "name": "FB_Motor interface", "tool": "tia_blocks",
+      "args": { "action": "get_interface", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true, "data": { "sections": [
+        { "name": "Input", "members": [ { "name": "Start", "datatype": "Bool" }, { "name": "Stop", "datatype": "Bool" } ] } ] } } },
+    { "name": "tag tables", "tool": "tia_tags", "args": { "action": "list_tables", "plc": "PLC_1" },
+      "expect": { "ok": true, "data": { "tables": [ { "path": "PLC_1/PLC tags/Default tag table" } ] } } },
+    { "name": "tags", "tool": "tia_tags",
+      "args": { "action": "list_tags", "table": "PLC_1/PLC tags/Default tag table" },
+      "expect": { "ok": true, "data": { "tags": [ { "name": "Start", "datatype": "Bool", "address": "%I0.0" } ] } } },
+    { "name": "AC-023 tag usages of Start (the fixture blocks use only their own parameters)", "tool": "tia_tags",
+      "args": { "action": "find_usages", "table": "PLC_1/PLC tags/Default tag table", "name": "Start" },
+      "expect": { "ok": true, "data": { "usages": [] } } },
+    { "name": "AC-023 usages of a missing tag: NOT_FOUND", "tool": "tia_tags",
+      "args": { "action": "find_usages", "table": "PLC_1/PLC tags/Default tag table", "name": "NoSuchTag" },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+    { "name": "find_usages with plc + tag name: the server finds the tag table", "tool": "tia_tags",
+      "args": { "action": "find_usages", "plc": "PLC_1", "name": "Start" },
+      "expect": { "ok": true, "data": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start", "usages": [] } } },
+    { "name": "find_usages with plc + a missing tag: NOT_FOUND", "tool": "tia_tags",
+      "args": { "action": "find_usages", "plc": "PLC_1", "name": "NoSuchTag" },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+    { "name": "find_usages without table and plc: VALIDATION_FAILED", "tool": "tia_tags",
+      "args": { "action": "find_usages", "name": "Start" },
+      "expect": { "ok": false, "error_code": "VALIDATION_FAILED" } },
+    { "name": "UDTs", "tool": "tia_udt", "args": { "action": "list", "plc": "PLC_1" },
+      "expect": { "ok": true, "data": { "udts": [ { "path": "PLC_1/PLC data types/UDT_Motor", "name": "UDT_Motor" } ] } } },
+    { "name": "describe FB_Motor", "tool": "tia_object",
+      "args": { "action": "describe", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true, "data": { "attributes": [ { "name": "Name" } ] } } },
+    { "name": "AC-081 get_attributes of FB_Motor", "tool": "tia_object",
+      "args": { "action": "get_attributes", "path": "PLC_1/Program blocks/Motors/FB_Motor", "names": ["Name"] },
+      "expect": { "ok": true, "data": { "values": { "Name": "FB_Motor" } } } },
+    { "name": "AC-081 list_children of the PLC software", "tool": "tia_object",
+      "args": { "action": "list_children", "path": "PLC_1" },
+      "expect": { "ok": true, "data": { "children": [
+        { "path": "PLC_1/Program blocks" }, { "path": "PLC_1/PLC tags" }, { "path": "PLC_1/PLC data types" } ] } } },
+    { "name": "AC-081 list_children of a block group", "tool": "tia_object",
+      "args": { "action": "list_children", "path": "PLC_1/Program blocks/Motors" },
+      "expect": { "ok": true, "data": { "children": [
+        { "path": "PLC_1/Program blocks/Motors/FB_Motor", "name": "FB_Motor" },
+        { "path": "PLC_1/Program blocks/Motors/DB_Motor1", "name": "DB_Motor1" } ] } } },
+    { "name": "server selftest", "tool": "tia_server", "args": { "action": "selftest" },
+      "expect": { "ok": true, "data": { "passed": true, "project_open": true } } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean", "tia_pid": "${tia_pid}" } } },
+    { "name": "the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 15, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

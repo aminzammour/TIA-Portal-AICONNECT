@@ -1,0 +1,38 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION_BLOCK "T_LADFB_50_ctud_fb"
+    VAR_INPUT
+        up : Bool;
+        down : Bool;
+        reset : Bool;
+        load : Bool;
+    END_VAR
+    VAR_OUTPUT
+        qu : Bool;
+        qd : Bool;
+        count : Int;
+    END_VAR
+    VAR
+        C1 : CTUD_INT;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #up )
+            { S7_Templates := "value_type := Int" }
+            #C1.CTUD(
+                cd := #down,
+                r := #reset,
+                ld := #load,
+                pv := 10,
+                qd => #qd,
+                cv => #count
+            )
+            Coil( #qu )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION_BLOCK

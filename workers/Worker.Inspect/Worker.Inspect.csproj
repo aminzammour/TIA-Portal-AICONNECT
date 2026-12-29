@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Reflection-only inventory of the Openness API surface (SPEC 5.4, docs/coverage.md).
+    No compile-time Siemens reference: assemblies are loaded at run time from - -api-dir.
+    It never creates a TiaPortal instance and never contacts TIA Portal.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Worker.Inspect</AssemblyName>
+    <RootNamespace>Tia.Worker.Inspect</RootNamespace>
+    <OutputPath>$(TiaWorkersRoot)bin\Inspect\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+</Project>

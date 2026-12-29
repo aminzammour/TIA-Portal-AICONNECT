@@ -1,0 +1,21 @@
+{
+  "name": "blocks.import_sd of a new LAD FC (one network Contact/I_Contact/Coil on fixture tags) creates the block; its SIMATIC SD export contains the coil",
+  "description": "Document layout as written by the tia_ir::sd printer (header pragma block, { S7_Language := \"LAD\" }, NETWORK / RUNG wire#powerrail). The worker writes it as <name>.s7dcl (UTF-8 with BOM, CRLF) and calls PlcBlockComposition.ImportFromDocuments, then compiles the block.",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.import_sd", "params": { "plc": "PLC_1", "name": "T_LadFc",
+        "document": "{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION \"T_LadFc\" : Void\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( \"Start\" )\n            I_Contact( \"Stop\" )\n            Coil( \"MotorOn\" )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "imported": [ "PLC_1/Program blocks/T_LadFc" ] }, "result_has_keys": [ "compile" ] }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 6 },
+        "result_array_contains": { "/blocks": [ { "path": "PLC_1/Program blocks/T_LadFc", "name": "T_LadFc", "kind": "FC", "language": "LAD" } ] } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/T_LadFc", "format": "simatic_sd" } },
+      "expect": { "ok": true, "export_file_matches": true, "export_file_contains": "Coil(" }
+    }
+  ]
+}

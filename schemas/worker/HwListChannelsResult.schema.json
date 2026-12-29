@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "HwAttributeInfo": {
+      "description": "One attribute as `GetAttributeInfos()` reports it.",
+      "properties": {
+        "access": {
+          "description": "`read`, `readwrite`, `write` or `none` (access modes are dynamic: they can depend on other\nattributes).",
+          "type": "string"
+        },
+        "enum_values": {
+          "description": "For an enum type or a value enum: every member of that enum type, sorted. The enum is shared\nby many module types: a member listed here can still be refused by a given module.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Attribute name exactly as TIA reports it.",
+          "type": "string"
+        },
+        "type": {
+          "description": ".NET type name of the current value (else of the first supported type).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_enum": {
+          "description": "For an integral code attribute (e.g. `OperatingRange`, `UInt64`): the public\n`Siemens.Engineering.HW` enum of the same name that lists its possible values; the value\ncrosses as that enum's member name (T3 2026-12-14: 16 = `Value4To20mA`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "access"
+      ],
+      "type": "object"
+    },
+    "HwChannelInfo": {
+      "description": "One `Channel` of `DeviceItem.Channels`.",
+      "properties": {
+        "attributes": {
+          "additionalProperties": true,
+          "description": "Every readable attribute that `Channel.GetAttributeInfos()` reports, names exactly as TIA\nreports them, enum values as member names, integral codes with a value enum (`infos`\n`value_enum`) as that enum's member name (reads that fail are skipped).",
+          "type": "object"
+        },
+        "index": {
+          "description": "Position in `DeviceItem.Channels` (the `index` of `scope: channel` in `hw.get_attributes` /\n`hw.set_attributes`).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "infos": {
+          "description": "With `infos: true`: `GetAttributeInfos()` (access, type, enum members), sorted by name.",
+          "items": {
+            "$ref": "#/$defs/HwAttributeInfo"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "io_type": {
+          "description": "`Channel.IoType` as a stable string: `none`, `input`, `output`, `complex` (unknown values\n`other:<value>`).",
+          "type": "string"
+        },
+        "item": {
+          "description": "The device item that owns the channel.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "number": {
+          "description": "`Channel.Number`.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "`Channel.Type` as a stable string: `none`, `analog`, `digital`, `technology` (unknown values\n`other:<value>`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "index",
+        "io_type",
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.list_channels` result: channels sorted by item path, then index.",
+  "properties": {
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/HwChannelInfo"
+      },
+      "type": "array"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "channels",
+    "truncated"
+  ],
+  "title": "HwListChannelsResult",
+  "type": "object"
+}

@@ -1,0 +1,24 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_64_contact_struct" : Void
+    VAR_INPUT
+        st : STRUCT
+            x : Bool;
+            n : Int;
+        END_STRUCT;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #st.x )
+            Coil( #q )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

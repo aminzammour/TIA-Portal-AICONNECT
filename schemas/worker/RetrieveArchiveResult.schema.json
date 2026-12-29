@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "ProjectInfo": {
+      "description": "Currently open project.",
+      "properties": {
+        "editing_culture": {
+          "description": "Culture of the project editing language (`en-US`), when the worker could read it (ADR-0030: default\nlanguage of texts given inline to SD writes).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modified": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "modified"
+      ],
+      "type": "object"
+    },
+    "SessionMode": {
+      "description": "How the worker is connected to TIA Portal.",
+      "enum": [
+        "launched",
+        "attached",
+        "none"
+      ],
+      "type": "string"
+    },
+    "TransactionOutcome": {
+      "description": "How a write call used its transaction (ADR-0020).",
+      "oneOf": [
+        {
+          "const": "committed",
+          "description": "The call succeeded and its changes were committed as one undo step.",
+          "type": "string"
+        },
+        {
+          "const": "rolled_back",
+          "description": "The call failed; the transaction rolled its changes back.",
+          "type": "string"
+        },
+        {
+          "const": "retried_without_transaction",
+          "description": "The call succeeded but the transaction could not be committed (an Openness exception inside\nthe call was caught and handled); it was rolled back and the call ran again without one.",
+          "type": "string"
+        },
+        {
+          "const": "not_transactional",
+          "description": "The method is not allowed inside a transaction (compile, save, CAx import, ...) and ran\nwithout one.",
+          "type": "string"
+        }
+      ]
+    },
+    "TransactionRecord": {
+      "description": "One write call and its transaction.",
+      "properties": {
+        "label": {
+          "description": "Undo description given to TIA Portal (`tia-mcp: <method> <target>`).",
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/TransactionOutcome"
+        }
+      },
+      "required": [
+        "method",
+        "label",
+        "outcome"
+      ],
+      "type": "object"
+    },
+    "TransactionStats": {
+      "description": "`session.status.transactions`: counters since the worker started.",
+      "properties": {
+        "committed": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "last": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TransactionRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_transactional": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retried_without_transaction": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rolled_back": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "enabled",
+        "committed",
+        "rolled_back",
+        "retried_without_transaction",
+        "not_transactional"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`session.retrieve_archive` result: the session status (project open afterwards) plus the\narchive provenance.",
+  "properties": {
+    "connected": {
+      "type": "boolean"
+    },
+    "degraded": {
+      "description": "The session is degraded: a non-recoverable Openness failure, a call that failed inside TIA Portal, or the\nTIA Portal of the session is gone (ADR-0019 amendment 2026-12-14). Absent when not degraded.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "degraded_reason": {
+      "description": "Why the session is degraded (bounded text).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "$ref": "#/$defs/SessionMode"
+    },
+    "project": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProjectInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "project_closed_in_tia": {
+      "description": "Path of the project that was closed in TIA Portal (not through tia-mcp) since the last open / close of\nthis session; the session has no project open (ADR-0019 amendment 2026-12-14).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retrieved_from": {
+      "description": "Archive path as requested.",
+      "type": "string"
+    },
+    "source_version": {
+      "description": "TIA version of the archive parsed from its `.zapNN` extension (`V19`, `V21`, ...).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tia_exited": {
+      "description": "`true`: the TIA Portal process of the session has exited (closed by the person or crashed); the session\nis gone, `session.launch` / `session.attach` connect again without `session.disconnect`. `false`: the\nconnection was lost but the process still runs. Absent while the connection is alive.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "tia_pid": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "transactions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TransactionStats"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Write transactions of this worker (ADR-0020); absent when the worker does not report them."
+    },
+    "ui": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "upgraded": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "connected",
+    "mode",
+    "retrieved_from",
+    "upgraded"
+  ],
+  "title": "RetrieveArchiveResult",
+  "type": "object"
+}

@@ -1,0 +1,27 @@
+description = "CTUD on a multi-instance static (CTUD_INT) of an FB"
+instructions = ["CTUD"]
+expected = "unknown"
+source = "guess: no counter in our corpus; call shape by analogy with #T1.TON (template value_type as for Limit, pins from the instruction reference)"
+block = "FB"
+
+[interface]
+input = ["up : Bool", "down : Bool", "reset : Bool", "load : Bool"]
+output = ["qu : Bool", "qd : Bool", "count : Int"]
+static = ["C1 : CTUD_INT"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #up )
+    { S7_Templates := "value_type := Int" }
+    #C1.CTUD(
+        cd := #down,
+        r := #reset,
+        ld := #load,
+        pv := 10,
+        qd => #qd,
+        cv => #count
+    )
+    Coil( #qu )
+END_RUNG
+"""

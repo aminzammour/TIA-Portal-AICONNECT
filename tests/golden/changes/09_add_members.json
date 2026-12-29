@@ -1,0 +1,53 @@
+{
+  "block": "PLC_1/Program blocks/09_add_members",
+  "block_type": "FC",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "Bool",
+      "kind": "added",
+      "name": "first",
+      "section": "Input",
+      "summary": "added Input first : Bool"
+    },
+    {
+      "datatype": "Struct",
+      "kind": "added",
+      "name": "rec",
+      "section": "Temp",
+      "summary": "added Temp rec : Struct"
+    },
+    {
+      "datatype": "DInt",
+      "kind": "added",
+      "name": "rec.n",
+      "section": "Temp",
+      "summary": "added Temp rec.n : DInt"
+    },
+    {
+      "datatype": "Real",
+      "kind": "added",
+      "name": "rec.r",
+      "section": "Temp",
+      "summary": "added Temp rec.r : Real"
+    },
+    {
+      "datatype": "Bool",
+      "kind": "added",
+      "name": "rec.x",
+      "section": "Temp",
+      "summary": "added Temp rec.x : Bool"
+    },
+    {
+      "datatype": "Int",
+      "kind": "added",
+      "name": "tmpInt",
+      "section": "Temp",
+      "summary": "added Temp tmpInt : Int"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 1,
+  "summary": "09_add_members: interface: added Input first : Bool, added Temp rec : Struct, added Temp rec.n : DInt, +3 more",
+  "truncated": false
+}

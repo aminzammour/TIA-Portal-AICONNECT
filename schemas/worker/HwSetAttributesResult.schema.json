@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.set_attributes` result. `applied`: names whose value changed (in request order);\n`readback`: every requested attribute as read back after the write (for a dry run: the current\nvalues).",
+  "properties": {
+    "applied": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "readback": {
+      "additionalProperties": true,
+      "type": "object"
+    }
+  },
+  "required": [
+    "changed",
+    "applied",
+    "readback"
+  ],
+  "title": "HwSetAttributesResult",
+  "type": "object"
+}

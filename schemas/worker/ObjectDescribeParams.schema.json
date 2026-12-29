@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`object.describe` params (M6: optional service scope; `{path}` alone is the M1 form).",
+  "properties": {
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "service": {
+      "description": "Describe the service of this type name (from `services`) instead of the object.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "ObjectDescribeParams",
+  "type": "object"
+}

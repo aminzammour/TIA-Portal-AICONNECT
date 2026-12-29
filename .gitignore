@@ -1,0 +1,29 @@
+/target/
+/artifacts/
+/tmp/
+/dist/
+/.tia-fixtures/
+# C# build output only (Rust src/bin/ must stay tracked)
+workers/**/bin/
+**/obj/
+*.dll
+*.pdb
+*.ap21
+*.ap19
+*.ap20
+*.zap21
+*.zap19
+*.zap20
+.vs/
+*.user
+/coverage/raw/
+
+# AI-assistant development files (kept locally, not part of the project)
+/CLAUDE.md
+/PROMPT.md
+/.claude/
+/BLOCKERS.md
+/PROGRESS.md
+/scripts/stop-gate.ps1
+/docs/adr/0006-stop-hook-opt-in.md
+/docs/research/claude-code-stop-hook.md

@@ -1,0 +1,27 @@
+description = "TON whose IN is an OR of two contacts, Q drives a coil"
+instructions = ["TON", "Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): TON form of golden 30 with an OR before IN"
+block = "FB"
+
+[interface]
+input = ["a : Bool", "b : Bool"]
+output = ["q : Bool"]
+static = ["T1 : TON_TIME"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    { S7_Templates := "time_type := Time" }
+    #T1.TON(
+        pt := T#3s,
+        et =>  
+    )
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #b )
+END_RUNG wire#w1
+"""

@@ -1,0 +1,22 @@
+{
+  "block": "PLC_1/Program blocks/12_modify_member",
+  "block_type": "FB",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "Bool",
+      "fields": [
+        "start value: (none) -> TRUE",
+        "comment: (none) -> start the timer"
+      ],
+      "kind": "modified",
+      "name": "start",
+      "section": "Input",
+      "summary": "Input start: start value: (none) -> TRUE, comment: (none) -> start the timer"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 1,
+  "summary": "12_modify_member: interface: Input start: start value: (none) -> TRUE, comment: (none) -> start the timer",
+  "truncated": false
+}

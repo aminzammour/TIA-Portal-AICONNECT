@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tia": {
+      "command": "<TIA_MCP_EXE>",
+      "args": [],
+      "timeout": 1800000
+    }
+  }
+}

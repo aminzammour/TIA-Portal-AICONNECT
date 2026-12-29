@@ -1,0 +1,24 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_46_inc" : Void
+    VAR_INPUT
+        go : Bool;
+    END_VAR
+    VAR_IN_OUT
+        n : Int;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            {
+                S7_Templates := "DestType := Int"
+            }
+            Inc( #n )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

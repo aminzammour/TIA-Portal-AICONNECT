@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`blocks.create_from_source` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "file_name": {
+      "description": "External source file name, e.g. `T_FC_Add.scl`.",
+      "type": "string"
+    },
+    "group": {
+      "description": "Block group path for generated blocks (types always go to `PLC data types`).",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overwrite": {
+      "default": false,
+      "description": "Replace existing blocks / types of the same name.",
+      "type": "boolean"
+    },
+    "plc": {
+      "description": "PLC software name.",
+      "type": "string"
+    },
+    "source_text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc",
+    "file_name",
+    "source_text"
+  ],
+  "title": "CreateFromSourceParams",
+  "type": "object"
+}

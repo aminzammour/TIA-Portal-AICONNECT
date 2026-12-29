@@ -1,0 +1,37 @@
+description = 'Call of the fixture FB "FB_Motor" with its global instance DB "DB_Motor1" (EN open (OpenCon: TIA refuses an FBD box whose en has no wire, run 20261208-162031-fbd1))'
+instructions = ["FB call (instance DB)"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (51_idb_call: Call/CallInfo BlockType FB, Instance GlobalVariable, Parameter Section/Type); FBD wiring without power rail is the experiment"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "add_member"
+section = "Input"
+member = { name = "b", datatype = "Bool" }
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { call = { name = "FB_Motor", block_type = "FB", instance = { scope = "GlobalVariable", path = ["DB_Motor1"] }, parameters = [
+        { name = "Start", section = "Input", data_type = "Bool" },
+        { name = "Stop", section = "Input", data_type = "Bool" },
+        { name = "Running", section = "Output", data_type = "Bool" },
+    ] } }, inputs = [
+        { pin = "en", endpoint = "open" },
+        { pin = "Start", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+        { pin = "Stop", endpoint = { operand = { local = { path = [{ name = "b" }] } } } },
+    ], outputs = [
+        { pin = "Running", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["FB_Motor"]]

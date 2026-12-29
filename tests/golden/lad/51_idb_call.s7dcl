@@ -1,0 +1,25 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_51_idb_call" : Void
+    VAR_INPUT
+        "a1" : Bool;
+        n1 : Int;
+    END_VAR
+    VAR_OUTPUT
+        q1 : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            "T_LADIDB_51"(
+                inA := #"a1",
+                inN := #n1,
+                outQ => #q1
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

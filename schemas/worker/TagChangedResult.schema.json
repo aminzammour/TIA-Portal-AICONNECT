@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "TagInfo": {
+      "properties": {
+        "accessible": {
+          "description": "Accessible from HMI / OPC UA / Web API.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "address": {
+          "description": "Logical address, e.g. `%I0.0`.",
+          "type": "string"
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comments": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Comment per culture (`en-US` → text) for every project language with a text item. Reported by\n`tags.set_tag` / `tags.set_tags_bulk` (the read-back of multilingual comments); absent elsewhere.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "datatype": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "retain": {
+          "description": "Retentive; only reported when set through `tags.set_tag` or known to the worker.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "visible": {
+          "description": "Visible in HMI engineering.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "writable": {
+          "description": "Writable from HMI / OPC UA / Web API.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "datatype",
+        "address"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `tags.set_tag` / `tags.rename_tag`: the tag after the change.",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "tag": {
+      "$ref": "#/$defs/TagInfo"
+    }
+  },
+  "required": [
+    "changed",
+    "tag"
+  ],
+  "title": "TagChangedResult",
+  "type": "object"
+}

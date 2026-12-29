@@ -1,0 +1,289 @@
+{
+  "$defs": {
+    "AcState": {
+      "description": "Acceptance-criterion state, copied from `STATUS.json`.",
+      "enum": [
+        "todo",
+        "in_progress",
+        "done",
+        "blocked"
+      ],
+      "type": "string"
+    },
+    "AcStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/AcState"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "Benchmark": {
+      "additionalProperties": false,
+      "description": "One benchmark result (T5).",
+      "properties": {
+        "baseline": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "description": "One check inside a tier.",
+      "properties": {
+        "duration_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failing_tests": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Stable check id, e.g. `fmt`, `clippy`, `unit`.",
+          "type": "string"
+        },
+        "log_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why the check was skipped or failed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "required": {
+          "description": "Required checks decide the overall result.",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "version": {
+          "description": "TIA version the check ran against (T3/T4), if version-specific.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "required",
+        "status",
+        "duration_ms"
+      ],
+      "type": "object"
+    },
+    "Overall": {
+      "description": "Overall result: only pass or fail, never skipped.",
+      "enum": [
+        "pass",
+        "fail"
+      ],
+      "type": "string"
+    },
+    "Status": {
+      "description": "Status of a check or tier.",
+      "enum": [
+        "pass",
+        "fail",
+        "skipped"
+      ],
+      "type": "string"
+    },
+    "Tier": {
+      "additionalProperties": false,
+      "description": "One tier with its computed status.",
+      "properties": {
+        "checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "Tiers": {
+      "additionalProperties": false,
+      "description": "The six tiers.",
+      "properties": {
+        "T0": {
+          "$ref": "#/$defs/Tier"
+        },
+        "T1": {
+          "$ref": "#/$defs/Tier"
+        },
+        "T2": {
+          "$ref": "#/$defs/Tier"
+        },
+        "T3": {
+          "$ref": "#/$defs/Tier"
+        },
+        "T4": {
+          "$ref": "#/$defs/Tier"
+        },
+        "T5": {
+          "$ref": "#/$defs/Tier"
+        }
+      },
+      "required": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "SPEC §7.6. Skipped is never pass.",
+  "properties": {
+    "acceptance": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AcStatus"
+      },
+      "type": "object"
+    },
+    "benchmarks": {
+      "items": {
+        "$ref": "#/$defs/Benchmark"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "coverage": {
+      "additionalProperties": {
+        "format": "double",
+        "type": "number"
+      },
+      "description": "Coverage percentage per domain; null until the coverage ledger reports it.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "finished_at": {
+      "description": "RFC 3339 UTC timestamp, set by `finalize`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "git_dirty": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "git_sha": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host": {
+      "type": "string"
+    },
+    "overall": {
+      "$ref": "#/$defs/Overall"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "started_at": {
+      "description": "RFC 3339 UTC timestamp.",
+      "type": "string"
+    },
+    "tiers": {
+      "$ref": "#/$defs/Tiers"
+    },
+    "versions_installed": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "started_at",
+    "host",
+    "versions_installed",
+    "tiers",
+    "acceptance",
+    "overall"
+  ],
+  "title": "tia-mcp verify report",
+  "type": "object"
+}

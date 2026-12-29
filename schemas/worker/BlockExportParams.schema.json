@@ -1,0 +1,32 @@
+{
+  "$defs": {
+    "ExportFormat": {
+      "description": "Export format of `blocks.export`.",
+      "enum": [
+        "xml",
+        "scl_source",
+        "simatic_sd"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`blocks.export` params.",
+  "properties": {
+    "format": {
+      "$ref": "#/$defs/ExportFormat"
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "path",
+    "format"
+  ],
+  "title": "BlockExportParams",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "invalid params (unknown field, wrong type, bad path, bad enum) are -32602 VALIDATION_FAILED",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table", "bogus": 1 } },
+      "expect": { "ok": false, "error_rpc_code": -32602, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "project.tree", "params": { "depth": "deep" } },
+      "expect": { "ok": false, "error_rpc_code": -32602, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "blocks.get_interface", "params": { "path": "PLC_1//Main" } },
+      "expect": { "ok": false, "error_rpc_code": -32602, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Main", "format": "pdf" } },
+      "expect": { "ok": false, "error_rpc_code": -32602, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "session.launch", "params": {} },
+      "expect": { "ok": false, "error_rpc_code": -32602, "error_tia_code": "VALIDATION_FAILED" }
+    }
+  ]
+}

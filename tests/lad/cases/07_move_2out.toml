@@ -1,0 +1,22 @@
+description = "Move with two outputs after a contact"
+instructions = ["Move"]
+expected = "pass"
+source = "real V21 corpus (out1/out2/out3 on one Move)"
+notes = "real V21 run 20261208-111550-lad1: TIA re-exports this new box ENO-disabled (empty line before the box), so the intent states it"
+
+[interface]
+input = ["go : Bool", "a : Int"]
+output = ["b : Int", "c : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    Move(
+        in := #a,
+        out1 => #b,
+        out2 => #c
+    )
+END_RUNG
+"""

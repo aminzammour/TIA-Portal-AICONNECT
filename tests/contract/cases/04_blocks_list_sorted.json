@@ -1,0 +1,30 @@
+{
+  "name": "blocks.list returns all blocks sorted by path (block numbers are assigned by TIA: not asserted here, see 20_fake_sample_details)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } },
+      "expect": {
+        "ok": true,
+        "result_sorted": { "array": "/blocks", "key": "path" },
+        "result_array_contains": {
+          "/blocks": [
+            { "path": "PLC_1/Program blocks/Main", "kind": "OB" },
+            { "path": "PLC_1/Program blocks/Motors/FB_Motor", "kind": "FB", "language": "SCL" },
+            { "path": "PLC_1/Program blocks/FC_Scale", "kind": "FC", "language": "SCL" },
+            { "path": "PLC_1/Program blocks/Motors/DB_Motor1", "kind": "InstanceDB" },
+            { "path": "PLC_1/Program blocks/DB_Global", "kind": "GlobalDB" }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 2 }, "result_sorted": { "array": "/blocks", "key": "path" } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "NoSuchPlc" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

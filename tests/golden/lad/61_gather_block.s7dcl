@@ -1,0 +1,28 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_61_gather_block" : Void
+    VAR_INPUT
+        bits : Array[0..31] of Bool;
+    END_VAR
+    VAR_OUTPUT
+        words : Array[0..1] of Word;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            {
+                S7_Templates := "[dest_type := Word, count_type := UInt]"; 
+                S7_GenerateENO := "TRUE"
+            }
+            GatherBlock(
+                in := #bits[0],
+                countOut := 2,
+                out => #words[0]
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

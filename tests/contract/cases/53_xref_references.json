@@ -1,0 +1,53 @@
+{
+  "name": "xref.references (ADR-0028): TIA's cross-references of a called FC, an instance DB member and an unknown block",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_XrefCaller.scl",
+        "source_text": "FUNCTION \"T_XrefCaller\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_TEMP\n      r : Bool;\n      s : Real;\n   END_VAR\n\nBEGIN\n\t#r := \"DB_Motor1\".Running;\n\t\"FC_Scale\"(Raw := 1.0, Factor := 2.0, Scaled => #s);\nEND_FUNCTION\n" } },
+      "expect": { "ok": true, "result_array_contains": { "/generated": [ "PLC_1/Program blocks/T_XrefCaller" ] } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "FC_Scale" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref" } }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1" } },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "FC_Scale" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref", "block_kind": "FC", "truncated": false },
+        "result_array_contains": { "/items": [ { "name": "T_XrefCaller" } ] } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "DB_Motor1", "member": "Running" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref", "block_kind": "InstanceDB", "instance_of": "FB_Motor" },
+        "result_array_contains": { "/items": [ { "name": "T_XrefCaller" } ] } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "DB_Global" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref", "block_kind": "GlobalDB" } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "FB_Motor" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref", "block_kind": "FB" } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "T_XrefCaller" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref", "block_kind": "FC" } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "udt", "name": "UDT_Motor" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref" } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "tag", "name": "Start" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref" } }
+    },
+    {
+      "request": { "method": "xref.references", "params": { "plc": "PLC_1", "kind": "block", "name": "T_NoSuchBlock" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

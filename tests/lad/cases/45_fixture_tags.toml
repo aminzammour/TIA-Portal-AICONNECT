@@ -1,0 +1,13 @@
+description = "Contacts and coil on global fixture tags (Start, Stop, MotorOn)"
+instructions = ["Contact", "I_Contact", "Coil"]
+expected = "pass"
+source = "contract case 41 document; help (H-SD-LAD)"
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( "Start" )
+    I_Contact( "Stop" )
+    Coil( "MotorOn" )
+END_RUNG
+"""

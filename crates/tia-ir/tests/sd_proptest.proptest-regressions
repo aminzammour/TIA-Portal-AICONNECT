@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 5f2fdcce7fdc1b0a3d8d15abaff126f2629f5f8035b7226a681692268d3ed5ed # shrinks to doc = SdDocument { bom: false, newline: Lf, header_pragmas: Some(Pragma { entries: [PragmaEntry { key: "S7_Optimized", value: "TRUE" }, PragmaEntry { key: "S7_PreferredLanguage", value: "LAD" }, PragmaEntry { key: "S7_Version", value: "0.1" }], multiline: true }), block: SdBlock { kind: FunctionBlock, name: "Gen", name_quoted: true, return_type: None, attrs: None, sections: [], networks: [Network { pragmas: Some(Pragma { entries: [PragmaEntry { key: "S7_Language", value: "LAD" }], multiline: false }), body: Lad([Rung { start: Powerrail, elements: [Call(Call { pragma: None, instance: None, name: "a", args: [Arg { name: "A", dir: In, value: Operand { text: "\"A\"" } }], positional: [], disabled_eno: true })], end: None }]), blank_before: 0, verbatim: None }], tail_raw: None, blank_before_end: 0 }, trailing: "\n", verbatim: None }

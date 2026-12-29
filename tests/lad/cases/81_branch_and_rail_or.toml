@@ -1,0 +1,27 @@
+description = "A branch from the middle of the main rung to its own coil, and an OR from the power rail joining the main rung later"
+instructions = ["Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): checks the order of branch rungs vs power-rail rungs"
+
+[interface]
+input = ["a : Bool", "b : Bool", "c : Bool", "d : Bool", "e : Bool"]
+output = ["q : Bool", "q2 : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    Contact( #b )
+    wire#w2
+    Coil( #q )
+END_RUNG
+RUNG wire#w1
+    Contact( #c )
+    Coil( #q2 )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #d )
+    Contact( #e )
+END_RUNG wire#w2
+"""

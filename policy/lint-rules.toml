@@ -1,0 +1,150 @@
+# Default lint rules for tia-analysis (`tia_code` action `lint`). ADR-0013.
+# Every rule has `enabled` (default true) and `severity` = "info" | "warning" | "error".
+# A project can pass its own file with the same shape; unknown keys are rejected.
+version = 1
+
+# Naming patterns per kind. A pattern has `prefix`, `suffix`, `style` and `max_len`; the style applies
+# to the part between prefix and suffix:
+#   any | identifier ([A-Za-z_][A-Za-z0-9_]*) | pascal | camel | snake | upper_snake
+# Kinds: ob fb fc global_db instance_db udt tag member_input member_output member_inout member_static
+#        member_temp member_constant udt_member. Kinds not listed are not checked.
+[naming]
+enabled = true
+severity = "warning"
+
+[naming.kinds.ob]
+style = "identifier"
+
+[naming.kinds.fb]
+prefix = "FB_"
+style = "pascal"
+
+[naming.kinds.fc]
+prefix = "FC_"
+style = "pascal"
+
+[naming.kinds.global_db]
+prefix = "DB_"
+style = "pascal"
+
+[naming.kinds.instance_db]
+prefix = "DB_"
+style = "pascal"
+
+[naming.kinds.udt]
+prefix = "UDT_"
+style = "pascal"
+
+[naming.kinds.tag]
+style = "identifier"
+max_len = 64
+
+[naming.kinds.member_input]
+style = "identifier"
+
+[naming.kinds.member_output]
+style = "identifier"
+
+[naming.kinds.member_inout]
+style = "identifier"
+
+[naming.kinds.member_static]
+style = "identifier"
+
+[naming.kinds.member_temp]
+style = "identifier"
+
+[naming.kinds.member_constant]
+style = "identifier"
+
+[naming.kinds.udt_member]
+style = "identifier"
+
+# Share of graphic (LAD/FBD) networks that carry a title or a comment.
+[comment_coverage]
+enabled = true
+severity = "info"
+min_ratio = 0.5
+min_networks = 2
+require_block_comment = false
+
+# Instructions per graphic network.
+[network_size]
+enabled = true
+severity = "warning"
+max_instructions = 20
+
+# Literals in code other than these (typed literals such as T#5s and strings are ignored by default).
+[magic_numbers]
+enabled = true
+severity = "info"
+allowed = ["0", "1", "-1", "TRUE", "FALSE", "0.0", "1.0"]
+ignore_typed = true
+ignore_strings = true
+
+# Interface members never used inside their block. FB statics/outputs used only from outside through the
+# instance DB count as used when that access is in the export set.
+[unused_locals]
+enabled = true
+severity = "warning"
+sections = ["Input", "InOut", "Temp", "Static", "Constant"]
+
+# SCL complexity per block.
+[complexity]
+enabled = true
+severity = "warning"
+max_cyclomatic = 15
+max_nesting = 4
+
+# The same operand driven by plain coils in more than one network (double coil).
+[multiple_writers]
+enabled = true
+severity = "warning"
+
+# ---- Logic rules (profile "bugs"; tia_code lint profile = all | bugs | style). Sections below may be left
+# out of a project's own file: they then run with these defaults. ADR-0014 amendment 2026-12-15 b.
+
+# A comparison box (EQ, NE, GT, GE, LT, LE) with the same operand on both inputs, or with two constants.
+[constant_condition]
+enabled = true
+severity = "warning"
+
+# One timer / counter / FB instance called at more than one call site (SCL / STL: once per network, since
+# branches may exclude each other). Instances with a variable array index are not compared.
+[instance_reuse]
+enabled = true
+severity = "warning"
+
+# An operand only ever set by S coils: no R coil and no other write to it (or to a structure holding it)
+# in the export set. Input / Output / InOut parameters are not checked.
+[set_without_reset]
+enabled = true
+severity = "warning"
+
+# A write to a process image input (%I address, or a tag on one).
+[write_to_input]
+enabled = true
+severity = "error"
+
+# A Temp member read in a network before any network of the block writes it.
+[temp_read_before_write]
+enabled = true
+severity = "warning"
+
+# A network with the same instructions and operands as an earlier network of the same block.
+[duplicate_network]
+enabled = true
+severity = "warning"
+min_instructions = 3
+
+# Machine lines: a block of one line that references a tag, DB, member, block or address of another line.
+# Runs only when lines are declared, here or with the `lines` param of tia_code lint (which replaces them):
+#   lines = [{ name = "LineA", token = "LineA" },
+#            { name = "LineB", block_pattern = "LineB_*", tag_pattern = "LineB_*",
+#              address_ranges = ["%I42.0..%I43.7"] }]
+# A name belongs to a line when its token occurs at a word boundary (case-insensitive) or its glob pattern
+# (`*`, `?`) matches; names matching no line or several lines are not checked.
+[foreign_line]
+enabled = true
+severity = "warning"
+lines = []

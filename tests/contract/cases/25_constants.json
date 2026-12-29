@@ -1,0 +1,31 @@
+{
+  "name": "tags.list_constants / create_constant / delete_constant; duplicates ALREADY_EXISTS (AC-031)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "tags.list_constants", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_has_keys": ["constants"] }
+    },
+    {
+      "request": { "method": "tags.create_constant", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_MaxSpeed", "datatype": "Int", "value": "100" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "tags.list_constants", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_sorted": { "array": "/constants", "key": "name" },
+        "result_array_contains": { "/constants": [ { "name": "T_MaxSpeed", "datatype": "Int", "value": "100" } ] } }
+    },
+    {
+      "request": { "method": "tags.create_constant", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_MaxSpeed", "datatype": "Int", "value": "5" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    {
+      "request": { "method": "tags.delete_constant", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_MaxSpeed" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "tags.delete_constant", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_MaxSpeed" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

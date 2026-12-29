@@ -1,0 +1,35 @@
+description = "Contacts on a global DB: nested struct bit \"Db\".a.b and constant-indexed array \"Db\".arr[3]"
+instructions = ["Contact (DB member)", "Contact (DB array element)"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): contacts on \"Db\".member.bit and \"Db\".M[9]; the DB comes from an SCL source (setup)"
+
+[[setup]]
+kind = "scl_source"
+file_name = "T_LADDB_65.db"
+text = '''
+DATA_BLOCK "T_LADDB_65"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR
+      a : Struct
+         b : Bool;
+      END_STRUCT;
+      arr : Array[0..7] of Bool;
+      q : Bool;
+   END_VAR
+
+
+BEGIN
+
+END_DATA_BLOCK
+'''
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( "T_LADDB_65".a.b )
+    I_Contact( "T_LADDB_65".arr[3] )
+    Coil( "T_LADDB_65".q )
+END_RUNG
+"""

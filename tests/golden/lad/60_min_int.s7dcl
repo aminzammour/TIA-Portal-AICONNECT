@@ -1,0 +1,29 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_60_min_int" : Void
+    VAR_INPUT
+        v1 : Int;
+        v2 : Int;
+    END_VAR
+    VAR_OUTPUT
+        v3 : Int;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            {
+                S7_Templates := "value_type := Int"; 
+                S7_GenerateENO := "TRUE"
+            }
+            MIN(
+                in1 := #v1,
+                in2 := #v2,
+                out => #v3
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

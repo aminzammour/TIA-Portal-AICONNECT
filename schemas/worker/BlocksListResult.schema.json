@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "BlockInfo": {
+      "properties": {
+        "consistent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "instance_of": {
+          "description": "Instance DBs: the FB (or system FB, e.g. `TON`) they are the instance of (real worker:\n`InstanceDB.InstanceOfName`); absent for other blocks.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/BlockKind"
+        },
+        "language": {
+          "description": "Programming language as reported by Openness, e.g. `SCL`, `LAD`, `DB`.",
+          "type": "string"
+        },
+        "modified": {
+          "description": "Opaque change token of the block (real worker: `PlcBlock.ModifiedDate`, UTC ISO 8601); the\nexport cache (ADR-0021) re-exports a block when it differs. Absent when unknown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "number": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "kind",
+        "number",
+        "language"
+      ],
+      "type": "object"
+    },
+    "BlockKind": {
+      "description": "Block kind; serialized exactly as in the protocol doc.",
+      "enum": [
+        "OB",
+        "FB",
+        "FC",
+        "GlobalDB",
+        "InstanceDB",
+        "ArrayDB"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`blocks.list` result.",
+  "properties": {
+    "blocks": {
+      "items": {
+        "$ref": "#/$defs/BlockInfo"
+      },
+      "type": "array"
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "blocks"
+  ],
+  "title": "BlocksListResult",
+  "type": "object"
+}

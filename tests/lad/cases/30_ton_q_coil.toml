@@ -1,0 +1,23 @@
+description = "TON whose Q output drives a coil (element after the box)"
+instructions = ["TON"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): element on the Q of a box (seen after S_SR)"
+block = "FB"
+
+[interface]
+input = ["start : Bool"]
+output = ["done : Bool"]
+static = ["T1 : TON_TIME"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    { S7_Templates := "time_type := Time" }
+    #T1.TON(
+        pt := T#2s,
+        et =>
+    )
+    Coil( #done )
+END_RUNG
+"""

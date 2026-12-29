@@ -1,0 +1,25 @@
+description = "set_attribute on the block AttributeList (HeaderAuthor, HeaderVersion) and on an FB member (ExternalVisible)"
+expected = "pass"
+source = "AttributeList entries of every golden; member BooleanAttribute names from tests/golden/lad/26_ton_fb.xml"
+start = { golden = "lad/26_ton_fb" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "HeaderAuthor"
+value = "IRLOOP"
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "HeaderVersion"
+value = "0.2"
+
+[[ops]]
+op = "set_attribute"
+target = { member = { section = "Input", path = ["start"] } }
+name = "ExternalVisible"
+value = "false"
+
+[expect]
+contains = ["<HeaderAuthor>IRLOOP</HeaderAuthor>", "<HeaderVersion>0.2</HeaderVersion>"]

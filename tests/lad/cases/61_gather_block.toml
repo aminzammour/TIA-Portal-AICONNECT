@@ -1,0 +1,23 @@
+description = "GatherBlock: 32 Bool array elements into Words"
+instructions = ["GatherBlock"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): multi-line pragma S7_Templates := \"[dest_type := Word, count_type := UInt]\" + GatherBlock( in, countOut, out ); unknown: our operand types (Bool array in, Word array element out); real V21 run 20261208-120535-lad3: in := whole Bool array rejected (formal parameter is Bool): now the first element; run lad4: TIA adds S7_GenerateENO"
+
+[interface]
+input = ["bits : Array[0..31] of Bool"]
+output = ["words : Array[0..1] of Word"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    {
+        S7_Templates := "[dest_type := Word, count_type := UInt]";
+        S7_GenerateENO := "TRUE"
+    }
+    GatherBlock(
+        in := #bits[0],
+        countOut := 2,
+        out => #words[0]
+    )
+END_RUNG
+"""

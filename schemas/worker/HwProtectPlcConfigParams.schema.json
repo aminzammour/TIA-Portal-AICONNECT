@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.protect_plc_configuration` params: protect the PLC configuration data of a CPU with a password the person at\nthe PC types twice in the tia-mcp dialog (`PlcMasterSecretConfigurator.Protect` /\n`ProtectAllPlcConfigurationWithPassword`, ADR-0023).",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "interactive_password": {
+      "default": false,
+      "description": "Must be true: the person types the new password in the tia-mcp dialog (otherwise `PASSWORD_REQUIRED`).",
+      "type": "boolean"
+    },
+    "path": {
+      "description": "CPU device item path (e.g. `Devices/PLC_1/PLC_1`).",
+      "minLength": 1,
+      "type": "string"
+    },
+    "scope": {
+      "default": "confidential",
+      "description": "`confidential` (default: the confidential PLC configuration data, `Protect`) or `all` (all PLC\nconfiguration data, `ProtectAllPlcConfigurationWithPassword`).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "HwProtectPlcConfigParams",
+  "type": "object"
+}

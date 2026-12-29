@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`worker.shutdown` params. `{}` keeps the old meaning (a launched TIA Portal is closed without\nsaving). A worker that lists [`FEATURE_SHUTDOWN_KEEP_UNSAVED`] in `worker.hello.features`\naccepts `keep_unsaved` (ADR-0027).",
+  "properties": {
+    "keep_ui": {
+      "description": "A TIA Portal launched by this worker WITH user interface is always left running (`closed:\n\"kept_open\"`), with or without unsaved changes and with or without an open project: the person may be\nworking in it (ADR-0027 amendment 2026-12-10). `unsaved_changes` in the answer says whether it had\nunsaved changes. Headless instances are not affected (see `keep_unsaved`). Needs\n[`FEATURE_SHUTDOWN_KEEP_UI`].",
+      "type": "boolean"
+    },
+    "keep_unsaved": {
+      "description": "A TIA Portal launched by this worker with user interface whose project has unsaved changes is\nleft running (`closed: \"kept_open\"`) instead of being closed without saving; a headless one is\nclosed and reported with `unsaved_lost`. Attached instances are always\nonly detached; a launched one without unsaved changes is closed as before.",
+      "type": "boolean"
+    }
+  },
+  "title": "ShutdownParams",
+  "type": "object"
+}

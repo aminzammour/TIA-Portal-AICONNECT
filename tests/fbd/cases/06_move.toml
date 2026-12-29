@@ -1,0 +1,27 @@
+description = "MOVE (one output, EN open (OpenCon: TIA refuses an FBD box whose en has no wire, run 20261208-162031-fbd1), ENO disabled as TIA does for new LAD boxes)"
+instructions = ["Move"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (06_move_1out: Move Card 1, DisabledENO); FBD wiring without power rail is the experiment"
+start = { golden = "lad/06_move_1out" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "Move", disabled_eno = true, template_values = [{ name = "Card", kind = "Cardinality", value = "1" }] } }, inputs = [
+        { pin = "en", endpoint = "open" },
+        { pin = "in", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+    ], outputs = [
+        { pin = "out1", endpoint = { operand = { local = { path = [{ name = "b" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["Move"]]

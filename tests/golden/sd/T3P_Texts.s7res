@@ -1,0 +1,13 @@
+﻿MultiLingualTexts:
+  - id: MLC_3GR
+    en-US: 'Block title: with colon'
+  - id: MLC_3P4
+    en-US: |-
+      line one
+      line two "quoted" - key: value & more
+  - id: MLC_4a4
+    en-US: Start condition
+  - id: MLC_zL
+    en-US: Synthetic comment one
+  - id: MLC_4GV
+    en-US: Second network

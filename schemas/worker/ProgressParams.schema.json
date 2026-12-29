@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Params of `$/progress`.",
+  "properties": {
+    "fraction": {
+      "description": "0.0..=1.0, or absent/null when unknown.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "Id of the request this progress belongs to.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "message"
+  ],
+  "title": "ProgressParams",
+  "type": "object"
+}

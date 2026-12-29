@@ -1,0 +1,19 @@
+{
+  "name": "blocks.list paginates with opaque cursors",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1", "limit": 2 } },
+      "capture": { "c1": "/next_cursor" },
+      "expect": { "ok": true, "result_len": { "/blocks": 2 }, "result_has_keys": ["next_cursor"] }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1", "limit": 2, "cursor": "${c1}" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 2 } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1", "cursor": "not-a-cursor" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    }
+  ]
+}

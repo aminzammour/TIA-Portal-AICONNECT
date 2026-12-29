@@ -1,0 +1,21 @@
+description = "Box output (ENO of a Move) feeding a coil"
+instructions = ["Move", "Box output -> Coil"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): Move followed by Coil in the same rung"
+
+[interface]
+input = ["go : Bool", "v1 : Int"]
+output = ["v2 : Int", "q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    Move(
+        in := #v1,
+        out1 => #v2
+    )
+    Coil( #q )
+END_RUNG
+"""

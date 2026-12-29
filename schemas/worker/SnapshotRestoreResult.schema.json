@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`snapshot.restore` result.",
+  "properties": {
+    "hash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "hash"
+  ],
+  "title": "SnapshotRestoreResult",
+  "type": "object"
+}

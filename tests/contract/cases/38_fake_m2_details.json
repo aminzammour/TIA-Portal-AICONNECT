@@ -1,0 +1,58 @@
+{
+  "name": "fake-only: M2 details not fixed by the protocol (no-op writes report changed:false, default table protection, UDT delete while used makes compile fail, missing type in source)",
+  "requires_project": true,
+  "fake_only": true,
+  "steps": [
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.set_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start", "address": "%I0.0", "datatype": "Bool" } },
+      "expect": { "ok": true, "result_equals": { "changed": false } }
+    },
+    {
+      "request": { "method": "tags.set_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start", "retain": true, "accessible": false, "visible": true, "writable": false, "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "tag": { "retain": true, "accessible": false, "visible": true, "writable": false } } }
+    },
+    {
+      "request": { "method": "blocks.rename", "params": { "path": "PLC_1/Program blocks/FC_Scale", "new_name": "FC_Scale" } },
+      "expect": { "ok": true, "result_equals": { "changed": false } }
+    },
+    {
+      "request": { "method": "tags.delete_table", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/FC_Scale", "format": "xml" } },
+      "capture": { "xml": "/export_id" },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${xml}", "overwrite": true } },
+      "expect": { "ok": true, "result_equals": { "changed": false } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "project": { "modified": false } } } },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FB_U.scl",
+        "source_text": "FUNCTION_BLOCK \"T_FB_U\"\n   VAR\n      m : \"T_UDT_Missing\";\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": false, "error_tia_code": "COMPILE_FAILED", "error_message_contains": "Row 000003:" }
+    },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FB_U.scl",
+        "source_text": "TYPE \"T_UDT\"\n   STRUCT\n      x : Int;\n   END_STRUCT;\nEND_TYPE\n\nFUNCTION_BLOCK \"T_FB_U\"\n   VAR\n      m : \"T_UDT\";\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": true, "result_equals": { "generated": [ "PLC_1/PLC data types/T_UDT", "PLC_1/Program blocks/T_FB_U" ] } }
+    },
+    { "request": { "method": "udt.delete", "params": { "path": "PLC_1/PLC data types/T_UDT" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1" } },
+      "expect": { "ok": true, "result_equals": { "state": "error", "errors": 1 } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_array_contains": { "/blocks": [ { "name": "T_FB_U", "consistent": false } ] } }
+    },
+    {
+      "request": { "method": "worker.hello", "params": { "protocol_version": 1, "client": "tia-contract/0.1.0" } },
+      "expect": { "ok": true, "result_equals": { "capabilities": { "block.import.xml": { "status": "supported" }, "xref.tag_usages": { "status": "supported" }, "block.create_from_source": { "status": "supported" } } } }
+    }
+  ]
+}

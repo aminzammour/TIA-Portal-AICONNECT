@@ -1,0 +1,46 @@
+{
+  "name": "db.create_instance (fb must be an FB) and db.set_start_values (member must exist; literal kept as text) (AC-031)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "db.create_instance", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors", "name": "T_DB_Motor2", "fb": "PLC_1/Program blocks/Motors/FB_Motor" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "PLC_1/Program blocks/Motors/T_DB_Motor2" } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors" } },
+      "expect": { "ok": true, "result_array_contains": { "/blocks": [ { "path": "PLC_1/Program blocks/Motors/T_DB_Motor2", "kind": "InstanceDB" } ] } }
+    },
+    {
+      "request": { "method": "db.create_instance", "params": { "plc": "PLC_1", "name": "T_DB_Wrong", "fb": "PLC_1/Program blocks/FC_Scale" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "db.create_instance", "params": { "plc": "PLC_1", "name": "DB_Global", "fb": "PLC_1/Program blocks/Motors/FB_Motor" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    {
+      "request": { "method": "db.set_start_values", "params": { "path": "PLC_1/Program blocks/DB_Global", "values": { "Cycles": "5" } } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "applied": ["Cycles"] } }
+    },
+    {
+      "request": { "method": "blocks.get_interface", "params": { "path": "PLC_1/Program blocks/DB_Global" } },
+      "expect": { "ok": true, "result_array_contains": { "/sections": [ { "name": "Static", "members": [ { "name": "Cycles", "datatype": "Int", "start_value": "5" } ] } ] } }
+    },
+    {
+      "request": { "method": "db.set_start_values", "params": { "path": "PLC_1/Program blocks/DB_Global", "values": { "T_NoSuchMember": "1" } } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "db.set_start_values", "params": { "path": "PLC_1/Program blocks/Motors/T_DB_Motor2", "values": { "Start": "TRUE" } } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "applied": ["Start"] } }
+    },
+    {
+      "request": { "method": "db.set_start_values", "params": { "path": "PLC_1/Program blocks/FC_Scale", "values": { "Raw": "1.0" } } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1" } },
+      "expect": { "ok": true, "result_equals": { "state": "success", "errors": 0 } }
+    }
+  ]
+}

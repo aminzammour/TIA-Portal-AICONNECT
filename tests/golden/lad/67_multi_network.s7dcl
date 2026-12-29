@@ -1,0 +1,69 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_67_multi_network" : Void
+    VAR_INPUT
+        "a1" : Bool;
+        a2 : Bool;
+        v1 : Int;
+    END_VAR
+    VAR_OUTPUT
+        q1 : Bool;
+        q2 : Bool;
+        v2 : Int;
+    END_VAR
+    VAR_IN_OUT
+        m1 : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #"a1" )
+            I_Contact( #a2 )
+            Coil( #q1 )
+        END_RUNG
+    END_NETWORK
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #"a1" )
+            wire#w1
+            Coil( #q2 )
+        END_RUNG
+        RUNG wire#powerrail
+            Contact( #a2 )
+        END_RUNG wire#w1
+    END_NETWORK
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            { S7_Templates := "SrcType := Int" }
+            GT_Contact(
+                in1 := #v1,
+                in2 := 100
+            )
+            S_Coil( #m1 )
+        END_RUNG
+    END_NETWORK
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            I_Contact( #"a1" )
+            R_Coil( #m1 )
+        END_RUNG
+    END_NETWORK
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #m1 )
+            
+            Move(
+                in := #v1,
+                out1 => #v2
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

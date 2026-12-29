@@ -1,0 +1,29 @@
+description = "Compare GT (Int) box feeding an assignment; pre unconnected"
+instructions = ["Gt (compare)"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (10_gt_int: Gt with SrcType Int, pins in1/in2/out); FBD wiring without power rail is the experiment"
+start = { golden = "lad/10_gt_int" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "Gt", template_values = [{ name = "SrcType", kind = "Type", value = "Int" }] } }, inputs = [
+        { pin = "in1", endpoint = { operand = { local = { path = [{ name = "x" }] } } } },
+        { pin = "in2", endpoint = { operand = { local = { path = [{ name = "y" }] } } } },
+    ] },
+    { instruction = { part = { name = "Coil" } }, inputs = [
+        { pin = "in", endpoint = { pin = { uid = "1", pin = "out" } } },
+        { pin = "operand", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["Coil", "Gt"]]

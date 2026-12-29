@@ -1,0 +1,21 @@
+description = "add_member + add_instruction: a second coil on the contact's output (the new sink joins the existing wire = parallel coils)"
+expected = "pass"
+source = "tests/golden/lad/01_contact_coil.xml (Contact UId 23, Coil pins in/operand)"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "add_member"
+section = "Output"
+member = { name = "r", datatype = "Bool" }
+
+[[ops]]
+op = "add_instruction"
+network = { index = 0 }
+instruction = { instruction = { part = { name = "Coil" } }, inputs = [
+    { pin = "in", endpoint = { pin = { uid = "23", pin = "out" } } },
+    { pin = "operand", endpoint = { operand = { local = { path = [{ name = "r" }] } } } },
+] }
+
+[expect]
+parts = [["Coil", "Coil", "Contact"]]
+members = ["Output.r : Bool"]

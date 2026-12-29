@@ -1,0 +1,8 @@
+TYPE "UDT_Motor"
+VERSION : 0.1
+   STRUCT
+      Speed : Real;
+      Running : Bool;
+   END_STRUCT;
+
+END_TYPE

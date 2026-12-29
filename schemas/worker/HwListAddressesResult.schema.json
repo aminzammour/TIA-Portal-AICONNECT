@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "HwAddressInfo": {
+      "description": "One `Address` of `DeviceItem.Addresses`.",
+      "properties": {
+        "attributes": {
+          "additionalProperties": true,
+          "description": "Every other readable attribute that `Address.GetAttributeInfos()` reports, names exactly as\nTIA reports them (reads that fail are skipped).",
+          "type": "object"
+        },
+        "controllers": {
+          "description": "Device items owning the `AddressController`s of `Address.AddressControllers` (e.g. the CPU).",
+          "items": {
+            "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "index": {
+          "description": "Position in `DeviceItem.Addresses` (the `index` of `scope: address` in `hw.get_attributes` /\n`hw.set_attributes`).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "io_type": {
+          "description": "`Address.IoType` as stable strings: the flags that are set (`input`, `output`, `diagnosis`,\n`substitute`), sorted; empty for `None`; an unknown flag as `other:<value>`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "item": {
+          "description": "The device item that owns the address.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "length": {
+          "description": "`Address.Length`, as Openness reports it.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_address": {
+          "description": "`Address.StartAddress`.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "index",
+        "io_type"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.list_addresses` result: addresses sorted by item path, then index.",
+  "properties": {
+    "addresses": {
+      "items": {
+        "$ref": "#/$defs/HwAddressInfo"
+      },
+      "type": "array"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "addresses",
+    "truncated"
+  ],
+  "title": "HwListAddressesResult",
+  "type": "object"
+}

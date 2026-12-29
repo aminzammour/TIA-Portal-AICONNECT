@@ -1,0 +1,148 @@
+{
+  "$defs": {
+    "ExportFormat": {
+      "description": "Export format of `blocks.export`.",
+      "enum": [
+        "xml",
+        "scl_source",
+        "simatic_sd"
+      ],
+      "type": "string"
+    },
+    "ExportManyResultItem": {
+      "description": "Result of one block of `blocks.export_many`: `export` + `format` on success, else `error` (of\nthe last format tried) and, when known, `consistent`.",
+      "properties": {
+        "consistent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "elapsed_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "export": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExportRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExportFormat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modified": {
+          "description": "Change token read right before the export (as `BlockInfo::modified`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "elapsed_ms"
+      ],
+      "type": "object"
+    },
+    "ExportRef": {
+      "description": "Reference to a file written into the session export folder (§5).",
+      "properties": {
+        "bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "export_id": {
+          "description": "First 16 hex chars of the sha256 + `-` + counter.",
+          "type": "string"
+        },
+        "media_type": {
+          "description": "e.g. `application/xml`, `text/x-scl`, `application/zip`.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Absolute path inside the session export folder.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Lowercase hex sha256 of the file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "export_id",
+        "path",
+        "bytes",
+        "sha256",
+        "media_type"
+      ],
+      "type": "object"
+    },
+    "ItemError": {
+      "description": "Error of one item of a batch call (the call itself succeeded).",
+      "properties": {
+        "code": {
+          "description": "TIA error code (`NOT_FOUND`, `OPENNESS_EXCEPTION`, `UNSUPPORTED_BY_API`, ...).",
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`blocks.export_many` result (one item per requested block, same order).",
+  "properties": {
+    "elapsed_ms": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ExportManyResultItem"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "items",
+    "elapsed_ms"
+  ],
+  "title": "ExportManyResult",
+  "type": "object"
+}

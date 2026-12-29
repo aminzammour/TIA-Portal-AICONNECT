@@ -1,0 +1,29 @@
+description = "AND box (A, two inputs) feeding an assignment"
+instructions = ["A", "Coil (assignment)"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (21_series_and: O/Card; 01: Coil); FBD wiring without power rail is the experiment"
+start = { golden = "lad/21_series_and" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "A", template_values = [{ name = "Card", kind = "Cardinality", value = "2" }] } }, inputs = [
+        { pin = "in1", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+        { pin = "in2", endpoint = { operand = { local = { path = [{ name = "b" }] } } } },
+    ] },
+    { instruction = { part = { name = "Coil" } }, inputs = [
+        { pin = "in", endpoint = { pin = { uid = "1", pin = "out" } } },
+        { pin = "operand", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["A", "Coil"]]

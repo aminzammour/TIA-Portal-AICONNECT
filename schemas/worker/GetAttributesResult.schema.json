@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`object.get_attributes` result.",
+  "properties": {
+    "values": {
+      "additionalProperties": true,
+      "type": "object"
+    }
+  },
+  "required": [
+    "values"
+  ],
+  "title": "GetAttributesResult",
+  "type": "object"
+}

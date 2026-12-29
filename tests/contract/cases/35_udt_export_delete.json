@@ -1,0 +1,27 @@
+{
+  "name": "udt.export (xml, scl_source) writes verifiable files; udt.delete removes the type; second delete is NOT_FOUND (AC-031)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "udt.export", "params": { "path": "PLC_1/PLC data types/UDT_Motor", "format": "xml" } },
+      "expect": { "ok": true, "result_equals": { "media_type": "application/xml" }, "export_file_matches": true }
+    },
+    {
+      "request": { "method": "udt.export", "params": { "path": "PLC_1/PLC data types/UDT_Motor", "format": "scl_source" } },
+      "expect": { "ok": true, "result_equals": { "media_type": "text/x-scl" }, "export_file_matches": true }
+    },
+    {
+      "request": { "method": "udt.export", "params": { "path": "PLC_1/Program blocks/FC_Scale", "format": "xml" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "udt.delete", "params": { "path": "PLC_1/PLC data types/UDT_Motor" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    { "request": { "method": "udt.list", "params": { "plc": "PLC_1" } }, "expect": { "ok": true, "result_len": { "/udts": 0 } } },
+    {
+      "request": { "method": "udt.delete", "params": { "path": "PLC_1/PLC data types/UDT_Motor" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

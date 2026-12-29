@@ -1,0 +1,15 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_65_contact_db" : Void
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( "T_LADDB_65"."a"."b" )
+            I_Contact( "T_LADDB_65".arr[3] )
+            Coil( "T_LADDB_65".q )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

@@ -1,0 +1,620 @@
+[
+  {
+    "capability": "worker.core",
+    "class": "R",
+    "name": "worker.hello",
+    "timeout": "fast"
+  },
+  {
+    "capability": "worker.core",
+    "class": "R",
+    "name": "worker.shutdown",
+    "timeout": "fast"
+  },
+  {
+    "capability": "session.core",
+    "class": "R",
+    "name": "session.configure",
+    "timeout": "fast"
+  },
+  {
+    "capability": "session.core",
+    "class": "R",
+    "name": "session.status",
+    "timeout": "fast"
+  },
+  {
+    "capability": "session.list_running",
+    "class": "R",
+    "name": "session.list_running",
+    "timeout": "fast"
+  },
+  {
+    "capability": "session.launch",
+    "class": "R",
+    "name": "session.launch",
+    "timeout": "long"
+  },
+  {
+    "capability": "session.attach",
+    "class": "R",
+    "name": "session.attach",
+    "timeout": "long"
+  },
+  {
+    "capability": "project.open",
+    "class": "R",
+    "name": "session.open_project",
+    "timeout": "long"
+  },
+  {
+    "capability": "project.create",
+    "class": "W",
+    "name": "session.create_project",
+    "timeout": "long"
+  },
+  {
+    "capability": "project.save",
+    "class": "W",
+    "name": "session.save",
+    "timeout": "long"
+  },
+  {
+    "capability": "project.close",
+    "class": "R",
+    "name": "session.close_project",
+    "timeout": "normal"
+  },
+  {
+    "capability": "session.core",
+    "class": "R",
+    "name": "session.disconnect",
+    "timeout": "normal"
+  },
+  {
+    "capability": "project.tree",
+    "class": "R",
+    "name": "project.tree",
+    "timeout": "normal"
+  },
+  {
+    "capability": "project.list_devices",
+    "class": "R",
+    "name": "project.list_devices",
+    "timeout": "normal"
+  },
+  {
+    "capability": "project.list_plc_software",
+    "class": "R",
+    "name": "project.list_plc_software",
+    "timeout": "normal"
+  },
+  {
+    "capability": "project.hash",
+    "class": "R",
+    "name": "project.hash",
+    "timeout": "normal"
+  },
+  {
+    "capability": "block.list",
+    "class": "R",
+    "name": "blocks.list",
+    "timeout": "normal"
+  },
+  {
+    "capability": "block.export.xml",
+    "class": "R",
+    "name": "blocks.export",
+    "timeout": "normal"
+  },
+  {
+    "capability": "block.interface",
+    "class": "R",
+    "name": "blocks.get_interface",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.list",
+    "class": "R",
+    "name": "tags.list_tables",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.list",
+    "class": "R",
+    "name": "tags.list_tags",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.create",
+    "class": "W",
+    "name": "tags.create_tag",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.delete",
+    "class": "X",
+    "name": "tags.delete_tag",
+    "timeout": "normal"
+  },
+  {
+    "capability": "udt.list",
+    "class": "R",
+    "name": "udt.list",
+    "timeout": "normal"
+  },
+  {
+    "capability": "block.compile",
+    "class": "W",
+    "name": "plc.compile",
+    "timeout": "long"
+  },
+  {
+    "capability": "snapshot",
+    "class": "W",
+    "name": "snapshot.create",
+    "timeout": "long"
+  },
+  {
+    "capability": "snapshot",
+    "class": "X",
+    "name": "snapshot.restore",
+    "timeout": "long"
+  },
+  {
+    "capability": "object.describe",
+    "class": "R",
+    "name": "object.describe",
+    "timeout": "normal"
+  },
+  {
+    "capability": "object.get_attributes",
+    "class": "R",
+    "name": "object.get_attributes",
+    "timeout": "normal"
+  },
+  {
+    "capability": "object.list_children",
+    "class": "R",
+    "name": "object.list_children",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.table.create",
+    "class": "W",
+    "name": "tags.create_table",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.table.rename",
+    "class": "W",
+    "name": "tags.rename_table",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.table.delete",
+    "class": "X",
+    "name": "tags.delete_table",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.set",
+    "class": "W",
+    "name": "tags.set_tag",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.rename",
+    "class": "W",
+    "name": "tags.rename_tag",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.bulk",
+    "class": "W",
+    "name": "tags.create_tags_bulk",
+    "timeout": "long"
+  },
+  {
+    "capability": "tags.bulk",
+    "class": "X",
+    "name": "tags.delete_tags_bulk",
+    "timeout": "long"
+  },
+  {
+    "capability": "tags.constants",
+    "class": "R",
+    "name": "tags.list_constants",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.constants",
+    "class": "W",
+    "name": "tags.create_constant",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.constants",
+    "class": "X",
+    "name": "tags.delete_constant",
+    "timeout": "normal"
+  },
+  {
+    "capability": "xref.tag_usages",
+    "class": "R",
+    "name": "xref.tag_usages",
+    "timeout": "normal"
+  },
+  {
+    "capability": "xref.references",
+    "class": "R",
+    "name": "xref.references",
+    "timeout": "long"
+  },
+  {
+    "capability": "block.create_from_source",
+    "class": "W",
+    "name": "blocks.create_from_source",
+    "timeout": "long"
+  },
+  {
+    "capability": "block.import.xml",
+    "class": "W",
+    "name": "blocks.import_xml",
+    "timeout": "long"
+  },
+  {
+    "capability": "block.import.simatic_sd",
+    "class": "W",
+    "name": "blocks.import_sd",
+    "timeout": "long"
+  },
+  {
+    "capability": "block.delete",
+    "class": "X",
+    "name": "blocks.delete",
+    "timeout": "long"
+  },
+  {
+    "capability": "block.rename",
+    "class": "W",
+    "name": "blocks.rename",
+    "timeout": "long"
+  },
+  {
+    "capability": "udt.export",
+    "class": "R",
+    "name": "udt.export",
+    "timeout": "normal"
+  },
+  {
+    "capability": "udt.delete",
+    "class": "X",
+    "name": "udt.delete",
+    "timeout": "long"
+  },
+  {
+    "capability": "db.create_instance",
+    "class": "W",
+    "name": "db.create_instance",
+    "timeout": "long"
+  },
+  {
+    "capability": "db.set_start_values",
+    "class": "W",
+    "name": "db.set_start_values",
+    "timeout": "long"
+  },
+  {
+    "capability": "snapshot",
+    "class": "R",
+    "name": "snapshot.list",
+    "timeout": "fast"
+  },
+  {
+    "capability": "project.retrieve_archive",
+    "class": "W",
+    "name": "session.retrieve_archive",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.catalog",
+    "class": "R",
+    "name": "hw.catalog_search",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.read",
+    "class": "R",
+    "name": "hw.list_devices",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.read",
+    "class": "R",
+    "name": "hw.describe",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.read",
+    "class": "R",
+    "name": "hw.get_attributes",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.attributes",
+    "class": "W",
+    "name": "hw.set_attributes",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.create_device",
+    "class": "W",
+    "name": "hw.create_device",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.plug",
+    "class": "W",
+    "name": "hw.plug_module",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.plug",
+    "class": "W",
+    "name": "hw.move",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.delete",
+    "class": "X",
+    "name": "hw.unplug",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.delete",
+    "class": "X",
+    "name": "hw.delete_device",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.rename",
+    "class": "W",
+    "name": "hw.rename",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.read",
+    "class": "R",
+    "name": "hw.list_subnets",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "W",
+    "name": "hw.create_subnet",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "W",
+    "name": "hw.connect_interface",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "W",
+    "name": "hw.create_io_system",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "W",
+    "name": "hw.assign_to_io_system",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "W",
+    "name": "hw.disconnect_interface",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "W",
+    "name": "hw.unassign_from_io_system",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.network",
+    "class": "X",
+    "name": "hw.delete_network",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.compile",
+    "class": "W",
+    "name": "hw.compile",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.aml_export",
+    "class": "R",
+    "name": "hw.export_aml",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.aml_import",
+    "class": "W",
+    "name": "hw.import_aml",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.hwd_yaml",
+    "class": "R",
+    "name": "hw.export_hwd_yaml",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.hwd_yaml",
+    "class": "W",
+    "name": "hw.import_hwd_yaml",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.protect",
+    "class": "D",
+    "name": "hw.protect_plc_configuration",
+    "timeout": "long"
+  },
+  {
+    "capability": "online.download",
+    "class": "R",
+    "name": "online.configuration",
+    "timeout": "normal"
+  },
+  {
+    "capability": "online.compare",
+    "class": "R",
+    "name": "online.compare",
+    "timeout": "long"
+  },
+  {
+    "capability": "online.download",
+    "class": "D",
+    "name": "online.download",
+    "timeout": "long"
+  },
+  {
+    "capability": "online.compare",
+    "class": "D",
+    "name": "online.go_online",
+    "timeout": "long"
+  },
+  {
+    "capability": "online.compare",
+    "class": "D",
+    "name": "online.go_offline",
+    "timeout": "normal"
+  },
+  {
+    "capability": "plcsim_adv",
+    "class": "R",
+    "name": "sim.status",
+    "timeout": "normal"
+  },
+  {
+    "capability": "plcsim_adv",
+    "class": "D",
+    "name": "sim.start",
+    "timeout": "long"
+  },
+  {
+    "capability": "plcsim_adv",
+    "class": "D",
+    "name": "sim.stop",
+    "timeout": "long"
+  },
+  {
+    "capability": "plcsim_adv",
+    "class": "R",
+    "name": "sim.read_tags",
+    "timeout": "normal"
+  },
+  {
+    "capability": "plcsim_adv",
+    "class": "D",
+    "name": "sim.write_tags",
+    "timeout": "normal"
+  },
+  {
+    "capability": "object.set_attributes",
+    "class": "W",
+    "name": "object.set_attributes",
+    "timeout": "normal"
+  },
+  {
+    "capability": "object.invoke",
+    "class": "W",
+    "name": "object.invoke",
+    "timeout": "long"
+  },
+  {
+    "capability": "lib.read",
+    "class": "R",
+    "name": "lib.list",
+    "timeout": "normal"
+  },
+  {
+    "capability": "lib.read",
+    "class": "R",
+    "name": "lib.open_global",
+    "timeout": "long"
+  },
+  {
+    "capability": "lib.read",
+    "class": "R",
+    "name": "lib.list_types",
+    "timeout": "normal"
+  },
+  {
+    "capability": "lib.read",
+    "class": "R",
+    "name": "lib.list_master_copies",
+    "timeout": "normal"
+  },
+  {
+    "capability": "lib.write",
+    "class": "W",
+    "name": "lib.create_master_copy",
+    "timeout": "long"
+  },
+  {
+    "capability": "lib.write",
+    "class": "W",
+    "name": "lib.instantiate",
+    "timeout": "long"
+  },
+  {
+    "capability": "ui.show_in_editor",
+    "class": "R",
+    "name": "ui.show_in_editor",
+    "timeout": "normal"
+  },
+  {
+    "capability": "block.export.xml",
+    "class": "R",
+    "name": "blocks.export_many",
+    "timeout": "long"
+  },
+  {
+    "capability": "tags.bulk",
+    "class": "W",
+    "name": "tags.set_tags_bulk",
+    "timeout": "long"
+  },
+  {
+    "capability": "tags.table.export",
+    "class": "R",
+    "name": "tags.export_table",
+    "timeout": "normal"
+  },
+  {
+    "capability": "tags.table.import",
+    "class": "W",
+    "name": "tags.import_table",
+    "timeout": "long"
+  },
+  {
+    "capability": "hw.read",
+    "class": "R",
+    "name": "hw.list_addresses",
+    "timeout": "normal"
+  },
+  {
+    "capability": "hw.read",
+    "class": "R",
+    "name": "hw.list_channels",
+    "timeout": "normal"
+  }
+]

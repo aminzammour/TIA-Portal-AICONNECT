@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.disconnect_interface` params (`Nodes[index].DisconnectFromSubnet()`) and\n`hw.unassign_from_io_system` params (`IoConnectors[index].DisconnectFromIoSystem()`) of the\ninterface (device item) at `path`.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "index": {
+      "default": 0,
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "HwInterfaceWriteParams",
+  "type": "object"
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`object.get_attributes` params.",
+  "properties": {
+    "names": {
+      "description": "Attribute names; all readable attributes when absent.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "service": {
+      "description": "Read the attributes of this service (type name from `object.describe` `services`, M6).",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "GetAttributesParams",
+  "type": "object"
+}

@@ -1,0 +1,97 @@
+# T3 SIMATIC SD writing for agents (ADR-0030, AC-099). Mode edit, edit strategy copy (working copy).
+# Covers: lad_check (local), lad_check_tia (temporary block imported, compiled, deleted; errors per network),
+# import_sd with inline block / network texts (ids and .s7res generated), patch_network by title (the
+# generated title survives TIA's round trip), insert_after with a new title, delete, a patch TIA refuses
+# (rolled back), sd_reference.
+#
+# T2 (fake): runs as is via e2e_scenario.rs.
+# T3 (real, one TIA at a time): copy the fixture project folder to <scratch>\sdw\Sample\, then
+#   tia-mcp e2e tests/scenarios/t3-sd-write.yaml --worker <Worker.V21.exe>
+#     --project <scratch>\sdw\Sample\Sample.ap21 --allowed-root <scratch>\sdw --mode edit
+# Inputs: tests/golden/lad/67_multi_network.s7dcl (real V21 SD export) and
+# tests/scenarios/data/67_unknown_global_net2.s7dcl (the same document with one operand of network 2 replaced by
+# an undefined global tag: a derived input, no new structure).
+{
+  "name": "t3-sd-write",
+  "mode": "edit",
+  "edit_strategy": "copy",
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true } } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "sd_reference: the timers topic", "tool": "tia_blocks",
+      "args": { "action": "sd_reference", "topic": "timers" },
+      "expect": { "ok": true, "data": { "topic": "timers" } } },
+    { "name": "lad_check: the verified document has no errors", "tool": "tia_blocks",
+      "args": { "action": "lad_check" },
+      "args_files": { "document": "tests/golden/lad/67_multi_network.s7dcl" },
+      "expect": { "ok": true, "data": { "valid": true, "errors": 0, "networks": 5 } } },
+    { "name": "lad_check_tia: TIA imports and compiles a temporary copy, which is deleted", "tool": "tia_blocks",
+      "args": { "action": "lad_check_tia", "plc": "PLC_1" },
+      "args_files": { "document": "tests/golden/lad/67_multi_network.s7dcl" },
+      "expect": { "ok": true, "data": { "tia": { "run": true, "ok": true, "cleanup": ["deleted"] } } },
+      "save": { "tmp1": "/data/tia/temp_block" } },
+    { "name": "lad_check_tia: an undefined global in network 2 is reported on network 2", "tool": "tia_blocks",
+      "args": { "action": "lad_check_tia", "plc": "PLC_1" },
+      "args_files": { "document": "tests/scenarios/data/67_unknown_global_net2.s7dcl" },
+      "expect": { "ok": true, "data": { "tia": { "run": true, "ok": false, "networks_with_errors": [2] } } },
+      "save": { "tmp2": "/data/tia/temp_block" } },
+    { "name": "the first temporary block is gone", "tool": "tia_blocks",
+      "args": { "action": "get_interface", "path": "PLC_1/Program blocks/${tmp1}" },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+    { "name": "the second temporary block is gone", "tool": "tia_blocks",
+      "args": { "action": "get_interface", "path": "PLC_1/Program blocks/${tmp2}" },
+      "expect": { "ok": false, "error_code": "NOT_FOUND" } },
+    { "name": "import_sd with a block title and network titles / comments given inline", "tool": "tia_blocks",
+      "args": { "action": "import_sd", "plc": "PLC_1", "name": "T_LAD_67_multi_network", "overwrite": true,
+                "culture": "en-US",
+                "block_title": "T3 SD block",
+                "network_texts": [ { "network": 1, "title": "T3 first", "comment": "first network" },
+                                   { "network": 5, "title": "T3 move" } ] },
+      "args_files": { "document": "tests/golden/lad/67_multi_network.s7dcl" },
+      "expect": { "ok": true, "data": { "texts_written": true,
+                  "imported": [ "PLC_1/Program blocks/T_LAD_67_multi_network" ] } } },
+    { "name": "patch_network dry run by title (the generated title came back from TIA)", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network_title": "T3 first", "dry_run": true,
+                "text": "RUNG wire#powerrail\n    Contact( #a2 )\n    Coil( #q1 )\nEND_RUNG\n" },
+      "expect": { "ok": true, "data": { "network": 1, "networks_after": 5, "dry_run": true,
+                  "changed_networks": [ { "network": 1 } ] } } },
+    { "name": "patch_network: replace network 1 (title kept)", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network_title": "T3 first",
+                "text": "RUNG wire#powerrail\n    Contact( #a2 )\n    Coil( #q1 )\nEND_RUNG\n" },
+      "expect": { "ok": true, "data": { "networks_after": 5, "compile": { "state": "success" } } } },
+    { "name": "the replaced network keeps its title", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network_title": "T3 first", "dry_run": true, "op": "delete" },
+      "expect": { "ok": true, "data": { "network": 1 } } },
+    { "name": "patch_network: insert a sixth network with its own title", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network": 5, "op": "insert_after", "title": "T3 sixth", "culture": "en-US",
+                "text": "RUNG wire#powerrail\n    Contact( #m1 )\n    Coil( #q2 )\nEND_RUNG\n" },
+      "expect": { "ok": true, "data": { "networks_after": 6, "changed_networks": [ { "network": 6 } ] } } },
+    { "name": "patch_network: delete it again by title", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network_title": "T3 sixth", "op": "delete" },
+      "expect": { "ok": true, "data": { "network": 6, "networks_after": 5 } } },
+    # An undefined global is only a lad_check warning without an export set, so TIA sees it; the fake says
+    # COMPILE_FAILED. Either way the block must be as before (next step).
+    { "name": "patch_network TIA refuses (undefined global tag): rolled back", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network": 4,
+                "text": "RUNG wire#powerrail\n    Contact( \"T3S_NoSuchTag\" )\n    R_Coil( #m1 )\nEND_RUNG\n" },
+      "expect": { "ok": false } },
+    { "name": "after the rollback the block still has 5 networks and its titles", "tool": "tia_blocks",
+      "args": { "action": "patch_network", "path": "PLC_1/Program blocks/T_LAD_67_multi_network",
+                "network_title": "T3 move", "dry_run": true, "op": "delete" },
+      "expect": { "ok": true, "data": { "network": 5, "networks_before": 5 } } },
+    { "name": "close without saving", "tool": "tia_session",
+      "args": { "action": "close_project", "discard": true },
+      "expect": { "ok": true } }
+  ]
+}

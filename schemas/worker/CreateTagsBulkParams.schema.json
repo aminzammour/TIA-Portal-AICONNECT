@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "NewTag": {
+      "additionalProperties": false,
+      "description": "One tag of `tags.create_tags_bulk`.",
+      "properties": {
+        "accessible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comments": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Comment texts of other project languages (culture → text).",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "datatype": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "writable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "datatype"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`tags.create_tags_bulk` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "table": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "$ref": "#/$defs/NewTag"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "table",
+    "tags"
+  ],
+  "title": "CreateTagsBulkParams",
+  "type": "object"
+}

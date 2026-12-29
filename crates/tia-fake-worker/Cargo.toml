@@ -1,0 +1,33 @@
+[package]
+name = "tia-fake-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+description = "Faithful in-memory fake of a TIA Portal Openness worker (test double, SPEC 7.2)"
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tia-fake-worker"
+path = "src/main.rs"
+
+[dependencies]
+tia-protocol = { workspace = true }
+tia-ir = { workspace = true }
+tia-analysis = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+clap = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tempfile = { workspace = true }

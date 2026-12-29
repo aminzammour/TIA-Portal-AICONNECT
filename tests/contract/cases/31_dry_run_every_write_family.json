@@ -1,0 +1,73 @@
+{
+  "name": "dry_run on every M2 write family returns success and leaves project.hash unchanged (AC-032)",
+  "requires_project": true,
+  "steps": [
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.create_table", "params": { "plc": "PLC_1", "name": "T_DryTable", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "table": "PLC_1/PLC tags/T_DryTable" } }
+    },
+    {
+      "request": { "method": "tags.set_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start", "comment": "dry", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "tag": { "name": "Start", "comment": "dry" } } }
+    },
+    {
+      "request": { "method": "tags.rename_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "MotorOn", "new_name": "T_MotorOn", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "tag": { "name": "T_MotorOn" } } }
+    },
+    {
+      "request": { "method": "tags.create_tags_bulk", "params": { "table": "PLC_1/PLC tags/Default tag table", "dry_run": true,
+        "tags": [ { "name": "T_Dry_1", "datatype": "Int", "address": "%MW190" } ] } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "created": ["T_Dry_1"] } }
+    },
+    {
+      "request": { "method": "tags.delete_tags_bulk", "params": { "table": "PLC_1/PLC tags/Default tag table", "names": ["MotorOn"], "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "deleted": ["MotorOn"] } }
+    },
+    {
+      "request": { "method": "tags.create_constant", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_DryConst", "datatype": "Int", "value": "1", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FC_Dry.scl", "dry_run": true,
+        "source_text": "FUNCTION \"T_FC_Dry\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n\nBEGIN\n\t\"MotorOn\" := TRUE;\nEND_FUNCTION\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "blocks.rename", "params": { "path": "PLC_1/Program blocks/FC_Scale", "new_name": "T_FC_Scale_Dry", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "PLC_1/Program blocks/T_FC_Scale_Dry" } }
+    },
+    {
+      "request": { "method": "blocks.delete", "params": { "path": "PLC_1/Program blocks/DB_Global", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "udt.delete", "params": { "path": "PLC_1/PLC data types/UDT_Motor", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "db.create_instance", "params": { "plc": "PLC_1", "name": "T_DB_Dry", "fb": "PLC_1/Program blocks/Motors/FB_Motor", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "PLC_1/Program blocks/T_DB_Dry" } }
+    },
+    {
+      "request": { "method": "db.set_start_values", "params": { "path": "PLC_1/Program blocks/DB_Global", "values": { "Cycles": "7" }, "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "applied": ["Cycles"] } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/FC_Scale", "format": "xml" } },
+      "capture": { "xml": "/export_id" },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${xml}", "overwrite": true, "dry_run": true } },
+      "expect": { "ok": true, "result_has_keys": ["changed", "imported"] }
+    },
+    {
+      "request": { "method": "session.save", "params": { "dry_run": true } },
+      "expect": { "ok": true, "result_has_keys": ["changed"] }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "project": { "modified": false } } } }
+  ]
+}

@@ -1,0 +1,20 @@
+description = "Compare contact EQ on Int drives a coil"
+instructions = ["EQ_Contact"]
+expected = "pass"
+source = 'real V21 corpus (EQ_Contact with { S7_Templates := "SrcType := Int" })'
+
+[interface]
+input = ["x : Int", "y : Int"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    { S7_Templates := "SrcType := Int" }
+    EQ_Contact(
+        in1 := #x,
+        in2 := #y
+    )
+    Coil( #q )
+END_RUNG
+"""

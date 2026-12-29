@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "SimCommunicationInterface": {
+      "description": "Communication interface of a new PLCSIM Advanced instance (stable protocol strings).",
+      "oneOf": [
+        {
+          "const": "softbus",
+          "description": "PLCSIM Softbus (local only; TIA Portal PG/PC interface `PLCSIM`).",
+          "type": "string"
+        },
+        {
+          "const": "tcpip",
+          "description": "Local TCP/IP (TIA Portal PG/PC interface `Siemens PLCSIM Virtual Ethernet Adapter`).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`sim.start` params: register (if missing) and power on an instance.",
+  "properties": {
+    "communication_interface": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SimCommunicationInterface"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`softbus` or `tcpip` (local TCP/IP through the Siemens PLCSIM Virtual Ethernet Adapter). Absent: the current\nglobal PLCSIM Advanced network mode is kept. A switch of that global mode is undone when the worker's last\ninstance is gone."
+    },
+    "cpu_type": {
+      "description": "`ECPUType` member name for a new instance (default: unspecified S7-1500, the download sets it).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "fresh": {
+      "description": "Start from empty memory: only for an instance this call registers, its PLCSIM Advanced storage folder\n(program and retentive data persisted from an earlier registration under the same name) is cleaned before\npower-on. Refused (`VALIDATION_FAILED`) for an instance that is already registered: the memory of an instance\nnot registered now is never erased.",
+      "type": "boolean"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "ip": {
+      "description": "`tcpip` only: IPv4 address set on the instance's interface IE1 after power-on (not retentive).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subnet_mask": {
+      "description": "`tcpip` only, with `ip`: subnet mask (default 255.255.255.0).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeout_s": {
+      "description": "Power-on timeout in seconds (default 120, 10..=600).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "instance"
+  ],
+  "title": "SimStartParams",
+  "type": "object"
+}

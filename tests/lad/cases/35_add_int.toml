@@ -1,0 +1,21 @@
+description = "Add on Int (in1, in2 -> out), EN from a contact"
+instructions = ["Add"]
+expected = "pass"
+source = "real V21 corpus (Add with { S7_Templates := \"SrcType := Int\" }); Openness help screenshot (Add, SrcType)"
+
+[interface]
+input = ["go : Bool", "x : Int", "y : Int"]
+output = ["z : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    { S7_Templates := "SrcType := Int" }
+    Add(
+        in1 := #x,
+        in2 := #y,
+        out => #z
+    )
+END_RUNG
+"""

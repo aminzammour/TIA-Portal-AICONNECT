@@ -1,0 +1,29 @@
+# AC-021 T3, opt-in part (a): a worker whose exe is NOT on the Openness AllowList launches TIA Portal;
+# TIA shows the first-connection access prompt and the launch must fail with AWAITING_USER_APPROVAL
+# (detected by the watchdog probe after two equal sightings, ~10 s) instead of hanging for the 30 min
+# long-class watchdog. ADR-0015; since ADR-0019 the blocked call is not cancelled and status does not
+# replace the worker by itself (it becomes ready once the prompt is answered); an explicit
+# status(restart=true) replaces it.
+#
+# NEVER run automatically: the prompt appears on the user's desktop. Only scripts/t3-approval.ps1 runs it
+# against real TIA, after the user consciously started that script (it copies the installed worker to a
+# new path so the AllowList entry does not match, and asks the user to answer the prompt with "No").
+#
+# T2 (fake): runs as is (e2e_scenario.rs) with --approval-pending (fake_args).
+{
+  "name": "t3-approval",
+  "mode": "readonly",
+  "fake_args": ["--approval-pending"],
+  "fixtures": ["Sample.ap21"],
+  "steps": [
+    { "name": "launch with a non-allowlisted worker waits for the user", "tool": "tia_session",
+      "args": { "action": "launch", "ui": true },
+      "expect": { "ok": false, "error_code": "AWAITING_USER_APPROVAL" } },
+    { "name": "status does not replace the blocked worker by itself", "tool": "tia_session",
+      "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "recovered": false, "connected": false } } },
+    { "name": "an explicit restart replaces the worker", "tool": "tia_session",
+      "args": { "action": "status", "restart": true },
+      "expect": { "ok": true, "data": { "recovered": true, "connected": false, "worker": { "state": "ready" } } } }
+  ]
+}

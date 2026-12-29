@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "OnlineCpuNode": {
+      "description": "One configured PROFINET / Ethernet node of the CPU (from the hardware configuration).",
+      "properties": {
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interface": {
+          "description": "Device item path of the interface.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "pn_device_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "interface"
+      ],
+      "type": "object"
+    },
+    "OnlineMode": {
+      "description": "One connection mode (`ConfigurationMode`), e.g. `PN/IE`.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "pc_interfaces": {
+          "items": {
+            "$ref": "#/$defs/OnlinePcInterface"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "pc_interfaces"
+      ],
+      "type": "object"
+    },
+    "OnlinePcInterface": {
+      "description": "One PG/PC interface of a connection mode (`ConfigurationPcInterface`).",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "number": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "target_interfaces": {
+          "description": "`TargetInterfaces[].Name`, e.g. `1 X1`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "number",
+        "target_interfaces"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`online.configuration` result: what a download / compare of this PLC can use.",
+  "properties": {
+    "access_control": {
+      "description": "`PlcAccessControlConfigurationProvider.PlcAccessControlConfiguration` of the CPU in snake case\n([`ACCESS_CONTROL_DISABLED`], `enabled_with_access_control`, `enabled_with_access_control_via_access_level`,\n...; S7-1500 FW 3.1 and later): user management and access control (UMAC). Absent when the CPU has no such\nfeature or it could not be read. Anything but `disabled` means: once the CPU holds this configuration, every\nonline access (also the software part of a download right after the hardware part) asks for user credentials.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cpu": {
+      "description": "Device item path of the CPU (holder of the PLC software and of the download service).",
+      "minLength": 1,
+      "type": "string"
+    },
+    "device": {
+      "description": "`Devices/<device>`.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "modes": {
+      "description": "`DownloadProvider.Configuration.Modes`.",
+      "items": {
+        "$ref": "#/$defs/OnlineMode"
+      },
+      "type": "array"
+    },
+    "nodes": {
+      "description": "Configured Ethernet nodes of the CPU.",
+      "items": {
+        "$ref": "#/$defs/OnlineCpuNode"
+      },
+      "type": "array"
+    },
+    "online_state": {
+      "description": "`OnlineProvider.State` as a stable lower-case string (`offline`, `online`, `not_reachable`, ...).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plc": {
+      "type": "string"
+    },
+    "simulation_support": {
+      "description": "`PlcSimulationSettingsProvider.IsSimulationDuringBlockCompilationEnabled` (project setting).",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "type_identifier": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "plc",
+    "device",
+    "cpu",
+    "nodes",
+    "modes"
+  ],
+  "title": "OnlineConfigResult",
+  "type": "object"
+}

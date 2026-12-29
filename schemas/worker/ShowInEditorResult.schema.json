@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "HwView": {
+      "description": "Hardware editor view (`Siemens.Engineering.HW.View`: `Device`, `Network`, `Topology`), as a\nstable string.",
+      "enum": [
+        "device",
+        "network",
+        "topology"
+      ],
+      "type": "string"
+    },
+    "ShowForeground": {
+      "description": "Foreground state of the TIA Portal window around `ui.show_in_editor` (GetForegroundWindow:\nthe foreground window belongs to the session's TIA Portal process).",
+      "properties": {
+        "after_show": {
+          "description": "TIA Portal was in the foreground after the Openness call alone (before any Win32 step).",
+          "type": "boolean"
+        },
+        "before": {
+          "description": "TIA Portal was in the foreground before the Openness call.",
+          "type": "boolean"
+        },
+        "focused": {
+          "description": "TIA Portal is in the foreground at the end.",
+          "type": "boolean"
+        },
+        "method": {
+          "description": "What put it there: `already`, `show_in_editor`, `set_foreground`, `attach_thread_input`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why it is not in the front (Windows foreground lock, no window...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requested": {
+          "description": "The caller asked to bring TIA Portal to the front.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "requested",
+        "before",
+        "after_show",
+        "focused"
+      ],
+      "type": "object"
+    },
+    "ShownKind": {
+      "description": "What `ui.show_in_editor` opened.",
+      "oneOf": [
+        {
+          "enum": [
+            "block",
+            "tag_table",
+            "plc_type",
+            "watch_table",
+            "force_table",
+            "device"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "hw_editor",
+          "description": "`ProjectBase.ShowHwEditor(view)` (no `path`).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`ui.show_in_editor` result.",
+  "properties": {
+    "focused": {
+      "description": "TIA Portal is the foreground window after the call (absent when the worker does not know\nthe TIA process).",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "foreground": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShowForeground"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "$ref": "#/$defs/ShownKind"
+    },
+    "shown": {
+      "description": "Path of the object opened (the requested one or its showable ancestor); absent for\n[`ShownKind::HwEditor`].",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "view": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HwView"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "ShowInEditorResult",
+  "type": "object"
+}

@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "DeviceInfo": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "order_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`project.list_devices` result.",
+  "properties": {
+    "devices": {
+      "items": {
+        "$ref": "#/$defs/DeviceInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "devices"
+  ],
+  "title": "ListDevicesResult",
+  "type": "object"
+}

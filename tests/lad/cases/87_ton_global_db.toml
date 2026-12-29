@@ -1,0 +1,37 @@
+description = "TON in an FC on a timer member of a global DB (\"T_LADDB_87\".T1.TON)"
+instructions = ["TON (global DB instance)"]
+expected = "unknown"
+source = "guess from the multi-instance form (#T1.TON) and the global operand syntax (\"Db\".member)"
+
+[[setup]]
+kind = "scl_source"
+file_name = "T_LADDB_87.db"
+text = '''
+DATA_BLOCK "T_LADDB_87"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR 
+      T1 : TON_TIME;
+   END_VAR
+
+BEGIN
+
+END_DATA_BLOCK
+'''
+
+[interface]
+input = ["start : Bool"]
+output = ["elapsed : Time"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    { S7_Templates := "time_type := Time" }
+    "T_LADDB_87".T1.TON(
+        pt := T#5s,
+        et => #elapsed
+    )
+END_RUNG
+"""

@@ -1,0 +1,20 @@
+description = "Parallel branch (OR): second rung joins the first at wire#w1"
+instructions = ["Branch (wire#)", "Contact", "Coil"]
+expected = "pass"
+source = "help (H-SD-LAD branch rules: RUNG wire#powerrail ... END_RUNG wire#w1); real V21 corpus"
+
+[interface]
+input = ["a : Bool", "b : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #b )
+END_RUNG wire#w1
+"""

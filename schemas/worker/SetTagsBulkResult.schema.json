@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "BulkItemError": {
+      "description": "Why one tag of a bulk request was rejected.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "ErrorCode": {
+      "description": "Stable error code carried in `data.tia_code` (worker protocol) and `error.code` (MCP envelope).",
+      "oneOf": [
+        {
+          "enum": [
+            "NOT_CONNECTED",
+            "NO_PROJECT_OPEN",
+            "NOT_FOUND",
+            "ALREADY_EXISTS",
+            "UNSUPPORTED_ON_VERSION",
+            "UNSUPPORTED_BY_API",
+            "PERMISSION_MODE",
+            "CONFIRMATION_REQUIRED",
+            "PLAN_STALE",
+            "COMPILE_FAILED",
+            "IMPORT_FAILED",
+            "VALIDATION_FAILED",
+            "OPENNESS_EXCEPTION",
+            "AWAITING_USER_APPROVAL",
+            "TIA_DIALOG_BLOCKED",
+            "TIMEOUT",
+            "INTERNAL"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "PASSWORD_REQUIRED",
+          "description": "The target asks for a PLC password and none was entered (no `interactive_password`, or no desktop for the\ndialog). ADR-0023.",
+          "type": "string"
+        },
+        {
+          "const": "PASSWORD_CANCELLED",
+          "description": "The person at the PC cancelled the tia-mcp password dialog, or it timed out. ADR-0023.",
+          "type": "string"
+        },
+        {
+          "const": "PLC_ONLINE",
+          "description": "The project is connected online to the PLC in TIA Portal and the operation is not available in online\nmode (block export: \"This function is not supported in online mode.\"). Not a degraded session: go\noffline, then retry the same call. ADR-0026.",
+          "type": "string"
+        }
+      ]
+    },
+    "TagInfo": {
+      "properties": {
+        "accessible": {
+          "description": "Accessible from HMI / OPC UA / Web API.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "address": {
+          "description": "Logical address, e.g. `%I0.0`.",
+          "type": "string"
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comments": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Comment per culture (`en-US` → text) for every project language with a text item. Reported by\n`tags.set_tag` / `tags.set_tags_bulk` (the read-back of multilingual comments); absent elsewhere.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "datatype": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "retain": {
+          "description": "Retentive; only reported when set through `tags.set_tag` or known to the worker.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "visible": {
+          "description": "Visible in HMI engineering.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "writable": {
+          "description": "Writable from HMI / OPC UA / Web API.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "datatype",
+        "address"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`tags.set_tags_bulk` result. All-or-nothing: when `errors` is not empty nothing was changed\n(`changed:false`, `tags:[]`); otherwise `tags` holds every tag after the change (request order).",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/BulkItemError"
+      },
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "$ref": "#/$defs/TagInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "changed",
+    "tags",
+    "errors"
+  ],
+  "title": "SetTagsBulkResult",
+  "type": "object"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`sim.read_tags` params.",
+  "properties": {
+    "instance": {
+      "type": "string"
+    },
+    "names": {
+      "description": "PLC tag names as the runtime lists them (e.g. `Start`, `\"DB_1\".Value`), 1..=200.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "instance",
+    "names"
+  ],
+  "title": "SimReadTagsParams",
+  "type": "object"
+}

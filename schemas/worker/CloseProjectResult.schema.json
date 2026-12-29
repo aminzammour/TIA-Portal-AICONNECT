@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `session.close_project` (`{}` from an older worker, and when the project was closed by this call).",
+  "properties": {
+    "already_closed": {
+      "description": "`true`: there was nothing to close, the project had already been closed in TIA Portal (not through tia-mcp);\nthe session no longer tracks it (ADR-0019 amendment 2026-12-14).",
+      "type": "boolean"
+    },
+    "note": {
+      "description": "What happened, for the person / agent (`already closed in TIA Portal`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "CloseProjectResult",
+  "type": "object"
+}

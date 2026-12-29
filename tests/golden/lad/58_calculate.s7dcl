@@ -1,0 +1,33 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_58_calculate" : Void
+    VAR_INPUT
+        go : Bool;
+        r1 : Real;
+        r2 : Real;
+        r3 : Real;
+    END_VAR
+    VAR_OUTPUT
+        r4 : Real;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            {
+                S7_Templates := "SrcType := Real"; 
+                S7_Expression := "IN1*IN2/IN3"
+            }
+            Calculate(
+                in1 := #r1,
+                in2 := #r2,
+                in3 := #r3,
+                out => #r4
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

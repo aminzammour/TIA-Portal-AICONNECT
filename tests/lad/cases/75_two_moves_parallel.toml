@@ -1,0 +1,28 @@
+description = "Two Move boxes in parallel after the same contact"
+instructions = ["Move", "Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): Move form of golden 06 (ENO disabled) on a branch"
+
+[interface]
+input = ["go : Bool", "v1 : Int"]
+output = ["v2 : Int", "v3 : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    wire#w1
+
+    Move(
+        in := #v1,
+        out1 => #v2
+    )
+END_RUNG
+RUNG wire#w1
+
+    Move(
+        in := #v1,
+        out1 => #v3
+    )
+END_RUNG
+"""

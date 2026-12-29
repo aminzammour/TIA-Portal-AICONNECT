@@ -1,0 +1,16 @@
+description = "Normally closed contact (I_Contact) drives a coil"
+instructions = ["I_Contact"]
+expected = "pass"
+source = "help (H-SD-LAD); real V21 corpus"
+
+[interface]
+input = ["a : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    I_Contact( #a )
+    Coil( #q )
+END_RUNG
+"""

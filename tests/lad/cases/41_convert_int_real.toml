@@ -1,0 +1,21 @@
+description = "Convert Int to Real"
+instructions = ["Convert"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): multi-line pragma S7_Templates := \"[SrcType := LInt, DestType := Real]\" + Convert( in, out ) (here SrcType Int)"
+
+[interface]
+input = ["x : Int"]
+output = ["r : Real"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    {
+        S7_Templates := "[SrcType := Int, DestType := Real]"
+    }
+    Convert(
+        in := #x,
+        out => #r
+    )
+END_RUNG
+"""

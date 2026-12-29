@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`tags.create_table` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "group": {
+      "description": "Tag table group path (`<plc>/PLC tags/...`); the system group when absent.",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "plc": {
+      "description": "PLC software name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc",
+    "name"
+  ],
+  "title": "CreateTableParams",
+  "type": "object"
+}

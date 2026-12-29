@@ -1,0 +1,29 @@
+{
+  "block": "PLC_1/Program blocks/06_add_instruction_branch",
+  "block_type": "FC",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "Bool",
+      "kind": "added",
+      "name": "r",
+      "section": "Output",
+      "summary": "added Output r : Bool"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 1,
+  "networks": [
+    {
+      "details": [
+        "added coil #r"
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 1,
+      "summary": "added coil #r"
+    }
+  ],
+  "summary": "06_add_instruction_branch: network 1 modified (added coil #r); interface: added Output r : Bool",
+  "truncated": false
+}

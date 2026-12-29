@@ -1,0 +1,46 @@
+[package]
+name = "tia-verify"
+description = "Verify-report model, JSON Schema and CLI for the tia-mcp verification pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tia-verify"
+path = "src/main.rs"
+
+# Autonomous LAD write loop (AC-043): case -> SD -> import/compile -> re-export -> compare -> golden.
+[[bin]]
+name = "lad-loop"
+path = "src/bin/lad-loop.rs"
+
+# Structured IR edit loop (AC-041 T3) and FBD instructions (AC-043): golden -> EditOps -> import_xml -> compile -> re-export -> compare.
+[[bin]]
+name = "ir-loop"
+path = "src/bin/ir-loop.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+jsonschema.workspace = true
+clap.workspace = true
+toml.workspace = true
+tokio.workspace = true
+tia-ir.workspace = true
+tia-protocol.workspace = true
+tia-supervisor.workspace = true
+tia-fake-worker.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

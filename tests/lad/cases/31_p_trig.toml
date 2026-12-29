@@ -1,0 +1,18 @@
+description = "P_Trig on the RLO with an edge memory bit (InOut, so the FC keeps it between calls)"
+instructions = ["P_Trig"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): P_Trig( edge memory ) then an element on its output"
+
+[interface]
+input = ["a : Bool"]
+in_out = ["edge_mem : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    P_Trig( #edge_mem )
+    Coil( #q )
+END_RUNG
+"""

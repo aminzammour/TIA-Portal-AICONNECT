@@ -1,0 +1,32 @@
+description = "CTU on a multi-instance static (CTU_INT); CV to an output, Q through an assignment box (TIA rewrites a direct Q operand into Coil, run 20261208-162031-fbd1)"
+instructions = ["CTU"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (48_ctu_fb: CTU Version 1.0, Instance, value_type Int, pins CU/R/PV/CV/Q); FBD wiring without power rail is the experiment"
+start = { golden = "lad/48_ctu_fb" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "CTU", version = "1.0", instance = { scope = "LocalVariable", path = ["C1"] }, template_values = [{ name = "value_type", kind = "Type", value = "Int" }] } }, inputs = [
+        { pin = "CU", endpoint = { operand = { local = { path = [{ name = "up" }] } } } },
+        { pin = "R", endpoint = { operand = { local = { path = [{ name = "reset" }] } } } },
+        { pin = "PV", endpoint = { operand = { literal = { value = "10", data_type = "Int" } } } },
+    ], outputs = [
+        { pin = "CV", endpoint = { operand = { local = { path = [{ name = "count" }] } } } },
+    ] },
+    { instruction = { part = { name = "Coil" } }, inputs = [
+        { pin = "in", endpoint = { pin = { uid = "1", pin = "Q" } } },
+        { pin = "operand", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["CTU", "Coil"]]

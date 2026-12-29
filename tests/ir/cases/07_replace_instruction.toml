@@ -1,0 +1,13 @@
+description = "replace_instruction: S coil becomes R coil (same UId, wires kept)"
+expected = "pass"
+source = "tests/golden/lad/04_s_coil.xml (SCoil UId 24) and 05_r_coil.xml (RCoil)"
+start = { golden = "lad/04_s_coil" }
+
+[[ops]]
+op = "replace_instruction"
+network = { index = 0 }
+uid = "24"
+with = { part = { name = "RCoil" } }
+
+[expect]
+parts = [["Contact", "RCoil"]]

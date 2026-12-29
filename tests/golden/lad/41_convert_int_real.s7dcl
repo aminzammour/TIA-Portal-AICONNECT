@@ -1,0 +1,26 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_41_convert_int_real" : Void
+    VAR_INPUT
+        x : Int;
+    END_VAR
+    VAR_OUTPUT
+        r : Real;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            {
+                S7_Templates := "[SrcType := Int, DestType := Real]"
+            }
+            Convert(
+                in := #x,
+                out => #r
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

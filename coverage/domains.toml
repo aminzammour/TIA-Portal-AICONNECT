@@ -1,0 +1,85 @@
+# Namespace prefix -> reporting domain for the coverage ledger (tia-coverage, SPEC.md §5.4).
+#
+# A prefix matches a member's type full name when it equals it or is followed by "." or "+"
+# (namespace / nested-type boundary). The longest matching prefix wins; no match -> "other".
+# Domains: project, hardware, plc_software, tags, libraries, hmi, drives, safety, online, addin, other.
+#
+# [VERIFY] The namespaces below are the expected Openness layout; confirm them against the first
+# real Worker.Inspect inventory of each TIA version and record the result in docs/verified-facts.md.
+
+[[rule]]
+prefix = "Siemens.Engineering"
+domain = "project"
+
+[[rule]]
+prefix = "Siemens.Engineering.HW"
+domain = "hardware"
+
+[[rule]]
+prefix = "Siemens.Engineering.SW"
+domain = "plc_software"
+
+[[rule]]
+prefix = "Siemens.Engineering.SW.Tags"
+domain = "tags"
+
+[[rule]]
+prefix = "Siemens.Engineering.Library"
+domain = "libraries"
+
+[[rule]]
+prefix = "Siemens.Engineering.Hmi"
+domain = "hmi"
+
+[[rule]]
+prefix = "Siemens.Engineering.HmiUnified"
+domain = "hmi"
+
+[[rule]]
+prefix = "Siemens.Engineering.WinCC"
+domain = "hmi"
+
+[[rule]]
+prefix = "Siemens.Engineering.MC"
+domain = "drives"
+
+[[rule]]
+prefix = "Siemens.Engineering.Startdrive"
+domain = "drives"
+
+[[rule]]
+prefix = "Siemens.Engineering.Safety"
+domain = "safety"
+
+[[rule]]
+prefix = "Siemens.Engineering.Online"
+domain = "online"
+
+[[rule]]
+prefix = "Siemens.Engineering.Download"
+domain = "online"
+
+[[rule]]
+prefix = "Siemens.Engineering.Upload"
+domain = "online"
+
+[[rule]]
+prefix = "Siemens.Engineering.AddIn"
+domain = "addin"
+
+# Added with the first V21 classification (2026-12-08); reporting only.
+[[rule]]
+prefix = "Siemens.Engineering.SafetyValidation"
+domain = "safety"
+
+[[rule]]
+prefix = "Siemens.Engineering.Connection"
+domain = "online"
+
+[[rule]]
+prefix = "Siemens.Engineering.FingerprintData"
+domain = "online"
+
+[[rule]]
+prefix = "Siemens.Engineering.Cax"
+domain = "hardware"

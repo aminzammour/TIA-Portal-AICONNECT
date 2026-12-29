@@ -1,0 +1,23 @@
+{
+  "block": "PLC_1/Program blocks/03_delete_network",
+  "block_type": "FC",
+  "change": "modified",
+  "language": "LAD",
+  "network_count": 3,
+  "networks": [
+    {
+      "kind": "removed",
+      "language": "LAD",
+      "old_number": 2,
+      "summary": "network removed (3 instructions)"
+    },
+    {
+      "kind": "removed",
+      "language": "LAD",
+      "old_number": 5,
+      "summary": "network removed (2 instructions)"
+    }
+  ],
+  "summary": "03_delete_network: network 2 (old numbering) removed; network 5 (old numbering) removed",
+  "truncated": false
+}

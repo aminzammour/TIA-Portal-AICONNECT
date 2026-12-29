@@ -1,0 +1,25 @@
+description = "Self-holding with an interlock: (start OR q) AND NOT stop, branch to a second coil after the interlock"
+instructions = ["Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): rung grammar H-SD-LAD"
+
+[interface]
+input = ["start : Bool", "stop : Bool"]
+output = ["q : Bool", "lamp : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    wire#w1
+    I_Contact( #stop )
+    wire#w2
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #q )
+END_RUNG wire#w1
+RUNG wire#w2
+    Coil( #lamp )
+END_RUNG
+"""

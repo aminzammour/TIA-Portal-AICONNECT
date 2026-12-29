@@ -1,0 +1,53 @@
+{
+  "name": "blocks.import_xml: existing block needs overwrite:true; delete + import restores the block; a non-XML document is IMPORT_FAILED with the hash unchanged (AC-042)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/FC_Scale", "format": "xml" } },
+      "capture": { "xml": "/export_id" },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${xml}" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${xml}", "overwrite": true } },
+      "expect": { "ok": true, "result_equals": { "imported": [ "PLC_1/Program blocks/FC_Scale" ] } }
+    },
+    {
+      "request": { "method": "blocks.delete", "params": { "path": "PLC_1/Program blocks/FC_Scale" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    { "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } }, "expect": { "ok": true, "result_len": { "/blocks": 4 } } },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${xml}" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "imported": [ "PLC_1/Program blocks/FC_Scale" ] } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 5 }, "result_array_contains": { "/blocks": [ { "path": "PLC_1/Program blocks/FC_Scale", "kind": "FC" } ] } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor", "format": "scl_source" } },
+      "capture": { "scl": "/export_id" },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h1": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${scl}", "overwrite": true } },
+      "expect": { "ok": false, "error_tia_code": "IMPORT_FAILED" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h1}" } } },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "0000000000000000-999" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

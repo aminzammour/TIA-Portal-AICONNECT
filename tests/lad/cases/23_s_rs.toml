@@ -1,0 +1,22 @@
+description = "RS flip-flop box: R from the rung, S1 from a branch wire"
+instructions = ["S_RS"]
+expected = "pass"
+source = "real V21 corpus (S_RS( operand := ..., s1 := wire#w1 ))"
+
+[interface]
+input = ["r : Bool", "s : Bool"]
+in_out = ["mem : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #r )
+    S_RS(
+        operand := #mem,
+        s1 := wire#w1
+    )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #s )
+END_RUNG wire#w1
+"""

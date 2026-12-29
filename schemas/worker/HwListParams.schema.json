@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.list_devices` params.",
+  "properties": {
+    "device": {
+      "description": "Only this device (`Devices/<device>`).",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "HwListParams",
+  "type": "object"
+}

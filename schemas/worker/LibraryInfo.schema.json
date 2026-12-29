@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "LibraryKind": {
+      "description": "Library kind.",
+      "enum": [
+        "project",
+        "global"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "An open library.",
+  "properties": {
+    "file": {
+      "description": "Library file (global libraries).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "$ref": "#/$defs/LibraryKind"
+    },
+    "name": {
+      "type": "string"
+    },
+    "path": {
+      "description": "`Project library` or `Global libraries/<name>`.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "read_only": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "kind",
+    "path",
+    "read_only"
+  ],
+  "title": "LibraryInfo",
+  "type": "object"
+}

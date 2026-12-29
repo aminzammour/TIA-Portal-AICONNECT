@@ -1,0 +1,50 @@
+{
+  "block": "PLC_1/Program blocks/11_rename_symbol",
+  "block_type": "FC",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "Bool",
+      "fields": [
+        "name: a1 -> startSignal"
+      ],
+      "kind": "modified",
+      "name": "startSignal",
+      "section": "Input",
+      "summary": "renamed Input a1 -> startSignal"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 5,
+  "networks": [
+    {
+      "details": [
+        "NO contact operand: #a1 -> #startSignal"
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 1,
+      "summary": "NO contact operand: #a1 -> #startSignal"
+    },
+    {
+      "details": [
+        "NO contact operand: #a1 -> #startSignal"
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 2,
+      "summary": "NO contact operand: #a1 -> #startSignal"
+    },
+    {
+      "details": [
+        "NO contact operand: #a1 -> #startSignal"
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 4,
+      "summary": "NO contact operand: #a1 -> #startSignal"
+    }
+  ],
+  "summary": "11_rename_symbol: network 1 modified (NO contact operand: #a1 -> #startSignal); network 2 modified (NO contact operand: #a1 -> #startSignal); network 4 modified (NO contact operand: #a1 -> #startSignal); interface: renamed Input a1 -> startSignal",
+  "truncated": false
+}

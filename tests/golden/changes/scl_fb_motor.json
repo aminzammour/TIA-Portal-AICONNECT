@@ -1,0 +1,29 @@
+{
+  "block": "PLC_1/Program blocks/FB_Motor",
+  "block_type": "FB",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "Bool",
+      "kind": "added",
+      "name": "Extra",
+      "section": "Input",
+      "summary": "added Input Extra : Bool"
+    }
+  ],
+  "language": "SCL",
+  "lines": [
+    {
+      "kind": "added",
+      "line": 2,
+      "lines": 1,
+      "old_line": 2,
+      "old_lines": 0,
+      "summary": "line 2: 1 line added",
+      "text": "#Extra := TRUE;"
+    }
+  ],
+  "network_count": 1,
+  "summary": "FB_Motor: line 2: 1 line added; interface: added Input Extra : Bool",
+  "truncated": false
+}

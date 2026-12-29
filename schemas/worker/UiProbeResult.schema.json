@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "UiWindow": {
+      "description": "One visible top-level window, as the OS reports it (no interpretation).",
+      "properties": {
+        "class_name": {
+          "default": "",
+          "description": "Win32 window class name (`#32770` is the standard dialog class).",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "The window is enabled (a window disabled by a modal child is not).",
+          "type": "boolean"
+        },
+        "main_window": {
+          "default": false,
+          "description": "The window is the process's main window.",
+          "type": "boolean"
+        },
+        "owned": {
+          "default": false,
+          "description": "The window has an owner window.",
+          "type": "boolean"
+        },
+        "owner_disabled": {
+          "default": false,
+          "description": "The owner window is disabled: the usual sign of a modal dialog over it.",
+          "type": "boolean"
+        },
+        "pid": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "process": {
+          "description": "Process name without extension (e.g. `Siemens.Automation.Portal`).",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "description": "Window caption (may be empty).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pid",
+        "process"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `$/probe_ui`.",
+  "properties": {
+    "session_pid": {
+      "description": "Pid of the TIA Portal process the session targets (connected, being launched or attached),\nwhen the worker knows it.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "windows": {
+      "default": [],
+      "description": "Visible top-level windows of TIA Portal processes (all of them when `session_pid` is\nunknown), in enumeration order, bounded by the worker (at most [`MAX_PROBE_WINDOWS`]).",
+      "items": {
+        "$ref": "#/$defs/UiWindow"
+      },
+      "type": "array"
+    }
+  },
+  "title": "UiProbeResult",
+  "type": "object"
+}

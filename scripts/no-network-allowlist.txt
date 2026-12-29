@@ -1,0 +1,5 @@
+# Exceptions for scripts/check-no-network.ps1 (AC-094). Expected to stay empty.
+# Format: <relative path with forward slashes>|<pattern name>|<reason (required)>
+# Example: crates/foo/src/bar.rs|std::net|loopback-only helper used by ... (reviewed YYYY-MM-DD)
+crates/tia-hw/src/validate.rs|std::net|only std::net::Ipv4Addr, a plain value type used to parse and validate IP addresses / subnet masks of the hardware plan; no socket or network I/O
+crates/tia-policy/src/online_allowlist.rs|std::net|only std::net::Ipv4Addr as a value type to parse and compare allowlisted target IPs; the server opens no connection (downloads go through TIA Openness in the worker)

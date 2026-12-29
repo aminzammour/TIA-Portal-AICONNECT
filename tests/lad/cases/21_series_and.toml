@@ -1,0 +1,18 @@
+description = "Series contacts (AND)"
+instructions = ["Contact", "Coil"]
+expected = "pass"
+source = "help (H-SD-LAD); real V21 corpus"
+
+[interface]
+input = ["a : Bool", "b : Bool", "c : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    Contact( #b )
+    I_Contact( #c )
+    Coil( #q )
+END_RUNG
+"""

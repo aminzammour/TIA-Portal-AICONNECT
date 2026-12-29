@@ -1,0 +1,28 @@
+description = "Network titles and comments (.s7res texts) survive import and re-export"
+instructions = ["Network title/comment"]
+expected = "unknown"
+source = "real V21 corpus (local only, anonymised): S7_NetworkTitle / S7_NetworkComment pragmas with MLC ids resolved in the .s7res (MultiLingualTexts / id / en-US); unknown: whether import accepts our ids MLC_t1/MLC_c1 and the en-US culture of the fixture"
+compare_texts = true
+
+[interface]
+input = ["a1 : Bool"]
+output = ["q1 : Bool", "q2 : Bool"]
+
+[[network]]
+title = "Start condition"
+comment = "Synthetic comment one"
+lad = """
+RUNG wire#powerrail
+    Contact( #a1 )
+    Coil( #q1 )
+END_RUNG
+"""
+
+[[network]]
+title = "Second network"
+lad = """
+RUNG wire#powerrail
+    I_Contact( #a1 )
+    Coil( #q2 )
+END_RUNG
+"""

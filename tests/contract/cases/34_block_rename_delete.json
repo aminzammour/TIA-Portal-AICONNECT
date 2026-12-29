@@ -1,0 +1,36 @@
+{
+  "name": "blocks.rename / blocks.delete; renaming onto an existing name is ALREADY_EXISTS; deleting twice is NOT_FOUND",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FC_Ren.scl",
+        "source_text": "FUNCTION \"T_FC_Ren\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n\nBEGIN\n\t\"MotorOn\" := \"Stop\";\nEND_FUNCTION\n" } },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "blocks.rename", "params": { "path": "PLC_1/Program blocks/T_FC_Ren", "new_name": "T_FC_Ren2" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "PLC_1/Program blocks/T_FC_Ren2" } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 6 }, "result_array_contains": { "/blocks": [ { "path": "PLC_1/Program blocks/T_FC_Ren2", "kind": "FC" } ] } }
+    },
+    {
+      "request": { "method": "blocks.rename", "params": { "path": "PLC_1/Program blocks/T_FC_Ren2", "new_name": "FC_Scale" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    {
+      "request": { "method": "blocks.delete", "params": { "path": "PLC_1/Program blocks/T_FC_Ren2" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "blocks.delete", "params": { "path": "PLC_1/Program blocks/T_FC_Ren2" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    { "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } }, "expect": { "ok": true, "result_len": { "/blocks": 5 } } },
+    {
+      "request": { "method": "blocks.delete", "params": { "path": "PLC_1/Program blocks/Motors" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    }
+  ]
+}

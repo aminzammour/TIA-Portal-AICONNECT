@@ -1,0 +1,27 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_34_n_contact" : Void
+    VAR_INPUT
+        "a" : Bool;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+    END_VAR
+    VAR_IN_OUT
+        edge_mem : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            N_Contact(
+                operand := #"a",
+                bit := #edge_mem
+            )
+            Coil( #q )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

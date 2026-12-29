@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`tags.list_tags` params.",
+  "properties": {
+    "cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "table": {
+      "description": "Path of the tag table.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "table"
+  ],
+  "title": "ListTagsParams",
+  "type": "object"
+}

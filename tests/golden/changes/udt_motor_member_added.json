@@ -1,0 +1,16 @@
+{
+  "block": "PLC_1/PLC data types/UDT_Motor",
+  "block_type": "UDT",
+  "change": "modified",
+  "members": [
+    {
+      "datatype": "Bool",
+      "kind": "added",
+      "name": "Fault",
+      "section": "None",
+      "summary": "added Fault : Bool"
+    }
+  ],
+  "summary": "UDT_Motor: members: added Fault : Bool",
+  "truncated": false
+}

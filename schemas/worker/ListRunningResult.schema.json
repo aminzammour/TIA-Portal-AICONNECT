@@ -1,0 +1,50 @@
+{
+  "$defs": {
+    "ProcessMode": {
+      "description": "UI mode of a running TIA Portal process.",
+      "enum": [
+        "ui",
+        "headless"
+      ],
+      "type": "string"
+    },
+    "RunningProcess": {
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/ProcessMode"
+        },
+        "pid": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "project_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "pid",
+        "mode"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`session.list_running` result.",
+  "properties": {
+    "processes": {
+      "items": {
+        "$ref": "#/$defs/RunningProcess"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "processes"
+  ],
+  "title": "ListRunningResult",
+  "type": "object"
+}

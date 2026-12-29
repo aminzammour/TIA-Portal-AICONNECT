@@ -1,0 +1,24 @@
+{
+  "name": "fake-only: --fail-import makes blocks.import_xml IMPORT_FAILED and leaves the project hash-identical (SPEC 7.2 fault flag, AC-042)",
+  "requires_project": true,
+  "fake_only": true,
+  "worker_args": ["--fail-import"],
+  "steps": [
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor", "format": "xml" } },
+      "capture": { "xml": "/export_id", "xml_path": "/path" },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "export_id": "${xml}", "overwrite": true } },
+      "expect": { "ok": false, "error_tia_code": "IMPORT_FAILED", "error_message_contains": "--fail-import" }
+    },
+    {
+      "request": { "method": "blocks.import_xml", "params": { "plc": "PLC_1", "path": "${xml_path}", "overwrite": true } },
+      "expect": { "ok": false, "error_tia_code": "IMPORT_FAILED" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "project": { "modified": false } } } }
+  ]
+}

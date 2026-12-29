@@ -1,0 +1,24 @@
+description = "CTU on a multi-instance static (CTU_INT) of an FB"
+instructions = ["CTU"]
+expected = "unknown"
+source = "guess: no counter in our corpus; call shape by analogy with #T1.TON (template value_type as for Limit, pins from the instruction reference)"
+block = "FB"
+
+[interface]
+input = ["up : Bool", "reset : Bool"]
+output = ["q : Bool", "count : Int"]
+static = ["C1 : CTU_INT"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #up )
+    { S7_Templates := "value_type := Int" }
+    #C1.CTU(
+        r := #reset,
+        pv := 10,
+        cv => #count
+    )
+    Coil( #q )
+END_RUNG
+"""

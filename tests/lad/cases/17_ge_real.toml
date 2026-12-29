@@ -1,0 +1,20 @@
+description = "Compare contact GE on Real drives a coil"
+instructions = ["GE_Contact"]
+expected = "pass"
+source = 'real V21 corpus (customer project, local only, anonymised): { S7_Templates := "SrcType := Int" } + XX_Contact( in1, in2 ) for EQ/NE/GT/GE/LE/LT; SrcType value Real by analogy (corpus shows Int, Word)'
+
+[interface]
+input = ["x : Real", "y : Real"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    { S7_Templates := "SrcType := Real" }
+    GE_Contact(
+        in1 := #x,
+        in2 := #y
+    )
+    Coil( #q )
+END_RUNG
+"""

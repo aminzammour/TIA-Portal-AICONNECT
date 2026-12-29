@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`blocks.import_xml` params: exactly one of `export_id` / `path`.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "export_id": {
+      "description": "Id of an earlier export of this session.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overwrite": {
+      "default": false,
+      "type": "boolean"
+    },
+    "path": {
+      "description": "Absolute path of an XML file inside the session export folder.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plc": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc"
+  ],
+  "title": "ImportXmlParams",
+  "type": "object"
+}

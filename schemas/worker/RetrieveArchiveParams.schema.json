@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`session.retrieve_archive` params (§6.1): retrieve a `.zapNN` project archive into a new\ndirectory and open the retrieved project. The archive itself is never modified.",
+  "properties": {
+    "archive": {
+      "description": "Filesystem path of the `.zapNN` archive.",
+      "type": "string"
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "target_dir": {
+      "description": "Target directory: must not exist or be empty.",
+      "type": "string"
+    },
+    "upgrade": {
+      "default": false,
+      "description": "Retrieve an archive of an older TIA version with upgrade (`Projects.RetrieveWithUpgrade`).",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "archive",
+    "target_dir"
+  ],
+  "title": "RetrieveArchiveParams",
+  "type": "object"
+}

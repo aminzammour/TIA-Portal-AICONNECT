@@ -1,0 +1,105 @@
+# T4 PLCSIM Advanced scenario, TCP/IP variant (M5: AC-071 with communication_interface tcpip). Same flow as
+# t4-plcsim.yaml (Softbus), but the instance is started with communication_interface tcpip: the worker's PLCSIM helper
+# switches the GLOBAL PLCSIM Advanced network mode to TCPIPSingleAdapter (local TCP/IP through the "Siemens PLCSIM
+# Virtual Ethernet Adapter"; PC adapter bindings are never touched) and restores the original mode when the instance is
+# stopped. The download then goes through the PG/PC interface "Siemens PLCSIM Virtual Ethernet Adapter" to the CPU
+# address 192.168.0.1, which the scenario sets explicitly on the new CPU and on the instance.
+#
+# T2 (fake): tia-mcp e2e tests/scenarios/t4-plcsim-tcpip.yaml
+# T4 (real): scripts/t4.ps1 -Version V21 -Network tcpip. Before anything runs, t4.ps1 checks that the PLCSIM Virtual
+#   Ethernet Adapter of this PC has an IPv4 address in 192.168.0.0/24 (the subnet of the CPU address below). tia-mcp
+#   never changes PC network settings: if the adapter is in another subnet the check is `blocked` with the exact
+#   addresses (a human decides whether to give the adapter an address in that subnet). t4.ps1 also checks that the
+#   global PLCSIM network mode after the run equals the one before it.
+# Only facts the scenario creates are asserted (the original network mode of this machine and of the fake is softbus).
+{
+  "name": "t4-plcsim-tcpip",
+  "mode": "online",
+  "edit_strategy": "copy",
+  "allowed_targets": ["plcsim:tia-mcp-sim-tcp"],
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+
+    { "name": "catalog_search finds the S7-1500 CPU 1511-1 PN FW V2.8", "tool": "tia_hw",
+      "args": { "action": "catalog_search", "filter": "6ES7 511-1AK02-0AB0/V2.8" },
+      "expect": { "ok": true },
+      "save": { "cpu_type": "/data/entries/0/type_identifier" } },
+    { "name": "create the S7-1500 CPU (working copy)", "tool": "tia_hw",
+      "args": { "action": "create_device", "type_identifier": "${cpu_type}", "name": "SIM_PLC", "item_name": "SIM_CPU" },
+      "expect": { "ok": true, "data": { "changed": true, "path": "Devices/SIM_PLC" } } },
+    { "name": "the new CPU has PLC software", "tool": "tia_project",
+      "args": { "action": "list_plc_software" },
+      "expect": { "ok": true, "data": { "plcs": [ { "device_path": "Devices/SIM_PLC" } ] } },
+      "save": { "plc": "/data/plcs/1/name" } },
+    { "name": "AC-071 enable simulation support during block compilation (project setting, working copy; TIA refuses to download blocks to PLCSIM without it)",
+      "real_only": true, "tool": "tia_object",
+      "args": { "action": "set_attributes", "path": "Project", "service": "PlcSimulationSettingsProvider",
+                "values": { "IsSimulationDuringBlockCompilationEnabled": true } },
+      "expect": { "ok": true, "data": { "values": { "IsSimulationDuringBlockCompilationEnabled": true } } } },
+    { "name": "download_check without instance: allowlisted, CPU interface listed", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim-tcp" } },
+      "expect": { "ok": true, "data": { "ready": false, "checks": [
+        { "check": "mode_online", "ok": true }, { "check": "target_allowlisted", "ok": true } ] } },
+      "save": { "cpu_if": "/data/configuration/nodes/0/interface" } },
+    { "name": "the CPU address is 192.168.0.1 (set explicitly, read back)", "tool": "tia_hw",
+      "args": { "action": "set_attributes", "path": "${cpu_if}", "scope": "node",
+                "values": [ { "name": "Address", "value": "192.168.0.1" } ] },
+      "expect": { "ok": true, "data": { "readback": { "Address": "192.168.0.1" } } } },
+
+    { "name": "PLCSIM Advanced runtime status: softbus before the run", "tool": "tia_plcsim", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "available": true, "network_mode": "softbus" } } },
+    { "name": "token for sim start (tcpip)", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_plcsim",
+                "arguments": { "action": "start", "instance": "tia-mcp-sim-tcp", "cpu_type": "CPU1511",
+                               "communication_interface": "tcpip", "ip": "192.168.0.1", "fresh": true } },
+      "expect": { "ok": true }, "save": { "t_start": "/data/token" } },
+    { "name": "create and power on instance tia-mcp-sim-tcp (TCP/IP, IP of the CPU, fresh: empty memory)", "tool": "tia_plcsim",
+      "args": { "action": "start", "instance": "tia-mcp-sim-tcp", "cpu_type": "CPU1511",
+                "communication_interface": "tcpip", "ip": "192.168.0.1", "fresh": true, "token": "${t_start}" },
+      "expect": { "ok": true, "data": { "created": true, "fresh_storage": true,
+        "instance": { "name": "tia-mcp-sim-tcp", "owned": true, "operating_state": "stop", "communication_interface": "tcpip", "ip": ["192.168.0.1"] } } } },
+    { "name": "the global network mode is switched and the original is remembered", "tool": "tia_plcsim",
+      "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "network_mode": "tcpip_single_adapter", "network_mode_to_restore": "softbus" } } },
+
+    { "name": "download_check is ready and issues the download token", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim-tcp" } },
+      "expect": { "ok": true, "data": { "ready": true } }, "save": { "t_dl": "/data/token" } },
+    { "name": "AC-071 download over TCP/IP: compile 0 errors, then download to PLCSIM", "tool": "tia_online",
+      "args": { "action": "download", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim-tcp" }, "token": "${t_dl}" },
+      "expect": { "ok": true, "data": { "downloaded": true,
+        "compile": { "software": { "errors": 0 }, "hardware": { "errors": 0 } } } } },
+    { "name": "token for compare", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_online",
+                "arguments": { "action": "compare", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim-tcp" } } },
+      "expect": { "ok": true }, "save": { "t_cmp": "/data/token" } },
+    { "name": "AC-071 offline and online are identical after the TCP/IP download", "tool": "tia_online",
+      "args": { "action": "compare", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim-tcp" }, "token": "${t_cmp}" },
+      "expect": { "ok": true, "data": { "identical": true } } },
+    { "name": "the instance runs after the download", "tool": "tia_plcsim", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "instances": [ { "name": "tia-mcp-sim-tcp", "operating_state": "run", "communication_interface": "tcpip" } ] } } },
+
+    { "name": "token for stop", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_plcsim", "arguments": { "action": "stop", "instance": "tia-mcp-sim-tcp" } },
+      "expect": { "ok": true }, "save": { "t_stop": "/data/token" } },
+    { "name": "stop and unregister the instance this run created", "tool": "tia_plcsim",
+      "args": { "action": "stop", "instance": "tia-mcp-sim-tcp", "token": "${t_stop}" },
+      "expect": { "ok": true, "data": { "changed": true } } },
+    { "name": "no instance left and the network mode is softbus again", "tool": "tia_plcsim", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "network_mode": "softbus", "instances": [] } } },
+
+    { "name": "discard the working copy", "tool": "tia_session", "args": { "action": "discard", "confirm": true },
+      "expect": { "ok": true } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean", "tia_pid": "${tia_pid}" } } },
+    { "name": "the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 15, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

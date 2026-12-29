@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "GlobalLibraryEntry": {
+      "description": "A global library TIA knows about (system and recently used), not necessarily open.",
+      "properties": {
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "system": {
+          "description": "Shipped with TIA Portal (opened read-only).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "system",
+        "open"
+      ],
+      "type": "object"
+    },
+    "LibraryInfo": {
+      "description": "An open library.",
+      "properties": {
+        "file": {
+          "description": "Library file (global libraries).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/LibraryKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "`Project library` or `Global libraries/<name>`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "read_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "path",
+        "read_only"
+      ],
+      "type": "object"
+    },
+    "LibraryKind": {
+      "description": "Library kind.",
+      "enum": [
+        "project",
+        "global"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`lib.list` result (libraries sorted by path, available by name).",
+  "properties": {
+    "available": {
+      "items": {
+        "$ref": "#/$defs/GlobalLibraryEntry"
+      },
+      "type": "array"
+    },
+    "libraries": {
+      "items": {
+        "$ref": "#/$defs/LibraryInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "libraries",
+    "available"
+  ],
+  "title": "LibListResult",
+  "type": "object"
+}

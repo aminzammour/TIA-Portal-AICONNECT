@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.plug_module` params: `parent.PlugNew(type_identifier, name, position)` after\n`CanPlugNew`.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string"
+    },
+    "parent": {
+      "description": "Device or device item that receives the module (e.g. the rack).",
+      "minLength": 1,
+      "type": "string"
+    },
+    "position": {
+      "format": "int32",
+      "type": "integer"
+    },
+    "type_identifier": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "parent",
+    "type_identifier",
+    "name",
+    "position"
+  ],
+  "title": "HwPlugModuleParams",
+  "type": "object"
+}

@@ -1,0 +1,22 @@
+description = "TON on a multi-instance static (TON_TIME) of an FB, IN from a contact"
+instructions = ["TON"]
+expected = "pass"
+source = "help (H-SD-FBD TON example: pins pt/et, template time_type); real V21 corpus (static of type TON_TIME)"
+block = "FB"
+
+[interface]
+input = ["start : Bool"]
+output = ["elapsed : Time"]
+static = ["T1 : TON_TIME"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    { S7_Templates := "time_type := Time" }
+    #T1.TON(
+        pt := T#5s,
+        et => #elapsed
+    )
+END_RUNG
+"""

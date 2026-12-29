@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of write methods that only report whether something changed.",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "changed"
+  ],
+  "title": "ChangedResult",
+  "type": "object"
+}

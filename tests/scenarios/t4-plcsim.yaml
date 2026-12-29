@@ -1,0 +1,160 @@
+# T4 PLCSIM Advanced scenario (M5: AC-070 gates on the real worker, AC-071 download + behaviour check) through the
+# MCP stdio path. Mode online, allowlist = exactly the instance this scenario creates (plcsim:tia-mcp-sim).
+#
+# T2 (fake): tia-mcp e2e tests/scenarios/t4-plcsim.yaml   (fake PLCSIM runtime; the fake's PLC_1 is downloaded)
+# T4 (real): scripts/t4.ps1 -Version V21 copies the fixture to tmp\<run>\t4\Sample\ and runs
+#   tia-mcp e2e tests/scenarios/t4-plcsim.yaml --worker <Worker.V21.exe> --project <copy>\Sample.ap21 --allowed-root <copy parent>
+#
+# Real run: the S7-1500 CPU comes from catalog_search (CPU 1511-1 PN FW V2.8, the fixture's FW V2.9 CPU needs a
+# confidential-data password to compile with 0 errors - docs/verified-facts.md M3). Its PLC software name is
+# taken from list_plc_software (sorted by name; the fixture's PLC_1 sorts first) [VERIFY on the first licensed run].
+# A PLCSIM Advanced without license shows the "Automation License Management - PLCSIM Advanced" dialog when the
+# instance powers on: sim.start then fails with TIA_DIALOG_BLOCKED and t4.ps1 reports the tier `blocked`
+# (docs/verified-facts.md M5). The steps after it fail too and are never counted as passed.
+# PLCSIM Advanced keeps an instance's memory under its name across registrations (docs/verified-facts.md M5): the
+# start uses fresh:true so every run begins with an empty CPU in STOP (hermetic; a second run passes like the first).
+# Only facts the scenario creates are asserted: no hashes, no catalog contents, no addresses.
+# ADR-0026: the download step does not assert the `post / OnlineProvider` decision. Two outcomes are correct: the
+# project is online after the download and the worker went offline (decision "went offline ...", the fake does this),
+# or TIA already left the project offline (no decision: observed on V21 + PLCSIM Advanced, run
+# 20261210-043141-4fb082-t4, docs/verified-facts.md). The subset matcher cannot express "this decision or none", and
+# what matters is the outcome, which the step after the token check asserts (online_state offline; it refuses "kept
+# online", "GoOffline failed" and "GoOffline left the state ..."). The worker log records the state before/after.
+# The online part (go_online -> PLC_ONLINE on export and on the export set build -> go_offline -> export works) uses
+# the typed class-D actions; the generic layer refuses OnlineProvider.GoOnline (PERMISSION_MODE).
+{
+  "name": "t4-plcsim",
+  "mode": "online",
+  "edit_strategy": "copy",
+  "allowed_targets": ["plcsim:tia-mcp-sim"],
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+
+    { "name": "fake: the sample's PLC_1 is the download source", "fake_only": true, "tool": "tia_project",
+      "args": { "action": "list_plc_software" },
+      "expect": { "ok": true, "data": { "plcs": [ { "name": "PLC_1" } ] } },
+      "save": { "plc": "/data/plcs/0/name" } },
+    { "name": "AC-071 catalog_search finds the S7-1500 CPU 1511-1 PN FW V2.8", "real_only": true, "tool": "tia_hw",
+      "args": { "action": "catalog_search", "filter": "6ES7 511-1AK02-0AB0/V2.8" },
+      "expect": { "ok": true },
+      "save": { "cpu_type": "/data/entries/0/type_identifier" } },
+    { "name": "AC-071 create the S7-1500 CPU (working copy)", "real_only": true, "tool": "tia_hw",
+      "args": { "action": "create_device", "type_identifier": "${cpu_type}", "name": "SIM_PLC", "item_name": "SIM_CPU" },
+      "expect": { "ok": true, "data": { "changed": true, "path": "Devices/SIM_PLC" } } },
+    { "name": "the new CPU has PLC software", "real_only": true, "tool": "tia_project",
+      "args": { "action": "list_plc_software" },
+      "expect": { "ok": true, "data": { "plcs": [ { "device_path": "Devices/SIM_PLC" } ] } },
+      "save": { "plc": "/data/plcs/1/name" } },
+    { "name": "AC-071 enable simulation support during block compilation (project setting, working copy; TIA refuses to download blocks to PLCSIM without it)",
+      "real_only": true, "tool": "tia_object",
+      "args": { "action": "set_attributes", "path": "Project", "service": "PlcSimulationSettingsProvider",
+                "values": { "IsSimulationDuringBlockCompilationEnabled": true } },
+      "expect": { "ok": true, "data": { "values": { "IsSimulationDuringBlockCompilationEnabled": true } } } },
+
+    { "name": "AC-070 download_check: allowlisted, PLCSIM PG/PC interface offered, no instance yet", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": true, "data": { "ready": false, "checks": [
+        { "check": "mode_online", "ok": true }, { "check": "target_allowlisted", "ok": true },
+        { "check": "target_interface", "ok": true } ] } } },
+    { "name": "AC-070 a target outside the allowlist gets no token", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_online",
+                "arguments": { "action": "download", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "other-sim" } } },
+      "expect": { "ok": false, "error_code": "PERMISSION_MODE" } },
+    { "name": "AC-070 download without token is refused", "tool": "tia_online",
+      "args": { "action": "download", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": false, "error_code": "CONFIRMATION_REQUIRED" } },
+
+    { "name": "PLCSIM Advanced runtime status", "tool": "tia_plcsim", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "available": true } } },
+    { "name": "token for sim start", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_plcsim", "arguments": { "action": "start", "instance": "tia-mcp-sim", "cpu_type": "CPU1511", "fresh": true } },
+      "expect": { "ok": true }, "save": { "t_start": "/data/token" } },
+    { "name": "AC-071 create and power on instance tia-mcp-sim (Softbus) with empty memory (fresh: no program of an earlier run)", "tool": "tia_plcsim",
+      "args": { "action": "start", "instance": "tia-mcp-sim", "cpu_type": "CPU1511", "fresh": true, "token": "${t_start}" },
+      "expect": { "ok": true, "data": { "created": true, "fresh_storage": true,
+        "instance": { "name": "tia-mcp-sim", "owned": true, "operating_state": "stop" } } } },
+
+    { "name": "AC-070 download_check is ready and issues the download token", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": true, "data": { "ready": true } }, "save": { "t_dl": "/data/token", "cpu": "/data/configuration/cpu" } },
+    { "name": "AC-071 download: compile 0 errors, then download to PLCSIM", "tool": "tia_online",
+      "args": { "action": "download", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" }, "token": "${t_dl}" },
+      "expect": { "ok": true, "data": { "downloaded": true,
+        "compile": { "software": { "errors": 0 }, "hardware": { "errors": 0 } } } } },
+    { "name": "AC-070 the token is spent", "tool": "tia_online",
+      "args": { "action": "download", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" }, "token": "${t_dl}" },
+      "expect": { "ok": false, "error_code": "CONFIRMATION_REQUIRED" } },
+    { "name": "ADR-0026 after the download the project is offline (TIA left it offline, or the server went offline again because it was offline before)", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": true, "data": { "configuration": { "online_state": "offline" } } } },
+    { "name": "ADR-0026 a block export works after the download", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "${plc}/Program blocks/Main" },
+      "expect": { "ok": true, "data": { "media_type": "application/xml" } } },
+    { "name": "token for compare", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_online",
+                "arguments": { "action": "compare", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } } },
+      "expect": { "ok": true }, "save": { "t_cmp": "/data/token" } },
+    { "name": "AC-071 offline and online are identical after the download", "tool": "tia_online",
+      "args": { "action": "compare", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" }, "token": "${t_cmp}" },
+      "expect": { "ok": true, "data": { "identical": true } } },
+    { "name": "ADR-0026 a block export works after the compare (it went offline again itself)", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "${plc}/Program blocks/Main" },
+      "expect": { "ok": true } },
+    { "name": "ADR-0026 the generic layer refuses class-D members (OnlineProvider.GoOnline) and names the typed action", "tool": "tia_object",
+      "args": { "action": "invoke", "path": "${cpu}", "service": "OnlineProvider", "method": "GoOnline" },
+      "expect": { "ok": false, "error_code": "PERMISSION_MODE" } },
+    { "name": "ADR-0026 token: go online (typed, allowlisted target; stands for a person going online in TIA Portal)", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_online",
+                "arguments": { "action": "go_online", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } } },
+      "expect": { "ok": true }, "save": { "t_on": "/data/token" } },
+    { "name": "ADR-0026 go online (tia_online go_online, OnlineProvider.GoOnline)", "tool": "tia_online",
+      "args": { "action": "go_online", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" }, "token": "${t_on}" },
+      "expect": { "ok": true, "data": { "online_state": "online", "changed": true } } },
+    { "name": "ADR-0026 online: the CPU reports online", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": true, "data": { "configuration": { "online_state": "online" } } } },
+    { "name": "ADR-0026 online: a block export answers PLC_ONLINE (TIA: not supported in online mode), not OPENNESS_EXCEPTION",
+      "tool": "tia_blocks", "args": { "action": "export_xml", "path": "${plc}/Program blocks/Main" },
+      "expect": { "ok": false, "error_code": "PLC_ONLINE" } },
+    { "name": "ADR-0026 online: an export set build stops at once with PLC_ONLINE", "tool": "tia_code",
+      "args": { "action": "parse", "plc": "${plc}", "limit": 1, "cache": "refresh" },
+      "expect": { "ok": false, "error_code": "PLC_ONLINE" } },
+    { "name": "ADR-0026 token: go offline (bound to the PLC, no target)", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_online", "arguments": { "action": "go_offline", "plc": "${plc}" } },
+      "expect": { "ok": true, "data": { "binding": { "target": "${plc}" } } }, "save": { "t_off": "/data/token" } },
+    { "name": "ADR-0026 go offline (tia_online go_offline, OnlineProvider.GoOffline)", "tool": "tia_online",
+      "args": { "action": "go_offline", "plc": "${plc}", "token": "${t_off}" },
+      "expect": { "ok": true, "data": { "previous_state": "online", "online_state": "offline", "changed": true } } },
+    { "name": "ADR-0026 offline again: the CPU reports offline", "tool": "tia_online",
+      "args": { "action": "download_check", "plc": "${plc}", "target": { "kind": "plcsim", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": true, "data": { "configuration": { "online_state": "offline" } } } },
+    { "name": "ADR-0026 offline again: the block export works (the session was not degraded)", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "${plc}/Program blocks/Main" },
+      "expect": { "ok": true } },
+    { "name": "the instance runs after the download", "tool": "tia_plcsim", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "instances": [ { "name": "tia-mcp-sim", "operating_state": "run" } ] } } },
+
+    { "name": "token for stop", "tool": "tia_server",
+      "args": { "action": "issue_token", "tool": "tia_plcsim", "arguments": { "action": "stop", "instance": "tia-mcp-sim" } },
+      "expect": { "ok": true }, "save": { "t_stop": "/data/token" } },
+    { "name": "stop and unregister the instance this run created", "tool": "tia_plcsim",
+      "args": { "action": "stop", "instance": "tia-mcp-sim", "token": "${t_stop}" },
+      "expect": { "ok": true, "data": { "changed": true } } },
+    { "name": "no instance left", "tool": "tia_plcsim", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "instances": [] } } },
+
+    { "name": "discard the working copy", "tool": "tia_session", "args": { "action": "discard", "confirm": true },
+      "expect": { "ok": true } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean", "tia_pid": "${tia_pid}" } } },
+    { "name": "the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 15, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

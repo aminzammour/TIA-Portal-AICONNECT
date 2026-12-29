@@ -1,0 +1,20 @@
+description = "Negative edge contact (operand + edge memory bit)"
+instructions = ["N_Contact"]
+expected = "pass"
+source = "real V21 run 20261208-111550-lad1: N_Contact( operand, bit ) imports, compiles and re-exports unchanged"
+
+[interface]
+input = ["a : Bool"]
+in_out = ["edge_mem : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    N_Contact(
+        operand := #a,
+        bit := #edge_mem
+    )
+    Coil( #q )
+END_RUNG
+"""

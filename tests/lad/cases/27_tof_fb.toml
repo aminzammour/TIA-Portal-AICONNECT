@@ -1,0 +1,22 @@
+description = "TOF on a multi-instance static (TOF_TIME) of an FB, IN from a contact"
+instructions = ["TOF"]
+expected = "pass"
+source = "real V21 run 20261208-111550-lad1: static of type TOF_TIME + inst.TOF( pt, et ) re-exported unchanged; call shape also in the real corpus"
+block = "FB"
+
+[interface]
+input = ["start : Bool"]
+output = ["elapsed : Time"]
+static = ["T1 : TOF_TIME"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    { S7_Templates := "time_type := Time" }
+    #T1.TOF(
+        pt := T#5s,
+        et => #elapsed
+    )
+END_RUNG
+"""

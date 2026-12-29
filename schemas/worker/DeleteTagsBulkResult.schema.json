@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`tags.delete_tags_bulk` result (all-or-nothing: a missing name fails the whole call).",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "deleted": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "changed",
+    "deleted"
+  ],
+  "title": "DeleteTagsBulkResult",
+  "type": "object"
+}

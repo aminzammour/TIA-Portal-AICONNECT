@@ -1,0 +1,46 @@
+<Project>
+  <!--
+    T3 fixture builder for TIA Portal V21 (SPEC 7.4, scripts/make-fixtures.ps1). Launches its OWN TIA Portal,
+    creates the sample project from tests/fixtures/sample.v21.json through Openness, writes
+    fixtures.manifest.json, closes and disposes the TIA Portal it launched.
+    Same AssemblyResolve approach as Worker.V21.Host: Program.cs has no Siemens type; FixtureBuilder.cs is
+    compiled with TIA_V21 against the V21 PublicAPI of the local installation (Private=False, never copied).
+    Without the V21 PublicAPI the project is skipped with a message (SkipWithoutTia.targets), not failed.
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <!-- Reproducible exe across commits: the .NET 8 SDK would append the git commit to the version, changing
+         the file hash on every commit and re-triggering the Openness approval (ADR-0003, ADR-0009). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Deterministic>true</Deterministic>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Tools.Fixtures.V21</AssemblyName>
+    <RootNamespace>Tia.Tools.Fixtures</RootNamespace>
+    <DefineConstants>$(DefineConstants);TIA_V21</DefineConstants>
+    <OutputPath>$(TiaWorkersRoot)bin\Fixtures\V21\$(Configuration)\</OutputPath>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <TiaVersionLabel>V21</TiaVersionLabel>
+    <TiaPublicApiDir>$(TIA_PUBLICAPI_V21)</TiaPublicApiDir>
+    <TiaAvailable>$(TiaV21Available)</TiaAvailable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!-- Siemens Openness V21: reference from the installation only, never copied (Private=False). -->
+  <ItemGroup Condition="'$(TiaV21Available)' == 'true'">
+    <Reference Include="Siemens.Engineering.Base">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.Base.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.Step7">
+      <HintPath>$(TIA_PUBLICAPI_V21)Siemens.Engineering.Step7.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(TiaWorkersRoot)SkipWithoutTia.targets" Condition="'$(TiaAvailable)' != 'true'" />
+</Project>

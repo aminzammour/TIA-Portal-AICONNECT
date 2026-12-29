@@ -1,0 +1,67 @@
+# T3 field report 2026-12-14 (tia_code patch on an SD-made LAD block): TIA V21 exports `Sub` / `Div` / `Xor`
+# boxes made through SIMATIC SD with a `Card` template; whether its own import takes that export back, whether a
+# failed overwrite import leaves the block as it was, and that patch (import fix) and its rollback (verify first,
+# re-import only when the block changed, verified by a fresh export) keep the block. Edit strategy direct, as in
+# the field. Input: tests/scenarios/data/field_card_boxes.s7dcl (generic; boxes as in the verified goldens 36, 38,
+# 47 with Sub on Real as in the field).
+#
+# T2 (fake): the fake takes every import, so the TIA-specific steps are real_only.
+# T3 (real, one TIA at a time): copy the fixture project folder to <scratch>\field\Sample\, then
+#   tia-mcp e2e tests/scenarios/t3-field-patch.yaml --worker <Worker.V21.exe>
+#     --project <scratch>\field\Sample\Sample.ap21 --allowed-root <scratch>\field --mode edit
+{
+  "name": "t3-field-patch",
+  "mode": "edit",
+  "edit_strategy": "direct",
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "import_sd the generic FC with Sub (Real), Div (Int), Xor (Word)", "tool": "tia_blocks",
+      "args": { "action": "import_sd", "plc": "PLC_1", "name": "T_Field_CardBoxes" },
+      "args_files": { "document": "tests/scenarios/data/field_card_boxes.s7dcl" },
+      "expect": { "ok": true, "data": { "imported": [ "PLC_1/Program blocks/T_Field_CardBoxes" ] } } },
+    { "name": "export it as SimaticML", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "PLC_1/Program blocks/T_Field_CardBoxes" },
+      "expect": { "ok": true }, "save": { "x1": "/data/export_id" } },
+    { "name": "TIA's own export, imported back over the block (experiment: refused?)", "tool": "tia_blocks",
+      "real_only": true,
+      "args": { "action": "import_xml", "plc": "PLC_1", "export_id": "${x1}", "overwrite": true, "confirm": true },
+      "expect": { "ok": false, "error_code": "IMPORT_FAILED", "error_contains": "TemplateValue" } },
+    { "name": "after the refused import the block is still there", "tool": "tia_blocks",
+      "args": { "action": "get_interface", "path": "PLC_1/Program blocks/T_Field_CardBoxes" },
+      "expect": { "ok": true } },
+    { "name": "patch: comment on an input member (the import fix drops the refused templates)", "tool": "tia_code",
+      "real_only": true,
+      "args": { "action": "patch", "path": "PLC_1/Program blocks/T_Field_CardBoxes",
+                "ops": [ { "op": "set_comment", "target": { "member": { "section": "Input", "path": ["hi"] } },
+                           "text": "upper limit" } ] },
+      "expect": { "ok": true, "warnings": [ "IMPORT_FIXED" ], "data": { "changed": true, "compile": { "errors": 0 } } } },
+    { "name": "a second patch needs no fix (the block was imported without the template)", "tool": "tia_code", "real_only": true,
+      "args": { "action": "patch", "path": "PLC_1/Program blocks/T_Field_CardBoxes",
+                "ops": [ { "op": "set_comment", "target": { "member": { "section": "Input", "path": ["hy"] } },
+                           "text": "hysteresis" } ] },
+      "expect": { "ok": true, "data": { "changed": true, "compile": { "errors": 0 } } } },
+    { "name": "patch that does not compile (input hi of the Real Sub made Bool): rolled back, verified", "tool": "tia_code",
+      "real_only": true,
+      "args": { "action": "patch", "path": "PLC_1/Program blocks/T_Field_CardBoxes",
+                "ops": [ { "op": "change_type", "member": { "section": "Input", "path": ["hi"] }, "datatype": "Bool" } ] },
+      "expect": { "ok": false, "error_contains": "verified by a fresh export" } },
+    { "name": "the block is still there and compiles", "tool": "tia_blocks",
+      "args": { "action": "compile", "path": "PLC_1/Program blocks/T_Field_CardBoxes" },
+      "expect": { "ok": true, "data": { "errors": 0 } } },
+    { "name": "its interface is still there", "tool": "tia_blocks",
+      "args": { "action": "get_interface", "path": "PLC_1/Program blocks/T_Field_CardBoxes" },
+      "expect": { "ok": true, "data": { "sections": [ { "name": "Input", "members": [ { "name": "go" }, { "name": "hi", "datatype": "Real" } ] } ] } } },
+    { "name": "disconnect, discarding the changes", "tool": "tia_session",
+      "args": { "action": "disconnect", "discard": true },
+      "expect": { "ok": true } },
+    { "name": "the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 30, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

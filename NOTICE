@@ -1,0 +1,11 @@
+TIA-Portal-AICONNECT (tia-mcp)
+Copyright 2026 Amin Zammour
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Siemens, SIMATIC, TIA Portal, STEP 7, WinCC and S7-PLCSIM are trademarks of Siemens AG.
+This project is independent and is not affiliated with, endorsed by or sponsored by Siemens AG.
+It contains no Siemens software, assemblies or documentation: it uses the TIA Portal Openness API
+of a TIA Portal installation that the user licenses separately from Siemens.
+
+Third-party components and their licenses are listed in THIRD-PARTY.md.

@@ -1,0 +1,49 @@
+{
+  "$defs": {
+    "TagTableInfo": {
+      "properties": {
+        "modified": {
+          "description": "Opaque change token (real worker: `PlcTagTable.ModifiedTimeStamp`, UTC ISO 8601). Absent when unknown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "tag_count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "tag_count"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`tags.list_tables` result.",
+  "properties": {
+    "tables": {
+      "items": {
+        "$ref": "#/$defs/TagTableInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "tables"
+  ],
+  "title": "ListTablesResult",
+  "type": "object"
+}

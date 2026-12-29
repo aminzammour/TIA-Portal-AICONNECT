@@ -1,0 +1,39 @@
+{
+  "block": "PLC_1/Program blocks/02_replace_network",
+  "block_type": "FC",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "Bool",
+      "kind": "removed",
+      "name": "b",
+      "section": "Input",
+      "summary": "removed Input b : Bool"
+    },
+    {
+      "datatype": "Bool",
+      "kind": "removed",
+      "name": "c",
+      "section": "Input",
+      "summary": "removed Input c : Bool"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 1,
+  "networks": [
+    {
+      "details": [
+        "title set to \"replaced\"",
+        "removed NO contact #b",
+        "removed NC contact #c"
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 1,
+      "summary": "title set to \"replaced\"; removed NO contact #b; +1 more",
+      "title": "replaced"
+    }
+  ],
+  "summary": "02_replace_network: network 1 \"replaced\" modified (title set to \"replaced\"; removed NO contact #b; +1 more); interface: removed Input b : Bool, removed Input c : Bool",
+  "truncated": false
+}

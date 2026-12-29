@@ -1,0 +1,17 @@
+description = "Increment an InOut Int"
+instructions = ["Inc"]
+expected = "pass"
+source = "real V21 corpus (Inc( operand ) with { S7_Templates := \"DestType := USInt\" })"
+
+[interface]
+input = ["go : Bool"]
+in_out = ["n : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    { S7_Templates := "DestType := Int" }
+    Inc( #n )
+END_RUNG
+"""

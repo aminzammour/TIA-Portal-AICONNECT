@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "PlcSoftwareInfo": {
+      "properties": {
+        "device_path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "device_path"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`project.list_plc_software` result.",
+  "properties": {
+    "plcs": {
+      "items": {
+        "$ref": "#/$defs/PlcSoftwareInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "plcs"
+  ],
+  "title": "ListPlcSoftwareResult",
+  "type": "object"
+}

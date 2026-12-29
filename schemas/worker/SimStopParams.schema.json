@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`sim.stop` params: power off and unregister an instance this worker created.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "instance": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "instance"
+  ],
+  "title": "SimStopParams",
+  "type": "object"
+}

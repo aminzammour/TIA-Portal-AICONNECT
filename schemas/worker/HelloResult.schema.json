@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "Capability": {
+      "description": "One entry of the capability matrix.",
+      "properties": {
+        "min_version": {
+          "description": "Minimum TIA version supporting the feature, e.g. `V21.1`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/CapabilityStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "CapabilityStatus": {
+      "description": "Support status of one feature on the connected TIA version.",
+      "enum": [
+        "supported",
+        "unsupported",
+        "unknown"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`worker.hello` result.",
+  "properties": {
+    "capabilities": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Capability"
+      },
+      "type": "object"
+    },
+    "features": {
+      "description": "Optional protocol features beyond the method table, e.g. `ui_probe` (`$/probe_ui`, AC-021).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "pid": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "protocol_version": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "tia_build": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tia_version": {
+      "description": "`V21`, `V19`, ...",
+      "type": "string"
+    },
+    "worker": {
+      "description": "`Worker.V21`, `tia-fake-worker`, ...",
+      "type": "string"
+    },
+    "worker_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "worker",
+    "worker_version",
+    "tia_version",
+    "pid",
+    "capabilities"
+  ],
+  "title": "HelloResult",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tia": {
+      "command": "<TIA_MCP_EXE>",
+      "args": []
+    }
+  }
+}

@@ -1,0 +1,16 @@
+description = "Contact on a struct member #st.x (STRUCT input)"
+instructions = ["Contact (struct member)"]
+expected = "unknown"
+source = "guess: STRUCT member in an FC interface (STRUCT layout seen in real SD: 'name : STRUCT' ... 'END_STRUCT;')"
+
+[interface]
+input = ["st : STRUCT { x : Bool; n : Int }"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #st.x )
+    Coil( #q )
+END_RUNG
+"""

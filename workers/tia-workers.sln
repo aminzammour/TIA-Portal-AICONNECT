@@ -1,0 +1,58 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worker.Inspect", "Worker.Inspect\Worker.Inspect.csproj", "{892A1486-EB31-48C8-9E42-13EE18FCB0B6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worker.V21.Host", "Worker.V21.Host\Worker.V21.Host.csproj", "{4295168F-F826-4915-AAA4-9B116D8B79B2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worker.V21.Handlers", "Worker.V21.Handlers\Worker.V21.Handlers.csproj", "{473F72F5-EA9A-41E9-B698-E92178FC7927}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tools.Fixtures.V21", "Tools.Fixtures.V21\Tools.Fixtures.V21.csproj", "{B8355E88-DDF5-4F32-BA5D-C9C28B8D79B8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worker.V21.SimHost", "Worker.V21.SimHost\Worker.V21.SimHost.csproj", "{5C05C674-0318-44D7-825E-2F62512BCBED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tools.PasswordDialog", "Tools.PasswordDialog\Tools.PasswordDialog.csproj", "{69A82B84-F51C-466A-9A7B-E13BB0E84DE7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tools.SessionChecks", "Tools.SessionChecks\Tools.SessionChecks.csproj", "{F4C902E8-394C-4821-8A9F-6F6534EF264D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{892A1486-EB31-48C8-9E42-13EE18FCB0B6}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{892A1486-EB31-48C8-9E42-13EE18FCB0B6}.Debug|Any CPU.Build.0 = Debug|x64
+		{892A1486-EB31-48C8-9E42-13EE18FCB0B6}.Release|Any CPU.ActiveCfg = Release|x64
+		{892A1486-EB31-48C8-9E42-13EE18FCB0B6}.Release|Any CPU.Build.0 = Release|x64
+		{4295168F-F826-4915-AAA4-9B116D8B79B2}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{4295168F-F826-4915-AAA4-9B116D8B79B2}.Debug|Any CPU.Build.0 = Debug|x64
+		{4295168F-F826-4915-AAA4-9B116D8B79B2}.Release|Any CPU.ActiveCfg = Release|x64
+		{4295168F-F826-4915-AAA4-9B116D8B79B2}.Release|Any CPU.Build.0 = Release|x64
+		{473F72F5-EA9A-41E9-B698-E92178FC7927}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{473F72F5-EA9A-41E9-B698-E92178FC7927}.Debug|Any CPU.Build.0 = Debug|x64
+		{473F72F5-EA9A-41E9-B698-E92178FC7927}.Release|Any CPU.ActiveCfg = Release|x64
+		{473F72F5-EA9A-41E9-B698-E92178FC7927}.Release|Any CPU.Build.0 = Release|x64
+		{B8355E88-DDF5-4F32-BA5D-C9C28B8D79B8}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{B8355E88-DDF5-4F32-BA5D-C9C28B8D79B8}.Debug|Any CPU.Build.0 = Debug|x64
+		{B8355E88-DDF5-4F32-BA5D-C9C28B8D79B8}.Release|Any CPU.ActiveCfg = Release|x64
+		{B8355E88-DDF5-4F32-BA5D-C9C28B8D79B8}.Release|Any CPU.Build.0 = Release|x64
+		{5C05C674-0318-44D7-825E-2F62512BCBED}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{5C05C674-0318-44D7-825E-2F62512BCBED}.Debug|Any CPU.Build.0 = Debug|x64
+		{5C05C674-0318-44D7-825E-2F62512BCBED}.Release|Any CPU.ActiveCfg = Release|x64
+		{5C05C674-0318-44D7-825E-2F62512BCBED}.Release|Any CPU.Build.0 = Release|x64
+		{69A82B84-F51C-466A-9A7B-E13BB0E84DE7}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{69A82B84-F51C-466A-9A7B-E13BB0E84DE7}.Debug|Any CPU.Build.0 = Debug|x64
+		{69A82B84-F51C-466A-9A7B-E13BB0E84DE7}.Release|Any CPU.ActiveCfg = Release|x64
+		{69A82B84-F51C-466A-9A7B-E13BB0E84DE7}.Release|Any CPU.Build.0 = Release|x64
+		{F4C902E8-394C-4821-8A9F-6F6534EF264D}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{F4C902E8-394C-4821-8A9F-6F6534EF264D}.Debug|Any CPU.Build.0 = Debug|x64
+		{F4C902E8-394C-4821-8A9F-6F6534EF264D}.Release|Any CPU.ActiveCfg = Release|x64
+		{F4C902E8-394C-4821-8A9F-6F6534EF264D}.Release|Any CPU.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

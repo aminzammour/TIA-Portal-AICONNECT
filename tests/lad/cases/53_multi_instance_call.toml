@@ -1,0 +1,43 @@
+description = "FB multi-instance call #sub( ... ) (static of the helper FB type _.T_LADSUB_53)"
+instructions = ["FB call (multi-instance)"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): static 'Inst : _.FbType;' and '#Inst( in := ..., out => ... )'"
+block = "FB"
+
+[[setup]]
+kind = "scl_source"
+file_name = "T_LADSUB_53.scl"
+text = '''
+FUNCTION_BLOCK "T_LADSUB_53"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      inA : Bool;
+      inN : Int;
+   END_VAR
+
+   VAR_OUTPUT
+      outQ : Bool;
+   END_VAR
+
+
+BEGIN
+	#outQ := #inA AND (#inN > 0);
+END_FUNCTION_BLOCK
+'''
+
+[interface]
+input = ["a1 : Bool", "n1 : Int"]
+output = ["q1 : Bool"]
+static = ["sub : _.T_LADSUB_53"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    #sub(
+        inA := #a1,
+        inN := #n1,
+        outQ => #q1
+    )
+END_RUNG
+"""

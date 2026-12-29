@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`lib.open_global` params: exactly one of `file` / `name` (an `available` entry). Always opened\nread-only (`OpenMode.ReadOnly`); an already open library is returned as it is.",
+  "properties": {
+    "file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "LibOpenGlobalParams",
+  "type": "object"
+}

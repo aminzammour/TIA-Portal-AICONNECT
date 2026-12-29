@@ -1,0 +1,16 @@
+description = "delete_network by id and by index on the five-network block"
+expected = "pass"
+source = "tests/golden/lad/67_multi_network.xml (real V21 export; compile unit IDs 3, 8, D, 12, 17)"
+start = { golden = "lad/67_multi_network" }
+
+[[ops]]
+op = "delete_network"
+network = { id = "8" }
+
+[[ops]]
+op = "delete_network"
+network = { index = 3 }
+
+[expect]
+networks = 3
+parts = [["Coil", "Contact", "Contact"], ["Gt", "SCoil"], ["Contact", "RCoil"]]

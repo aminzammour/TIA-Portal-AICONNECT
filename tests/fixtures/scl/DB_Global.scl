@@ -1,0 +1,12 @@
+DATA_BLOCK "DB_Global"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR
+      Cycles : Int := 0;
+   END_VAR
+
+
+BEGIN
+
+END_DATA_BLOCK

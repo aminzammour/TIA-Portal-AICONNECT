@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "tia": {
+      "type": "stdio",
+      "command": "<TIA_MCP_EXE>",
+      "args": []
+    }
+  }
+}

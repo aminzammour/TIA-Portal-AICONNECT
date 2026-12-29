@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`worker.hello` params.",
+  "properties": {
+    "client": {
+      "description": "`tia-mcp/<semver>`.",
+      "type": "string"
+    },
+    "protocol_version": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "client"
+  ],
+  "title": "HelloParams",
+  "type": "object"
+}

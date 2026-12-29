@@ -1,0 +1,51 @@
+{
+  "$defs": {
+    "AmlImportMode": {
+      "description": "What a CAx import does with devices that already exist (`CaxImportOptions`).",
+      "oneOf": [
+        {
+          "const": "retain_tia_device",
+          "description": "Keep the existing TIA device (`RetainTiaDevice`).",
+          "type": "string"
+        },
+        {
+          "const": "overwrite_tia_device",
+          "description": "Replace it (`OverwriteTiaDevice`).",
+          "type": "string"
+        },
+        {
+          "const": "move_to_parking_lot",
+          "description": "Move conflicting objects to the parking lot (`MoveToParkingLot`).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.import_aml` params: exactly one of `export_id` / `path` (an `.aml` file inside the session\nexport folder).",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "export_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "$ref": "#/$defs/AmlImportMode",
+      "default": "retain_tia_device"
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "HwImportAmlParams",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+description = "Move with one output, EN from the power rail"
+instructions = ["Move"]
+expected = "pass"
+source = "real V21 corpus (Move( in := ..., out1 => ... ))"
+notes = "real V21 run 20261208-111550-lad1: TIA re-exports this new box ENO-disabled (empty line before the box), so the intent states it"
+
+[interface]
+input = ["a : Int"]
+output = ["b : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+
+    Move(
+        in := #a,
+        out1 => #b
+    )
+END_RUNG
+"""

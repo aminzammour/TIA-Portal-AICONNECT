@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`snapshot.create` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "label": {
+      "type": "string"
+    },
+    "skip_hash": {
+      "description": "ADR-0020 backups: skip the content hash (`hash` is then empty and `snapshot.restore` of this\nsnapshot does not compare hashes). The hash walks the whole project; a backup does not need it.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "label"
+  ],
+  "title": "SnapshotCreateParams",
+  "type": "object"
+}

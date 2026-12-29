@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "SnapshotInfo": {
+      "description": "One entry of `snapshot.list`.",
+      "properties": {
+        "created_at": {
+          "description": "UTC creation time, RFC 3339 (`2026-12-08T10:00:00Z`).",
+          "type": "string"
+        },
+        "hash": {
+          "description": "`project.hash` at creation time.",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "snapshot_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "label",
+        "hash",
+        "created_at"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`snapshot.list` result (sorted by `snapshot_id` creation order).",
+  "properties": {
+    "snapshots": {
+      "items": {
+        "$ref": "#/$defs/SnapshotInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "snapshots"
+  ],
+  "title": "SnapshotListResult",
+  "type": "object"
+}

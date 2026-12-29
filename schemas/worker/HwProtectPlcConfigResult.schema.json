@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "PasswordRequest": {
+      "description": "A password / credentials question of TIA Portal and how it was answered. Never carries a password value and\nnever a user name: for user credentials (UMAC) only the user TYPE the person chose and the types the PLC offered.",
+      "properties": {
+        "kind": {
+          "description": "Configuration type name, e.g. `PlcMasterSecretPassword`, `ModuleWriteAccessPassword`,\n`OnlineReadAccessPassword`, [`KIND_ONLINE_AUTHENTICATION`] (user credentials of a PLC with user management),\nor `PlcMasterSecretConfigurator` (hw.protect_plc_configuration).",
+          "type": "string"
+        },
+        "offered": {
+          "description": "User credentials only: the user types the PLC offered (`GetSupportedAuthenticationTypes()`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "outcome": {
+          "description": "`entered`, `required`, `cancelled`, `timed_out`, `no_desktop`, `too_many_attempts`, `unsupported` or\n`rejected`.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "`pre` / `post` (download configurations), `legitimation` (going online) or `protect`.",
+          "type": "string"
+        },
+        "prompts": {
+          "description": "Dialogs shown during the call.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "user_type": {
+          "description": "User credentials only: the user type the person chose in the dialog (one of [`USER_TYPES`]).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "phase",
+        "outcome",
+        "prompts"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.protect_plc_configuration` result.",
+  "properties": {
+    "after": {
+      "description": "The same after the call.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "before": {
+      "description": "`PlcMasterSecretConfigurator.MasterSecretConfiguration` before the call, snake case (`without_password`,\n`with_password`, `with_password_all_data_protection`, `none`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "password": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PasswordRequest"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The password question (kind `PlcMasterSecretConfigurator`, phase `protect`); absent for a dry run."
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "changed",
+    "path"
+  ],
+  "title": "HwProtectPlcConfigResult",
+  "type": "object"
+}

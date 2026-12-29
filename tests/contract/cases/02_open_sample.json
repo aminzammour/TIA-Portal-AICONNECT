@@ -1,0 +1,22 @@
+{
+  "name": "launch headless TIA and open the sample project",
+  "requires_project": false,
+  "steps": [
+    {
+      "request": { "method": "session.launch", "params": { "ui": false } },
+      "expect": { "ok": true, "result_has_keys": ["tia_pid"], "result_equals": { "connected": true, "mode": "launched", "ui": false } }
+    },
+    {
+      "request": { "method": "session.open_project", "params": { "path": "${PROJECT}" } },
+      "expect": { "ok": true, "result_equals": { "connected": true, "project": { "path": "${PROJECT}", "modified": false } } }
+    },
+    {
+      "request": { "method": "session.status", "params": {} },
+      "expect": { "ok": true, "result_equals": { "mode": "launched", "project": { "modified": false } } }
+    },
+    {
+      "request": { "method": "session.list_running", "params": {} },
+      "expect": { "ok": true, "result_has_keys": ["processes"] }
+    }
+  ]
+}

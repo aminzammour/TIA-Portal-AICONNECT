@@ -1,0 +1,52 @@
+{
+  "$defs": {
+    "ExportFormat": {
+      "description": "Export format of `blocks.export`.",
+      "enum": [
+        "xml",
+        "scl_source",
+        "simatic_sd"
+      ],
+      "type": "string"
+    },
+    "ExportManyItem": {
+      "additionalProperties": false,
+      "description": "One block of `blocks.export_many`: the formats are tried in order, the first that works wins.",
+      "properties": {
+        "formats": {
+          "description": "1..=3 formats.",
+          "items": {
+            "$ref": "#/$defs/ExportFormat"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "formats"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`blocks.export_many` params (1..=[`EXPORT_MANY_MAX_ITEMS`] items).",
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ExportManyItem"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "title": "ExportManyParams",
+  "type": "object"
+}

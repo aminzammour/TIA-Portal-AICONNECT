@@ -1,0 +1,28 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_07_move_2out" : Void
+    VAR_INPUT
+        go : Bool;
+        "a" : Int;
+    END_VAR
+    VAR_OUTPUT
+        "b" : Int;
+        "c" : Int;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            
+            Move(
+                in := #"a",
+                out1 => #"b",
+                out2 => #"c"
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

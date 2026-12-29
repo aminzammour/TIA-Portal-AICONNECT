@@ -1,0 +1,56 @@
+{
+  "$defs": {
+    "SessionTimeouts": {
+      "additionalProperties": false,
+      "description": "Per-session timeout overrides.",
+      "properties": {
+        "default_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "long_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "default_ms",
+        "long_ms"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`session.configure` params.",
+  "properties": {
+    "export_dir": {
+      "description": "Absolute filesystem path of the per-session export folder.",
+      "type": "string"
+    },
+    "timeouts": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SessionTimeouts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "transactions": {
+      "description": "ADR-0020 (edit strategy `direct`): wrap every transactional write method in an Openness\n`ExclusiveAccess` + `Transaction` (one undo step in TIA Portal per call, rolled back when the\ncall fails). Absent or false: no transactions (strategy `copy`, older servers).",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "export_dir"
+  ],
+  "title": "ConfigureParams",
+  "type": "object"
+}

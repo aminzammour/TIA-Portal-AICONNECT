@@ -1,0 +1,46 @@
+{
+  "$defs": {
+    "SimTagWrite": {
+      "additionalProperties": false,
+      "description": "One value to write.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "description": "JSON bool / number / string; converted to the tag's primitive type."
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`sim.write_tags` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "values": {
+      "description": "1..=200 values, written in order.",
+      "items": {
+        "$ref": "#/$defs/SimTagWrite"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "instance",
+    "values"
+  ],
+  "title": "SimWriteTagsParams",
+  "type": "object"
+}

@@ -1,0 +1,16 @@
+description = "Contact on a local operand that is not declared (#nope): what TIA reports and at which stage"
+instructions = ["Undeclared local operand"]
+expected = "unknown"
+source = "experiment for lad_check rule SD_UNDECLARED_LOCAL; the case is expected to be refused"
+check_operands = false
+
+[interface]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #nope )
+    Coil( #q )
+END_RUNG
+"""

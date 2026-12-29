@@ -1,0 +1,22 @@
+description = "TP on a multi-instance static (TP_TIME) of an FB, IN from a contact"
+instructions = ["TP"]
+expected = "pass"
+source = "real V21 run 20261208-111550-lad1: static of type TP_TIME + inst.TP( pt, et ) re-exported unchanged; call shape also in the real corpus"
+block = "FB"
+
+[interface]
+input = ["start : Bool"]
+output = ["elapsed : Time"]
+static = ["T1 : TP_TIME"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    { S7_Templates := "time_type := Time" }
+    #T1.TP(
+        pt := T#5s,
+        et => #elapsed
+    )
+END_RUNG
+"""

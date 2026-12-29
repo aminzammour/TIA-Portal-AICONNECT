@@ -1,0 +1,25 @@
+description = "Calculate with the constant on an input pin (in2 := 27648.0) and IN1/IN2*IN3 in the expression"
+instructions = ["Calculate (constant on a pin)"]
+expected = "unknown"
+source = "help topic of CALCULATE: inputs accept constants; the alternative lad_check proposes for SD_CALC_LITERAL"
+
+[interface]
+input = ["go : Bool", "r1 : Real", "r2 : Real"]
+output = ["r3 : Real"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    {
+        S7_Templates := "SrcType := Real";
+        S7_Expression := "IN1/IN2*IN3"
+    }
+    Calculate(
+        in1 := #r1,
+        in2 := 27648.0,
+        in3 := #r2,
+        out => #r3
+    )
+END_RUNG
+"""

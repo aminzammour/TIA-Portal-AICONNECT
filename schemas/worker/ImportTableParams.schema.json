@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`tags.import_table` params: one SimaticML tag table document (`Document/SW.Tags.PlcTagTable`).",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "export_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group": {
+      "description": "Tag table group path (`<plc>/PLC tags/...`); the system group when absent.",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overwrite": {
+      "default": false,
+      "description": "Replace a tag table of the same name (`ImportOptions.Override`).",
+      "type": "boolean"
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plc": {
+      "description": "PLC software name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc"
+  ],
+  "title": "ImportTableParams",
+  "type": "object"
+}

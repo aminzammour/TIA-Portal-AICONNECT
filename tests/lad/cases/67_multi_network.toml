@@ -1,0 +1,62 @@
+description = "Five networks mixing series/parallel contacts, compare, Move (ENO-disabled) and set/reset coils"
+instructions = ["Multi-network block"]
+expected = "pass"
+source = "combination of forms verified in real V21 run 20261208-111550-lad1 and run 20261208-113613-lad2"
+
+[interface]
+input = ["a1 : Bool", "a2 : Bool", "v1 : Int"]
+output = ["q1 : Bool", "q2 : Bool", "v2 : Int"]
+in_out = ["m1 : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a1 )
+    I_Contact( #a2 )
+    Coil( #q1 )
+END_RUNG
+"""
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a1 )
+    wire#w1
+    Coil( #q2 )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #a2 )
+END_RUNG wire#w1
+"""
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    { S7_Templates := "SrcType := Int" }
+    GT_Contact(
+        in1 := #v1,
+        in2 := 100
+    )
+    S_Coil( #m1 )
+END_RUNG
+"""
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    I_Contact( #a1 )
+    R_Coil( #m1 )
+END_RUNG
+"""
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #m1 )
+
+    Move(
+        in := #v1,
+        out1 => #v2
+    )
+END_RUNG
+"""

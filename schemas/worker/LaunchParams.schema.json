@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`session.launch` params.",
+  "properties": {
+    "ui": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "ui"
+  ],
+  "title": "LaunchParams",
+  "type": "object"
+}

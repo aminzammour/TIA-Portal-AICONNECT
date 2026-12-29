@@ -1,0 +1,21 @@
+{
+  "name": "tags.delete_tag: missing tag is NOT_FOUND; dry_run keeps the hash",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "tags.delete_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "NoSuchTag_xyz" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.delete_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "MotorOn", "dry_run": true } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.delete_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "MotorOn" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h0}" } } }
+  ]
+}

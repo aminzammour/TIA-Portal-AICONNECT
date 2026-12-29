@@ -1,0 +1,532 @@
+{
+  "$defs": {
+    "HwAddressInfo": {
+      "description": "One `Address` of `DeviceItem.Addresses`.",
+      "properties": {
+        "attributes": {
+          "additionalProperties": true,
+          "description": "Every other readable attribute that `Address.GetAttributeInfos()` reports, names exactly as\nTIA reports them (reads that fail are skipped).",
+          "type": "object"
+        },
+        "controllers": {
+          "description": "Device items owning the `AddressController`s of `Address.AddressControllers` (e.g. the CPU).",
+          "items": {
+            "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "index": {
+          "description": "Position in `DeviceItem.Addresses` (the `index` of `scope: address` in `hw.get_attributes` /\n`hw.set_attributes`).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "io_type": {
+          "description": "`Address.IoType` as stable strings: the flags that are set (`input`, `output`, `diagnosis`,\n`substitute`), sorted; empty for `None`; an unknown flag as `other:<value>`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "item": {
+          "description": "The device item that owns the address.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "length": {
+          "description": "`Address.Length`, as Openness reports it.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_address": {
+          "description": "`Address.StartAddress`.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "item",
+        "index",
+        "io_type"
+      ],
+      "type": "object"
+    },
+    "HwAttributeInfo": {
+      "description": "One attribute as `GetAttributeInfos()` reports it.",
+      "properties": {
+        "access": {
+          "description": "`read`, `readwrite`, `write` or `none` (access modes are dynamic: they can depend on other\nattributes).",
+          "type": "string"
+        },
+        "enum_values": {
+          "description": "For an enum type or a value enum: every member of that enum type, sorted. The enum is shared\nby many module types: a member listed here can still be refused by a given module.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Attribute name exactly as TIA reports it.",
+          "type": "string"
+        },
+        "type": {
+          "description": ".NET type name of the current value (else of the first supported type).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_enum": {
+          "description": "For an integral code attribute (e.g. `OperatingRange`, `UInt64`): the public\n`Siemens.Engineering.HW` enum of the same name that lists its possible values; the value\ncrosses as that enum's member name (T3 2026-12-14: 16 = `Value4To20mA`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "access"
+      ],
+      "type": "object"
+    },
+    "HwChannelInfo": {
+      "description": "One `Channel` of `DeviceItem.Channels`.",
+      "properties": {
+        "attributes": {
+          "additionalProperties": true,
+          "description": "Every readable attribute that `Channel.GetAttributeInfos()` reports, names exactly as TIA\nreports them, enum values as member names, integral codes with a value enum (`infos`\n`value_enum`) as that enum's member name (reads that fail are skipped).",
+          "type": "object"
+        },
+        "index": {
+          "description": "Position in `DeviceItem.Channels` (the `index` of `scope: channel` in `hw.get_attributes` /\n`hw.set_attributes`).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "infos": {
+          "description": "With `infos: true`: `GetAttributeInfos()` (access, type, enum members), sorted by name.",
+          "items": {
+            "$ref": "#/$defs/HwAttributeInfo"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "io_type": {
+          "description": "`Channel.IoType` as a stable string: `none`, `input`, `output`, `complex` (unknown values\n`other:<value>`).",
+          "type": "string"
+        },
+        "item": {
+          "description": "The device item that owns the channel.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "number": {
+          "description": "`Channel.Number`.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "`Channel.Type` as a stable string: `none`, `analog`, `digital`, `technology` (unknown values\n`other:<value>`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "index",
+        "io_type",
+        "type"
+      ],
+      "type": "object"
+    },
+    "HwInterfaceInfo": {
+      "properties": {
+        "io_connectors": {
+          "items": {
+            "$ref": "#/$defs/HwIoEndpointInfo"
+          },
+          "type": "array"
+        },
+        "io_controllers": {
+          "items": {
+            "$ref": "#/$defs/HwIoEndpointInfo"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/HwNodeInfo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes",
+        "io_controllers",
+        "io_connectors"
+      ],
+      "type": "object"
+    },
+    "HwIoEndpointInfo": {
+      "description": "IO controller / IO connector of an interface.",
+      "properties": {
+        "io_system": {
+          "description": "`Networks/<subnet>/<io system>` the endpoint belongs to.",
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "HwIoSystemInfo": {
+      "properties": {
+        "controller": {
+          "description": "Interface (device item) of the IO controller.",
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "devices": {
+          "description": "Interfaces (device items) of the connected IO devices, sorted.",
+          "items": {
+            "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "number": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "`Networks/<subnet>/<io system>`.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "devices"
+      ],
+      "type": "object"
+    },
+    "HwItemInfo": {
+      "description": "One device item (flattened, path order).",
+      "properties": {
+        "built_in": {
+          "default": false,
+          "description": "Built-in (cannot be unplugged), e.g. a CPU's PROFINET interface.",
+          "type": "boolean"
+        },
+        "classification": {
+          "description": "`DeviceItem.Classification` as a stable string (`CPU`, `HM`, `None`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "firmware_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "network_interface": {
+          "default": false,
+          "description": "The item offers the `NetworkInterface` service (nodes, IO connectors / controllers).",
+          "type": "boolean"
+        },
+        "order_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "position": {
+          "description": "`DeviceItem.PositionNumber` (slot / position in the parent).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "type": "object"
+    },
+    "HwNodeInfo": {
+      "description": "Network node of an interface (Ethernet / PROFIBUS / MPI ...).",
+      "properties": {
+        "address": {
+          "description": "Ethernet `Address` attribute (IPv4).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "node_type": {
+          "description": "`Node.NodeType` as a stable string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pn_device_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subnet": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subnet_mask": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "HwPlugLocation": {
+      "description": "A free or occupied plug location (`HardwareObject.GetPlugLocations()`).",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "type": "object"
+    },
+    "HwSubnetInfo": {
+      "properties": {
+        "io_systems": {
+          "description": "Sorted by path.",
+          "items": {
+            "$ref": "#/$defs/HwIoSystemInfo"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "net_type": {
+          "description": "`Subnet.NetType` as a stable string (`Ethernet`, `Profibus`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nodes": {
+          "description": "Sorted by interface path.",
+          "items": {
+            "$ref": "#/$defs/HwSubnetNode"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "`Networks/<subnet>`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "nodes",
+        "io_systems"
+      ],
+      "type": "object"
+    },
+    "HwSubnetNode": {
+      "description": "A node connected to a subnet.",
+      "properties": {
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interface": {
+          "description": "Device item that owns the interface.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "interface",
+        "node"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.describe` result for a device or device item (`kind` `Device` / `DeviceItem`), a subnet\n(`Subnet`, with `subnet`) or an IO system (`IoSystem`, with `io_system`).",
+  "properties": {
+    "addresses": {
+      "description": "I/O addresses of a device item itself (`DeviceItem.Addresses`; empty when it has none and for\nother kinds). The addresses of the items below it: `hw.list_addresses`.",
+      "items": {
+        "$ref": "#/$defs/HwAddressInfo"
+      },
+      "type": "array"
+    },
+    "channels": {
+      "description": "Channels of a device item itself (`DeviceItem.Channels` with their attributes; empty when it\nhas none and for other kinds). The channels of the items below it: `hw.list_channels`.",
+      "items": {
+        "$ref": "#/$defs/HwChannelInfo"
+      },
+      "type": "array"
+    },
+    "children": {
+      "default": [],
+      "description": "Direct device items (devices and device items), sorted by path.",
+      "items": {
+        "$ref": "#/$defs/HwItemInfo"
+      },
+      "type": "array"
+    },
+    "interface": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HwInterfaceInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "io_system": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HwIoSystemInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "item": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HwItemInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "description": "Node kind (§4.1).",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "plug_locations": {
+      "default": [],
+      "description": "Free plug locations below the object (empty when none or not applicable).",
+      "items": {
+        "$ref": "#/$defs/HwPlugLocation"
+      },
+      "type": "array"
+    },
+    "subnet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HwSubnetInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "path",
+    "kind",
+    "name"
+  ],
+  "title": "HwDescription",
+  "type": "object"
+}

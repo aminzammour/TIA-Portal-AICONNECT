@@ -1,0 +1,59 @@
+{
+  "name": "every project.tree / object.list_children kind is in the closed node kind vocabulary (worker-protocol.md §4.1)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "project.tree", "params": { "depth": 64, "limit": 1000 } },
+      "expect": {
+        "ok": true,
+        "result_all_in": {
+          "array": "/nodes",
+          "key": "kind",
+          "allowed": [
+            "Project", "DevicesFolder", "Device", "DeviceItem", "PlcSoftware", "PlcBlockSystemGroup",
+            "PlcBlockUserGroup", "OB", "FB", "FC", "GlobalDB", "InstanceDB", "ArrayDB",
+            "PlcTagTableSystemGroup", "PlcTagTableUserGroup", "PlcTagTable", "PlcTag", "PlcTypeSystemGroup",
+            "PlcTypeUserGroup", "PlcType", "ExternalSourceGroup", "ExternalSource", "TechnologyObject",
+            "Subnet", "IoSystem", "Object"
+          ]
+        },
+        "result_array_contains": {
+          "/nodes": [
+            { "path": "Devices", "kind": "DevicesFolder" },
+            { "path": "Devices/PLC_1", "kind": "Device" },
+            { "path": "PLC_1", "kind": "PlcSoftware" },
+            { "path": "PLC_1/Program blocks", "kind": "PlcBlockSystemGroup" },
+            { "path": "PLC_1/Program blocks/Motors", "kind": "PlcBlockUserGroup" },
+            { "path": "PLC_1/Program blocks/Motors/FB_Motor", "kind": "FB" },
+            { "path": "PLC_1/PLC tags", "kind": "PlcTagTableSystemGroup" },
+            { "path": "PLC_1/PLC tags/Default tag table", "kind": "PlcTagTable" },
+            { "path": "PLC_1/PLC tags/Default tag table/Start", "kind": "PlcTag" },
+            { "path": "PLC_1/PLC data types", "kind": "PlcTypeSystemGroup" },
+            { "path": "PLC_1/PLC data types/UDT_Motor", "kind": "PlcType" }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "object.list_children", "params": { "path": "Devices/PLC_1" } },
+      "expect": {
+        "ok": true,
+        "result_all_in": {
+          "array": "/children",
+          "key": "type",
+          "allowed": [
+            "Project", "DevicesFolder", "Device", "DeviceItem", "PlcSoftware", "PlcBlockSystemGroup",
+            "PlcBlockUserGroup", "OB", "FB", "FC", "GlobalDB", "InstanceDB", "ArrayDB",
+            "PlcTagTableSystemGroup", "PlcTagTableUserGroup", "PlcTagTable", "PlcTag", "PlcTypeSystemGroup",
+            "PlcTypeUserGroup", "PlcType", "ExternalSourceGroup", "ExternalSource", "TechnologyObject",
+            "Subnet", "IoSystem", "Object"
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "object.describe", "params": { "path": "Devices/PLC_1" } },
+      "expect": { "ok": true, "result_equals": { "type": "Device" } }
+    }
+  ]
+}

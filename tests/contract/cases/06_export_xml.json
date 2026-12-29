@@ -1,0 +1,19 @@
+{
+  "name": "blocks.export xml writes a file whose sha256 and size match the export ref",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor", "format": "xml" } },
+      "expect": {
+        "ok": true,
+        "result_has_keys": ["export_id", "path", "bytes", "sha256", "media_type"],
+        "result_equals": { "media_type": "application/xml" },
+        "export_file_matches": true
+      }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Nope", "format": "xml" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

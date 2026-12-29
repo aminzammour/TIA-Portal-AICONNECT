@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`lib.instantiate` params: create objects from a master copy or a library type version in a\ntarget group (`CreateFrom` of the matching composition).",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "source": {
+      "description": "Master copy or type version path.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "description": "Block group, PLC data type group or tag table group.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "source",
+    "target"
+  ],
+  "title": "LibInstantiateParams",
+  "type": "object"
+}

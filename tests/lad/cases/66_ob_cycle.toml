@@ -1,0 +1,17 @@
+description = "LAD in an organization block (no number given: TIA assigns a free program-cycle OB number)"
+instructions = ["OB (LAD)"]
+expected = "unknown"
+source = "help: OB type is lost on SD export, re-import yields a cycle OB with a free number; unknown: interface TIA adds to a new OB (Initial_Call/Remanence?) and S7_BlockNumber on re-export"
+block = "OB"
+
+[interface]
+temp = ["t1 : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( "Start" )
+    I_Contact( "Stop" )
+    Coil( #t1 )
+END_RUNG
+"""

@@ -1,0 +1,33 @@
+{
+  "name": "object.describe / get_attributes / list_children of a block and a tag table",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "object.describe", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor" } },
+      "expect": {
+        "ok": true,
+        "result_has_keys": ["type", "attributes", "children", "services", "methods"],
+        "result_array_contains": {
+          "/attributes": [ { "name": "Name" }, { "name": "Number" }, { "name": "ProgrammingLanguage" } ],
+          "/methods": [ { "name": "Export" } ]
+        }
+      }
+    },
+    {
+      "request": { "method": "object.get_attributes", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor", "names": ["Name", "Number"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "Name": "FB_Motor" } } }
+    },
+    {
+      "request": { "method": "object.list_children", "params": { "path": "PLC_1/PLC tags/Default tag table" } },
+      "expect": {
+        "ok": true,
+        "result_sorted": { "array": "/children", "key": "path" },
+        "result_array_contains": { "/children": [ { "path": "PLC_1/PLC tags/Default tag table/Start", "name": "Start" } ] }
+      }
+    },
+    {
+      "request": { "method": "object.describe", "params": { "path": "PLC_1/Program blocks/Nope" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

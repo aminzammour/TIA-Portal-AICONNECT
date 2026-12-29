@@ -1,0 +1,25 @@
+description = "Nested OR: (a AND (b OR c)) OR d drives a coil; both inner rungs end on the same junction"
+instructions = ["Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): rung grammar H-SD-LAD; the first form (ORs at two consecutive points) was refused by the import with \"Instruction 'O' : Pin 'in1' connection is missing\" (lad-loop run 20261209-104312-lad6), so both ORs share one junction here"
+
+[interface]
+input = ["a : Bool", "b : Bool", "c : Bool", "d : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    Contact( #b )
+    wire#w2
+    Coil( #q )
+END_RUNG
+RUNG wire#w1
+    Contact( #c )
+END_RUNG wire#w2
+RUNG wire#powerrail
+    Contact( #d )
+END_RUNG wire#w2
+"""

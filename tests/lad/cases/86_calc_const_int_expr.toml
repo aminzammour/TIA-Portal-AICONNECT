@@ -1,0 +1,24 @@
+description = "Calculate on Int with an integer constant inside the expression (IN1*2+IN2)"
+instructions = ["Calculate (constant in expression)"]
+expected = "unknown"
+source = "experiment for lad_check rule SD_CALC_LITERAL (integer constant)"
+
+[interface]
+input = ["go : Bool", "n1 : Int", "n2 : Int"]
+output = ["n3 : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    {
+        S7_Templates := "SrcType := Int";
+        S7_Expression := "IN1*2+IN2"
+    }
+    Calculate(
+        in1 := #n1,
+        in2 := #n2,
+        out => #n3
+    )
+END_RUNG
+"""

@@ -1,0 +1,301 @@
+{
+  "$defs": {
+    "DownloadDecision": {
+      "description": "One `DownloadConfiguration` the download asked about and how the worker answered.",
+      "properties": {
+        "decision": {
+          "description": "What was selected (member name), `checked`, or `refused: <why>`.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Configuration type name, e.g. `StopModules`.",
+          "type": "string"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "description": "`pre` or `post`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "phase",
+        "kind",
+        "decision"
+      ],
+      "type": "object"
+    },
+    "DownloadInterruption": {
+      "description": "What a download that stopped half way left on the CPU, as far as the worker can tell (ADR-0023 amendment\n2026-12-11). Never guessed: a part is `loaded` / `not_loaded` only when TIA said so (or the part was not\nrequested); otherwise `unknown`.",
+      "properties": {
+        "cpu_state": {
+          "description": "Operating state of the target after the interruption, e.g. `run` / `stop` (PLCSIM Advanced: the\ninstance's operating state); absent when it cannot be read (a real device: see TIA Portal, Online &\ndiagnostics).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hardware": {
+          "description": "[`LOAD_LOADED`], [`LOAD_NOT_LOADED`], [`LOAD_UNKNOWN`] or [`LOAD_NOT_REQUESTED`].",
+          "type": "string"
+        },
+        "reason": {
+          "description": "The evidence, in words (which question came when, what TIA reported). No credential in it.",
+          "type": "string"
+        },
+        "software": {
+          "description": "Same values as `hardware`.",
+          "type": "string"
+        },
+        "stage": {
+          "description": "[`INTERRUPTED_LEGITIMATION`] or [`INTERRUPTED_TRANSFER`].",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "hardware",
+        "software",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "DownloadMessage": {
+      "description": "One `DownloadResultMessage` (flattened).",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "state": {
+          "description": "`success`, `information`, `warning`, `error`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "message"
+      ],
+      "type": "object"
+    },
+    "PasswordRequest": {
+      "description": "A password / credentials question of TIA Portal and how it was answered. Never carries a password value and\nnever a user name: for user credentials (UMAC) only the user TYPE the person chose and the types the PLC offered.",
+      "properties": {
+        "kind": {
+          "description": "Configuration type name, e.g. `PlcMasterSecretPassword`, `ModuleWriteAccessPassword`,\n`OnlineReadAccessPassword`, [`KIND_ONLINE_AUTHENTICATION`] (user credentials of a PLC with user management),\nor `PlcMasterSecretConfigurator` (hw.protect_plc_configuration).",
+          "type": "string"
+        },
+        "offered": {
+          "description": "User credentials only: the user types the PLC offered (`GetSupportedAuthenticationTypes()`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "outcome": {
+          "description": "`entered`, `required`, `cancelled`, `timed_out`, `no_desktop`, `too_many_attempts`, `unsupported` or\n`rejected`.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "`pre` / `post` (download configurations), `legitimation` (going online) or `protect`.",
+          "type": "string"
+        },
+        "prompts": {
+          "description": "Dialogs shown during the call.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "user_type": {
+          "description": "User credentials only: the user type the person chose in the dialog (one of [`USER_TYPES`]).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "phase",
+        "outcome",
+        "prompts"
+      ],
+      "type": "object"
+    },
+    "TlsCertificateInfo": {
+      "description": "One certificate of a `TlsVerificationConfiguration` (`Certificates[].Certificate`, an X509 certificate).",
+      "properties": {
+        "issuer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "not_after": {
+          "description": "UTC, RFC 3339.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "not_before": {
+          "description": "UTC, RFC 3339.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "serial_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thumbprint": {
+          "description": "SHA-1 thumbprint (hex), as X509Certificate2.Thumbprint.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "TlsVerification": {
+      "description": "The target asked TIA to verify its TLS certificate (`TlsVerificationConfiguration`) and how the worker\nanswered. Passwords / credentials are never part of this: they are always refused.",
+      "properties": {
+        "certificates": {
+          "description": "At most 5 certificates.",
+          "items": {
+            "$ref": "#/$defs/TlsCertificateInfo"
+          },
+          "type": "array"
+        },
+        "decision": {
+          "description": "`trusted_owned_plcsim` (a PLCSIM instance this worker created), `trusted_on_confirmation`\n(`trust_certificate:true`) or `confirmation_required` (left untrusted: the call is refused).",
+          "type": "string"
+        },
+        "plc_name": {
+          "description": "`TlsVerificationConfiguration.PlcName`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trusted": {
+          "description": "`Trusted` was selected.",
+          "type": "boolean"
+        },
+        "verification_info": {
+          "description": "`TlsVerificationConfiguration.VerificationInfo` (at most 500 characters).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trusted",
+        "decision"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`online.download` result.",
+  "properties": {
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/DownloadDecision"
+      },
+      "type": "array"
+    },
+    "downloaded": {
+      "description": "True when the download ran and TIA reported no error.",
+      "type": "boolean"
+    },
+    "errors": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "interrupted": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DownloadInterruption"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Set when the download stopped AFTER TIA Portal had started to load the CPU (e.g. user credentials asked\nduring the transfer and not given or not accepted): the CPU may hold a partial load. `downloaded` is false."
+    },
+    "messages": {
+      "items": {
+        "$ref": "#/$defs/DownloadMessage"
+      },
+      "type": "array"
+    },
+    "password": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PasswordRequest"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Set when TIA asked for a password: the first question that stayed unanswered, else the last one. Kind and\noutcome only, never a value."
+    },
+    "refused": {
+      "description": "Set when the target asked for something the worker never supplies (a password) or the\ndownload needed a CPU stop that was not allowed: the download was not done.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "description": "`DownloadResult.State` (`success`, `information`, `warning`, `error`); `not_run` for dry runs\nand refusals.",
+      "type": "string"
+    },
+    "tls_verification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TlsVerification"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Set when the target asked to verify its TLS certificate (the last such question)."
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "warnings": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "downloaded",
+    "state",
+    "errors",
+    "warnings",
+    "messages",
+    "decisions",
+    "truncated"
+  ],
+  "title": "OnlineDownloadResult",
+  "type": "object"
+}

@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "HwView": {
+      "description": "Hardware editor view (`Siemens.Engineering.HW.View`: `Device`, `Network`, `Topology`), as a\nstable string.",
+      "enum": [
+        "device",
+        "network",
+        "topology"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`ui.show_in_editor` params. With `path`: the object, or — when the object itself cannot be\nshown (a tag, a device item, a block group member...) — its nearest showable ancestor (block,\ntag table, PLC data type, watch / force table, device). Without `path`: the hardware editor of\nthe project in `view` (required then). `view` with a device path picks the editor view.",
+  "properties": {
+    "focus": {
+      "description": "Bring the TIA Portal window to the foreground afterwards (default true; Win32 on the TIA\nprocess window: Openness has no member for it, ADR-0018 amendment 2026-12-15).",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "view": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HwView"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "title": "ShowInEditorParams",
+  "type": "object"
+}

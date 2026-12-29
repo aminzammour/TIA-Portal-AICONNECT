@@ -1,0 +1,20 @@
+{
+  "block": "PLC_1/Program blocks/07_replace_instruction",
+  "block_type": "FC",
+  "change": "modified",
+  "language": "LAD",
+  "network_count": 1,
+  "networks": [
+    {
+      "details": [
+        "replaced set coil #q with reset coil #q"
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 1,
+      "summary": "replaced set coil #q with reset coil #q"
+    }
+  ],
+  "summary": "07_replace_instruction: network 1 modified (replaced set coil #q with reset coil #q)",
+  "truncated": false
+}

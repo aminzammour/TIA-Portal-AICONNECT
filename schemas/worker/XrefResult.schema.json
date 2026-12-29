@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "BlockKind": {
+      "description": "Block kind; serialized exactly as in the protocol doc.",
+      "enum": [
+        "OB",
+        "FB",
+        "FC",
+        "GlobalDB",
+        "InstanceDB",
+        "ArrayDB"
+      ],
+      "type": "string"
+    },
+    "XrefItem": {
+      "description": "One reference location (`SourceObject` → `ReferenceObject` → `Location`). A reference without\nlocations yields one item without the location fields.",
+      "properties": {
+        "access": {
+          "description": "`Location.Access` as a stable string (`read`, `write`, `read_write`, `call`, `instance_db`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "description": "`Location.Address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device": {
+          "description": "`ReferenceObject.Device`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "description": "`Location.ReferenceLocation` (TIA's text, e.g. network / line).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_name": {
+          "description": "`Location.Name`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_type": {
+          "description": "`Location.TypeName`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "member": {
+          "description": "Names of the source objects below the start object down to this one, joined with `.`\n(`SourceObject.Name` of each level); absent for the start object itself.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "member_address": {
+          "description": "`SourceObject.Address` of that source object (members only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "`ReferenceObject.Name`.",
+          "type": "string"
+        },
+        "object": {
+          "description": "Stable path of the referencing object when `ReferenceObject.UnderlyingObject` maps to one\n(block, PLC data type, tag table, ...).",
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object_address": {
+          "description": "`ReferenceObject.Address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_type": {
+          "description": "`Location.ReferenceType` as a stable string (`used_by`, `uses`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referenced_as": {
+          "description": "`Location.ReferencedAsName`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tia_path": {
+          "description": "`ReferenceObject.Path` (TIA's text).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_name": {
+          "description": "`ReferenceObject.TypeName`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "XrefObject": {
+      "description": "The source object TIA reported for the request (`SourceObject` texts).",
+      "properties": {
+        "address": {
+          "description": "`SourceObject.Address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device": {
+          "description": "`SourceObject.Device`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "`SourceObject.Name`.",
+          "type": "string"
+        },
+        "tia_path": {
+          "description": "`SourceObject.Path` (TIA's text).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_name": {
+          "description": "`SourceObject.TypeName`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "XrefSource": {
+      "description": "Where cross-reference data came from.",
+      "oneOf": [
+        {
+          "const": "openness_xref",
+          "description": "Openness cross-references.",
+          "type": "string"
+        },
+        {
+          "const": "unavailable",
+          "description": "Cross-references are not available: the usage list is empty and says nothing.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`xref.references` result. Items are sorted by (member, object / name, location, access).",
+  "properties": {
+    "available": {
+      "description": "With `unmatched_member`: names of the source objects available at that level (at most 50).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "block_kind": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BlockKind"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Kind of the block when the object is a block (from its Openness type)."
+    },
+    "instance_of": {
+      "description": "Instance DBs: the FB they are the instance of (`InstanceDB.InstanceOfName`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/XrefItem"
+      },
+      "type": "array"
+    },
+    "object": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/XrefObject"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The start source object (the object, or the member of `member`)."
+    },
+    "path": {
+      "description": "Stable path of the object that was asked (block / PLC data type / tag table + tag).",
+      "minLength": 1,
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/XrefSource",
+      "description": "`openness_xref`, or `unavailable` when the object offers no `CrossReferenceService` (no items;\nthe empty list then says nothing)."
+    },
+    "total": {
+      "description": "Items TIA reported (before the bound).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "truncated": {
+      "default": false,
+      "type": "boolean"
+    },
+    "unmatched_member": {
+      "description": "`member` was given and no source object matched it: the first part that did not match.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "source",
+    "path",
+    "items",
+    "total"
+  ],
+  "title": "XrefResult",
+  "type": "object"
+}

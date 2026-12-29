@@ -1,0 +1,46 @@
+description = "Call of a helper FB with a global instance DB (\"T_LADIDB_51\"( ... )), EN from the power rail"
+instructions = ["FB call (instance DB)"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): \"Idb\"( in := ..., out => ... ) calls"
+
+[[setup]]
+kind = "scl_source"
+file_name = "T_LADSUB_51.scl"
+text = '''
+FUNCTION_BLOCK "T_LADSUB_51"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      inA : Bool;
+      inN : Int;
+   END_VAR
+
+   VAR_OUTPUT
+      outQ : Bool;
+   END_VAR
+
+
+BEGIN
+	#outQ := #inA AND (#inN > 0);
+END_FUNCTION_BLOCK
+'''
+
+[[setup]]
+kind = "instance_db"
+name = "T_LADIDB_51"
+fb = "T_LADSUB_51"
+
+[interface]
+input = ["a1 : Bool", "n1 : Int"]
+output = ["q1 : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    "T_LADIDB_51"(
+        inA := #a1,
+        inN := #n1,
+        outQ => #q1
+    )
+END_RUNG
+"""

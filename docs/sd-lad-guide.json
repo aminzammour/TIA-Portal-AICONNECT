@@ -1,0 +1,727 @@
+{
+  "title": "Writing LAD in SIMATIC SD (.s7dcl) with tia-mcp",
+  "intro": "SIMATIC SD is the text form TIA Portal exports and imports for LAD, FBD and SCL blocks (verified\nhere on V21 only; earlier versions are not verified by tia-mcp): one program unit per `.s7dcl` file, with titles and comments in a separate `.s7res`.\ntia-mcp imports it with `tia_blocks(action=import_sd)` and changes one network with\n`tia_blocks(action=patch_network)`.\n\nEvery example below is the text TIA itself wrote back after importing and compiling one of our\nsynthetic test blocks (lad-loop): it is known to import, compile and round-trip unchanged on the\nTIA version and run named next to it. Constructs that TIA refused are in the topic `refused`.\nAnything not shown here is not verified: check it with `lad_check`, then `lad_check_tia`.\n\nWorkflow for an agent:\n1. Write the block (or one network) in SD, following the topics below.\n2. `tia_blocks(action=lad_check, document=... | file=..., plc=...)`: syntax and semantic checks, no TIA.\n3. Optionally `tia_blocks(action=lad_check_tia, plc=..., document=...)`: TIA imports and compiles a\n   temporary copy and reports errors per network; the project is left as it was.\n4. `tia_blocks(action=import_sd, ...)` for a whole block, `tia_blocks(action=patch_network, ...)`\n   to replace / insert / delete single networks of an existing block.\n",
+  "topics": [
+    {
+      "id": "structure",
+      "title": "Document structure",
+      "markdown": "A document holds exactly one block:\n\n1. The block pragma `{ ... }` with one `key := \"value\"` per line, separated by `;`. TIA always\n   writes `S7_Optimized`, `S7_PreferredLanguage` (`LAD`) and `S7_Version`; a manual block number is\n   `S7_BlockNumber`; the block title / comment are `S7_BlockTitle` / `S7_BlockComment` (text ids,\n   see topic `texts`). Keys are in alphabetical order.\n   The pragma is required: without `S7_PreferredLanguage` (LAD/FBD) or `S7_EditorMode` (SCL) TIA\n   refuses the import (\"Please use either ... pragma\"; V21, t3-field-patch 2026-12-14) and `lad_check`\n   reports `SD_BLOCK_PRAGMA`.\n2. The header: `FUNCTION \"Name\" : Void` (FC; another return type gives `Ret_Val`),\n   `FUNCTION_BLOCK \"Name\"` (FB) or `ORGANIZATION_BLOCK \"Name\"` (OB, no number: TIA gives a\n   program-cycle OB, case 66). The name must equal the `name` argument of `import_sd`.\n3. Interface sections like SCL: `VAR_INPUT`, `VAR_OUTPUT`, `VAR_IN_OUT`, `VAR` (FB statics),\n   `VAR_TEMP`, `VAR CONSTANT`, each closed by `END_VAR`, one `name : Type [:= start];` per line.\n   TIA writes some member names in double quotes (`\"a\" : Bool;`, `\"a1\" : Bool;`): names that could\n   be read as keywords or addresses. Uses are then `#\"a\"`; whether TIA accepts other names written quoted is not verified.\n4. One network after the other: a network pragma `{ S7_Language := \"LAD\" }` (plus title / comment\n   ids), `NETWORK`, the rungs, `END_NETWORK`. Networks have no numbers: TIA numbers them in\n   document order (Network 1, 2, ...).\n5. `END_FUNCTION`, `END_FUNCTION_BLOCK` or `END_ORGANIZATION_BLOCK`.\n\nIndentation is free on import (TIA writes 4 spaces per level). A blank line inside a rung right\nbefore a box means \"ENO disabled\" (see topic `templates`): do not use blank lines for layout\ninside a rung.\n\n**`01_contact_coil`**: Normally open contact drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\n{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION \"T_LAD_01_contact_coil\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`66_ob_cycle`**: LAD in an organization block (no number given: TIA assigns a free program-cycle OB number). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nORGANIZATION_BLOCK \"T_LADOB_66_ob_cycle\"\n    VAR_TEMP\n        t1 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( \"Start\" )\n            I_Contact( \"Stop\" )\n            Coil( #t1 )\n        END_RUNG\n    END_NETWORK\nEND_ORGANIZATION_BLOCK\n```\n\n**`67_multi_network`**: Five networks mixing series/parallel contacts, compare, Move (ENO-disabled) and set/reset coils. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_67_multi_network\" : Void\n    VAR_INPUT\n        \"a1\" : Bool;\n        a2 : Bool;\n        v1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n        q2 : Bool;\n        v2 : Int;\n    END_VAR\n    VAR_IN_OUT\n        m1 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a1\" )\n            I_Contact( #a2 )\n            Coil( #q1 )\n        END_RUNG\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a1\" )\n            wire#w1\n            Coil( #q2 )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #a2 )\n        END_RUNG wire#w1\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            { S7_Templates := \"SrcType := Int\" }\n            GT_Contact(\n                in1 := #v1,\n                in2 := 100\n            )\n            S_Coil( #m1 )\n        END_RUNG\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( #\"a1\" )\n            R_Coil( #m1 )\n        END_RUNG\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #m1 )\n\n            Move(\n                in := #v1,\n                out1 => #v2\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "01_contact_coil",
+        "66_ob_cycle",
+        "67_multi_network"
+      ]
+    },
+    {
+      "id": "rungs",
+      "title": "Rungs, series, parallel branches",
+      "markdown": "A LAD network is a list of rungs. `RUNG wire#powerrail` starts at the left power rail; the\nelements follow in editor order (left to right) and `END_RUNG` closes the rung.\n\n- **Series (AND)**: elements one after the other in the same rung.\n- **Branch point**: a bare line `wire#w1` inside a rung marks a point other rungs connect to.\n- **Parallel (OR)**: a second rung ending with `END_RUNG wire#w1` joins the first rung at `w1`;\n  `RUNG wire#powerrail ... END_RUNG wire#w1` is an OR from the power rail.\n- **Branch out**: `RUNG wire#w1 ... END_RUNG` starts at point `w1` and runs to its own coils.\n- Box inputs fed by logic: `pin := wire#w1` with the logic in a rung ending at `wire#w1`.\n- Ids are free text (TIA writes `w1`, `w2`, ... in order of appearance). Every id joins\n  at least two places.\n- Rung order TIA writes: main rungs first; after a rung, the rungs of the points it names;\n  parallels close inside out. Any order that describes the same circuit imports; TIA writes it\n  back in its own order.\n\nTwo independent circuits in one network are two rungs starting at the power rail.\n\n**`21_series_and`**: Series contacts (AND). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_21_series_and\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n        \"c\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            Contact( #\"b\" )\n            I_Contact( #\"c\" )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`20_parallel_or`**: Parallel branch (OR): second rung joins the first at wire#w1. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_20_parallel_or\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #\"b\" )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`71_or_three`**: OR of three contacts from the power rail. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_71_or_three\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n        \"c\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #\"b\" )\n        END_RUNG wire#w1\n        RUNG wire#powerrail\n            Contact( #\"c\" )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`69_branch_mid_rejoin`**: Branch opened after a contact and joined again before the coil (parallel contact in the middle of a rung). Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_69_branch_mid_rejoin\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n        \"c\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            Contact( #\"b\" )\n            wire#w2\n            Coil( #q )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #\"c\" )\n        END_RUNG wire#w2\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`70_parallel_coils`**: One contact drives two coils in parallel (branch at the end of the rung). Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_70_parallel_coils\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n        q2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            Coil( #q1 )\n        END_RUNG\n        RUNG wire#w1\n            Coil( #q2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`73_nested_or`**: Nested OR: (a AND (b OR c)) OR d drives a coil; both inner rungs end on the same junction. Verified on V21 build 2100.0.121.1, run `20261209-112517-lad7` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_73_nested_or\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n        \"c\" : Bool;\n        \"d\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            Contact( #\"b\" )\n            wire#w2\n            Coil( #q )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #\"c\" )\n        END_RUNG wire#w2\n        RUNG wire#powerrail\n            Contact( #\"d\" )\n        END_RUNG wire#w2\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`76_two_circuits`**: Two independent circuits from the power rail in one network. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_76_two_circuits\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n        q2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            Coil( #q1 )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #\"b\" )\n            Coil( #q2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`77_coil_mid_rung`**: Coil in the middle of a rung followed by a contact and a second coil. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_77_coil_mid_rung\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n        q2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            Coil( #q1 )\n            Contact( #\"b\" )\n            Coil( #q2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`78_branch_or_then_series`**: Self-holding with an interlock: (start OR q) AND NOT stop, branch to a second coil after the interlock. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_78_branch_or_then_series\" : Void\n    VAR_INPUT\n        start : Bool;\n        stop : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n        lamp : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            wire#w1\n            I_Contact( #stop )\n            wire#w2\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #q )\n        END_RUNG wire#w1\n        RUNG wire#w2\n            Coil( #lamp )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`82_branch_of_branch`**: A branch that opens another branch (three coils), plus an OR from the power rail at the start. Verified on V21 build 2100.0.121.1, run `20261209-112517-lad7` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_82_branch_of_branch\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n        \"c\" : Bool;\n        \"d\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n        q2 : Bool;\n        q3 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            Contact( #\"b\" )\n            wire#w2\n            Coil( #q1 )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #\"d\" )\n        END_RUNG wire#w1\n        RUNG wire#w2\n            Contact( #\"c\" )\n            wire#w3\n            Coil( #q2 )\n        END_RUNG\n        RUNG wire#w3\n            Coil( #q3 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "21_series_and",
+        "20_parallel_or",
+        "71_or_three",
+        "69_branch_mid_rejoin",
+        "70_parallel_coils",
+        "73_nested_or",
+        "76_two_circuits",
+        "77_coil_mid_rung",
+        "78_branch_or_then_series",
+        "82_branch_of_branch"
+      ]
+    },
+    {
+      "id": "contacts_coils",
+      "title": "Contacts, coils, set / reset, edges, NOT",
+      "markdown": "Bit instructions take their operand positionally: `Contact( #a )`.\n\n| SD | LAD element |\n|---|---|\n| `Contact( x )` | normally open contact |\n| `I_Contact( x )` | normally closed contact |\n| `Coil( x )` | coil (assignment) |\n| `I_Coil( x )` | negated coil |\n| `S_Coil( x )` / `R_Coil( x )` | set / reset coil |\n| `Not()` | invert RLO |\n| `P_Contact( operand := x, bit := m )` / `N_Contact( ... )` | edge contact, `m` = edge memory bit |\n| `P_Trig( m )` / `N_Trig( m )` | edge of the RLO, `m` = edge memory bit |\n\nAn edge memory bit has to keep its value between calls: the verified examples use an InOut of\nthe FC; a static of an FB or a global bit serve the same purpose, a temp does not.\n\n**`01_contact_coil`**: Normally open contact drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_01_contact_coil\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`02_i_contact`**: Normally closed contact (I_Contact) drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_02_i_contact\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( #\"a\" )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`03_i_coil`**: Negated coil (I_Coil). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_03_i_coil\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            I_Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`04_s_coil`**: Set coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_04_s_coil\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_IN_OUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            S_Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`05_r_coil`**: Reset coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_05_r_coil\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_IN_OUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            R_Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`43_not`**: Invert RLO (Not) between a contact and a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_43_not\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            Not()\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`33_p_contact`**: Positive edge contact (operand + edge memory bit). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_33_p_contact\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        edge_mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            P_Contact(\n                operand := #\"a\",\n                bit := #edge_mem\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`34_n_contact`**: Negative edge contact (operand + edge memory bit). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_34_n_contact\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        edge_mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            N_Contact(\n                operand := #\"a\",\n                bit := #edge_mem\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`31_p_trig`**: P_Trig on the RLO with an edge memory bit (InOut, so the FC keeps it between calls). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_31_p_trig\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        edge_mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            P_Trig( #edge_mem )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`32_n_trig`**: N_Trig on the RLO with an edge memory bit. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_32_n_trig\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        edge_mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            N_Trig( #edge_mem )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`22_xor_contacts`**: Exclusive OR of two bits built from contacts (the Xor box is word logic, see 47). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_22_xor_contacts\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            I_Contact( #\"b\" )\n            wire#w1\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            I_Contact( #\"a\" )\n            Contact( #\"b\" )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "01_contact_coil",
+        "02_i_contact",
+        "03_i_coil",
+        "04_s_coil",
+        "05_r_coil",
+        "43_not",
+        "33_p_contact",
+        "34_n_contact",
+        "31_p_trig",
+        "32_n_trig",
+        "22_xor_contacts"
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Comparators",
+      "markdown": "Compare contacts sit in the rung like a contact: `EQ_Contact`, `NE_Contact`, `GT_Contact`,\n`GE_Contact`, `LT_Contact`, `LE_Contact`, with `in1 := ...` and `in2 := ...` and the type in the\nelement pragma `{ S7_Templates := \"SrcType := Int\" }` (written on the line before the\ninstruction).\n\n**`08_eq_int`**: Compare contact EQ on Int drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_08_eq_int\" : Void\n    VAR_INPUT\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            { S7_Templates := \"SrcType := Int\" }\n            EQ_Contact(\n                in1 := #x,\n                in2 := #y\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`10_gt_int`**: Compare contact GT on Int drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_10_gt_int\" : Void\n    VAR_INPUT\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            { S7_Templates := \"SrcType := Int\" }\n            GT_Contact(\n                in1 := #x,\n                in2 := #y\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`14_eq_real`**: Compare contact EQ on Real drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_14_eq_real\" : Void\n    VAR_INPUT\n        x : Real;\n        y : Real;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            { S7_Templates := \"SrcType := Real\" }\n            EQ_Contact(\n                in1 := #x,\n                in2 := #y\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`19_lt_real`**: Compare contact LT on Real drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_19_lt_real\" : Void\n    VAR_INPUT\n        x : Real;\n        y : Real;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            { S7_Templates := \"SrcType := Real\" }\n            LT_Contact(\n                in1 := #x,\n                in2 := #y\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`80_compare_or_contact`**: Comparator in parallel with a contact, then a P_Trig and a set coil. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_80_compare_or_contact\" : Void\n    VAR_INPUT\n        \"a\" : Bool;\n        v : Int;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        edge : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            { S7_Templates := \"SrcType := Int\" }\n            GT_Contact(\n                in1 := #v,\n                in2 := 5\n            )\n            wire#w1\n            P_Trig( #edge )\n            S_Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "08_eq_int",
+        "10_gt_int",
+        "14_eq_real",
+        "19_lt_real",
+        "80_compare_or_contact"
+      ]
+    },
+    {
+      "id": "timers",
+      "title": "Timers (TON, TOF, TP)",
+      "markdown": "IEC timers are calls on an instance: `#T1.TON( pt := T#5s, et => #elapsed )` preceded by\n`{ S7_Templates := \"time_type := Time\" }`. The IN input is the rung (the logic before the\ncall); Q is the rung after it (a coil after the call takes Q).\n\nThe verified instance is a static of the FB (multi-instance) of type `TON_TIME` / `TOF_TIME` /\n`TP_TIME` (or `IEC_TIMER`), declared in `VAR`. An FC has no statics: case `87_ton_global_db`\nshows whether a timer in a global DB (`\"Db\".T1.TON( ... )`) is accepted.\n\n**`26_ton_fb`**: TON on a multi-instance static (TON_TIME) of an FB, IN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_26_ton_fb\"\n    VAR_INPUT\n        start : Bool;\n    END_VAR\n    VAR_OUTPUT\n        elapsed : Time;\n    END_VAR\n    VAR\n        T1 : TON_TIME;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            { S7_Templates := \"time_type := Time\" }\n            #T1.TON(\n                pt := T#5s,\n                et => #elapsed\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`27_tof_fb`**: TOF on a multi-instance static (TOF_TIME) of an FB, IN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_27_tof_fb\"\n    VAR_INPUT\n        start : Bool;\n    END_VAR\n    VAR_OUTPUT\n        elapsed : Time;\n    END_VAR\n    VAR\n        T1 : TOF_TIME;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            { S7_Templates := \"time_type := Time\" }\n            #T1.TOF(\n                pt := T#5s,\n                et => #elapsed\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`28_tp_fb`**: TP on a multi-instance static (TP_TIME) of an FB, IN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_28_tp_fb\"\n    VAR_INPUT\n        start : Bool;\n    END_VAR\n    VAR_OUTPUT\n        elapsed : Time;\n    END_VAR\n    VAR\n        T1 : TP_TIME;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            { S7_Templates := \"time_type := Time\" }\n            #T1.TP(\n                pt := T#5s,\n                et => #elapsed\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`29_ton_iec_timer`**: TON on a multi-instance static (IEC_TIMER) of an FB, IN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_29_ton_iec_timer\"\n    VAR_INPUT\n        start : Bool;\n    END_VAR\n    VAR_OUTPUT\n        elapsed : Time;\n    END_VAR\n    VAR\n        T1 : IEC_TIMER;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            { S7_Templates := \"time_type := Time\" }\n            #T1.TON(\n                pt := T#5s,\n                et => #elapsed\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`30_ton_q_coil`**: TON whose Q output drives a coil (element after the box). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_30_ton_q_coil\"\n    VAR_INPUT\n        start : Bool;\n    END_VAR\n    VAR_OUTPUT\n        done : Bool;\n    END_VAR\n    VAR\n        T1 : TON_TIME;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            { S7_Templates := \"time_type := Time\" }\n            #T1.TON(\n                pt := T#2s,\n                et =>\n            )\n            Coil( #done )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`74_ton_in_or`**: TON whose IN is an OR of two contacts, Q drives a coil. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_74_ton_in_or\"\n    VAR_INPUT\n        \"a\" : Bool;\n        \"b\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR\n        T1 : TON_TIME;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a\" )\n            wire#w1\n            { S7_Templates := \"time_type := Time\" }\n            #T1.TON(\n                pt := T#3s,\n                et =>\n            )\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #\"b\" )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`87_ton_global_db`**: TON in an FC on a timer member of a global DB (\"T_LADDB_87\".T1.TON). Verified on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_87_ton_global_db\" : Void\n    VAR_INPUT\n        start : Bool;\n    END_VAR\n    VAR_OUTPUT\n        elapsed : Time;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #start )\n            { S7_Templates := \"time_type := Time\" }\n            \"T_LADDB_87\".T1.TON(\n                pt := T#5s,\n                et => #elapsed\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "26_ton_fb",
+        "27_tof_fb",
+        "28_tp_fb",
+        "29_ton_iec_timer",
+        "30_ton_q_coil",
+        "74_ton_in_or",
+        "87_ton_global_db"
+      ]
+    },
+    {
+      "id": "counters",
+      "title": "Counters (CTU, CTD, CTUD)",
+      "markdown": "Like timers: `#C1.CTU( r := ..., pv := 10, cv => #count )` with\n`{ S7_Templates := \"value_type := Int\" }` and a static of type `CTU_INT` / `CTD_INT` / `CTUD_INT`.\nThe counting input (CU / CD) is the rung; other Bool inputs (`r`, `ld`, `cd` of CTUD) take a\n`wire#` from another rung or an operand.\n\n**`48_ctu_fb`**: CTU on a multi-instance static (CTU_INT) of an FB. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_48_ctu_fb\"\n    VAR_INPUT\n        up : Bool;\n        reset : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n        count : Int;\n    END_VAR\n    VAR\n        C1 : CTU_INT;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #up )\n            { S7_Templates := \"value_type := Int\" }\n            #C1.CTU(\n                r := #reset,\n                pv := 10,\n                cv => #count\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`49_ctd_fb`**: CTD on a multi-instance static (CTD_INT) of an FB. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_49_ctd_fb\"\n    VAR_INPUT\n        down : Bool;\n        load : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n        count : Int;\n    END_VAR\n    VAR\n        C1 : CTD_INT;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #down )\n            { S7_Templates := \"value_type := Int\" }\n            #C1.CTD(\n                ld := #load,\n                pv := 10,\n                cv => #count\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`50_ctud_fb`**: CTUD on a multi-instance static (CTUD_INT) of an FB. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_50_ctud_fb\"\n    VAR_INPUT\n        up : Bool;\n        down : Bool;\n        reset : Bool;\n        load : Bool;\n    END_VAR\n    VAR_OUTPUT\n        qu : Bool;\n        qd : Bool;\n        count : Int;\n    END_VAR\n    VAR\n        C1 : CTUD_INT;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #up )\n            { S7_Templates := \"value_type := Int\" }\n            #C1.CTUD(\n                cd := #down,\n                r := #reset,\n                ld := #load,\n                pv := 10,\n                qd => #qd,\n                cv => #count\n            )\n            Coil( #qu )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`79_rs_set_or_ctu`**: CTU with reset from an OR, S_RS with set from a series branch. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_79_rs_set_or_ctu\"\n    VAR_INPUT\n        up : Bool;\n        r1 : Bool;\n        r2 : Bool;\n        s : Bool;\n        \"t\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n        count : Int;\n    END_VAR\n    VAR\n        C1 : CTU_INT;\n        mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #up )\n            { S7_Templates := \"value_type := Int\" }\n            #C1.CTU(\n                r := wire#w1,\n                pv := 10,\n                cv => #count\n            )\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #r1 )\n        END_RUNG wire#w1\n        RUNG wire#powerrail\n            Contact( #r2 )\n        END_RUNG wire#w1\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #r1 )\n            S_RS(\n                operand := #mem,\n                s1 := wire#w1\n            )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #s )\n            Contact( #\"t\" )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n",
+      "verified_cases": [
+        "48_ctu_fb",
+        "49_ctd_fb",
+        "50_ctud_fb",
+        "79_rs_set_or_ctu"
+      ]
+    },
+    {
+      "id": "flipflops",
+      "title": "Set / reset flip-flops (SR, RS)",
+      "markdown": "`S_SR( operand := #mem, r1 := wire#w1 )` (S from the rung, reset input `r1`) and\n`S_RS( operand := #mem, s1 := wire#w1 )` (reset from the rung, set `s1`). `operand` is the\nflip-flop bit (keep it between calls); the second input usually comes from another rung through a\n`wire#`; Q is the rung after the box.\n\n**`24_s_sr`**: SR flip-flop box: S from the rung, R1 from a parallel branch, Q drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_24_s_sr\" : Void\n    VAR_INPUT\n        r : Bool;\n        s : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #s )\n            S_SR(\n                operand := #mem,\n                r1 := wire#w1\n            )\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #r )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`23_s_rs`**: RS flip-flop box: R from the rung, S1 from a branch wire. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_23_s_rs\" : Void\n    VAR_INPUT\n        r : Bool;\n        s : Bool;\n    END_VAR\n    VAR_IN_OUT\n        mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #r )\n            S_RS(\n                operand := #mem,\n                s1 := wire#w1\n            )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #s )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`25_s_rs_coil`**: RS box whose Q output drives a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_25_s_rs_coil\" : Void\n    VAR_INPUT\n        r : Bool;\n        s : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #r )\n            S_RS(\n                operand := #mem,\n                s1 := wire#w1\n            )\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #s )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`72_sr_reset_or`**: S_SR whose reset is an OR of two series branches, Q drives a coil. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_72_sr_reset_or\" : Void\n    VAR_INPUT\n        s : Bool;\n        r : Bool;\n        x : Bool;\n        y : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n    VAR_IN_OUT\n        mem : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #s )\n            S_SR(\n                operand := #mem,\n                r1 := wire#w1\n            )\n            Coil( #q )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( #r )\n        END_RUNG wire#w1\n        RUNG wire#powerrail\n            Contact( #x )\n            I_Contact( #y )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "24_s_sr",
+        "23_s_rs",
+        "25_s_rs_coil",
+        "72_sr_reset_or"
+      ]
+    },
+    {
+      "id": "move_convert",
+      "title": "MOVE, CONVERT, LIMIT, MIN / MAX, block moves",
+      "markdown": "Boxes take named pins: inputs `:=`, outputs `=>`. EN is the rung before the box, ENO the rung after\nit (a coil after a box takes ENO).\n\n- `Move( in := x, out1 => y )`; more outputs `out2`, `out3`, ...\n- `Convert( in := x, out => y )` with `{ S7_Templates := \"[SrcType := Int, DestType := Real]\" }`.\n- `Limit( min := 0, in := x, max := 31, out => y )`, `MIN` / `MAX` with `in1`, `in2`, ... `out`.\n- `S_Move` for strings, `GatherBlock`, `FillBlockI` as in the examples.\n\nA box output cannot be wired straight into the next box's input in SD (topic `refused`): use a\ntemp variable between them.\n\n**`06_move_1out`**: Move with one output, EN from the power rail. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_06_move_1out\" : Void\n    VAR_INPUT\n        \"a\" : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"b\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n\n            Move(\n                in := #\"a\",\n                out1 => #\"b\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`07_move_2out`**: Move with two outputs after a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_07_move_2out\" : Void\n    VAR_INPUT\n        go : Bool;\n        \"a\" : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"b\" : Int;\n        \"c\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Move(\n                in := #\"a\",\n                out1 => #\"b\",\n                out2 => #\"c\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`54_move_move_chain`**: EN/ENO chaining: two Move boxes in series after a contact (both ENO-disabled, as TIA writes new Moves). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_54_move_move_chain\" : Void\n    VAR_INPUT\n        go : Bool;\n        v1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        v2 : Int;\n        v3 : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Move(\n                in := #v1,\n                out1 => #v2\n            )\n\n            Move(\n                in := #v1,\n                out1 => #v3\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`55_move_then_coil`**: Box output (ENO of a Move) feeding a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_55_move_then_coil\" : Void\n    VAR_INPUT\n        go : Bool;\n        v1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        v2 : Int;\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Move(\n                in := #v1,\n                out1 => #v2\n            )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`75_two_moves_parallel`**: Two Move boxes in parallel after the same contact. Verified on V21 build 2100.0.121.1, run `20261209-104312-lad6` (2026-12-09): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_75_two_moves_parallel\" : Void\n    VAR_INPUT\n        go : Bool;\n        v1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        v2 : Int;\n        v3 : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            wire#w1\n\n            Move(\n                in := #v1,\n                out1 => #v2\n            )\n        END_RUNG\n        RUNG wire#w1\n\n            Move(\n                in := #v1,\n                out1 => #v3\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`41_convert_int_real`**: Convert Int to Real. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_41_convert_int_real\" : Void\n    VAR_INPUT\n        x : Int;\n    END_VAR\n    VAR_OUTPUT\n        r : Real;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"[SrcType := Int, DestType := Real]\"\n            }\n            Convert(\n                in := #x,\n                out => #r\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`42_limit_int`**: Limit an Int between two bounds. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_42_limit_int\" : Void\n    VAR_INPUT\n        x : Int;\n    END_VAR\n    VAR_OUTPUT\n        y : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"value_type := Int\";\n                S7_GenerateENO := \"TRUE\"\n            }\n            Limit(\n                min := 0,\n                in := #x,\n                max := 31,\n                out => #y\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`59_max_int`**: MAX of two Int in LAD. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_59_max_int\" : Void\n    VAR_INPUT\n        v1 : Int;\n        v2 : Int;\n    END_VAR\n    VAR_OUTPUT\n        v3 : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"value_type := Int\";\n                S7_GenerateENO := \"TRUE\"\n            }\n            MAX(\n                in1 := #v1,\n                in2 := #v2,\n                out => #v3\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`60_min_int`**: MIN of two Int in LAD. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_60_min_int\" : Void\n    VAR_INPUT\n        v1 : Int;\n        v2 : Int;\n    END_VAR\n    VAR_OUTPUT\n        v3 : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"value_type := Int\";\n                S7_GenerateENO := \"TRUE\"\n            }\n            MIN(\n                in1 := #v1,\n                in2 := #v2,\n                out => #v3\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`57_s_move`**: S_Move (string move), ENO-disabled like in the corpus. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_57_s_move\" : Void\n    VAR_INPUT\n        go : Bool;\n        s1 : String;\n    END_VAR\n    VAR_OUTPUT\n        s2 : String;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            S_Move(\n                in := #s1,\n                out => #s2\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`61_gather_block`**: GatherBlock: 32 Bool array elements into Words. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_61_gather_block\" : Void\n    VAR_INPUT\n        bits : Array[0..31] of Bool;\n    END_VAR\n    VAR_OUTPUT\n        words : Array[0..1] of Word;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"[dest_type := Word, count_type := UInt]\";\n                S7_GenerateENO := \"TRUE\"\n            }\n            GatherBlock(\n                in := #bits[0],\n                countOut := 2,\n                out => #words[0]\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`62_fill_block_i`**: FillBlockI: clear a Bool array. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_62_fill_block_i\" : Void\n    VAR_INPUT\n        go : Bool;\n    END_VAR\n    VAR_IN_OUT\n        bits : Array[0..7] of Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            FillBlockI(\n                IN := false,\n                COUNT := 8,\n                OUT => #bits[0]\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "06_move_1out",
+        "07_move_2out",
+        "54_move_move_chain",
+        "55_move_then_coil",
+        "75_two_moves_parallel",
+        "41_convert_int_real",
+        "42_limit_int",
+        "59_max_int",
+        "60_min_int",
+        "57_s_move",
+        "61_gather_block",
+        "62_fill_block_i"
+      ]
+    },
+    {
+      "id": "math",
+      "title": "Arithmetic and CALCULATE",
+      "markdown": "`Add`, `Sub`, `Mul`, `Div` with `in1`, `in2`, `out` (`Add` / `Mul` take more inputs `in3`, ...),\ntype in `{ S7_Templates := \"SrcType := Int\" }` (also accepted without the pragma: TIA infers the\ntype from the operands). `Inc( #n )` / word logic `Xor( in1, in2, out )`.\n\n`Calculate` gets its expression in the element pragma:\n\n```\n{\n    S7_Templates := \"SrcType := Real\";\n    S7_Expression := \"IN1*IN2/IN3\"\n}\nCalculate(\n    in1 := #r1,\n    in2 := #r2,\n    in3 := #r3,\n    out => #r4\n)\n```\n\nThe expression names inputs (`IN1`, `IN2`, ...) and operators / functions. Operands do not belong\nin it. Constants go on an input (`in2 := 27648.0` and `IN1/IN2`, case 85); a constant inside the\nexpression does not compile (cases 84 and 86 below).\n\n**`35_add_int`**: Add on Int (in1, in2 -> out), EN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_35_add_int\" : Void\n    VAR_INPUT\n        go : Bool;\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            {\n                S7_Templates := \"SrcType := Int\"\n            }\n            Add(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`36_sub_int`**: Sub on Int (in1, in2 -> out), EN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_36_sub_int\" : Void\n    VAR_INPUT\n        go : Bool;\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            {\n                S7_Templates := \"SrcType := Int\"\n            }\n            Sub(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`37_mul_int`**: Mul on Int (in1, in2 -> out) without element pragma (operand types explicit), EN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_37_mul_int\" : Void\n    VAR_INPUT\n        go : Bool;\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Mul(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`38_div_int`**: Div on Int (in1, in2 -> out) without element pragma (operand types explicit), EN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_38_div_int\" : Void\n    VAR_INPUT\n        go : Bool;\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Div(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`39_add_real`**: Add on Real (in1, in2 -> out), EN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_39_add_real\" : Void\n    VAR_INPUT\n        go : Bool;\n        x : Real;\n        y : Real;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Real;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            {\n                S7_Templates := \"SrcType := Real\"\n            }\n            Add(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`40_add_no_template`**: Add without an S7_Templates pragma (type inferred from the operands?). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_40_add_no_template\" : Void\n    VAR_INPUT\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n\n            Add(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`46_inc`**: Increment an InOut Int. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_46_inc\" : Void\n    VAR_INPUT\n        go : Bool;\n    END_VAR\n    VAR_IN_OUT\n        n : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            {\n                S7_Templates := \"DestType := Int\"\n            }\n            Inc( #n )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`47_xor_word`**: Xor box on Word (word logic: in1, in2 -> out). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_47_xor_word\" : Void\n    VAR_INPUT\n        \"a\" : Word;\n        \"b\" : Word;\n    END_VAR\n    VAR_OUTPUT\n        \"c\" : Word;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"SrcType := Word\"\n            }\n            Xor(\n                in1 := #\"a\",\n                in2 := #\"b\",\n                out => #\"c\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`58_calculate`**: Calculate with an expression pragma (IN1*IN2/IN3) on Real. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_58_calculate\" : Void\n    VAR_INPUT\n        go : Bool;\n        r1 : Real;\n        r2 : Real;\n        r3 : Real;\n    END_VAR\n    VAR_OUTPUT\n        r4 : Real;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            {\n                S7_Templates := \"SrcType := Real\";\n                S7_Expression := \"IN1*IN2/IN3\"\n            }\n            Calculate(\n                in1 := #r1,\n                in2 := #r2,\n                in3 := #r3,\n                out => #r4\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`84_calc_const_expr`**: Calculate with a Real constant inside the expression (IN1/27648.0*IN2). **Refused by TIA** on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compile: the block(s) imported from `T_LAD_84_calc_const_expr.s7dcl` do not compile (1 error(s)): Only the inputs of the instruction are permitted to be operands. Tags or constants are not permitted.\n\nRungs sent (do not copy):\n\n```s7dcl\nRUNG wire#powerrail\n    Contact( #go )\n    {\n        S7_Templates := \"SrcType := Real\";\n        S7_Expression := \"IN1/27648.0*IN2\"\n    }\n    Calculate(\n        in1 := #r1,\n        in2 := #r2,\n        out => #r3\n    )\nEND_RUNG\n```\n\n**`85_calc_const_pin`**: Calculate with the constant on an input pin (in2 := 27648.0) and IN1/IN2*IN3 in the expression. Verified on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_85_calc_const_pin\" : Void\n    VAR_INPUT\n        go : Bool;\n        r1 : Real;\n        r2 : Real;\n    END_VAR\n    VAR_OUTPUT\n        r3 : Real;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n            {\n                S7_Templates := \"SrcType := Real\";\n                S7_Expression := \"IN1/IN2*IN3\"\n            }\n            Calculate(\n                in1 := #r1,\n                in2 := 27648.0,\n                in3 := #r2,\n                out => #r3\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`86_calc_const_int_expr`**: Calculate on Int with an integer constant inside the expression (IN1*2+IN2). **Refused by TIA** on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compile: the block(s) imported from `T_LAD_86_calc_const_int_expr.s7dcl` do not compile (1 error(s)): Only the inputs of the instruction are permitted to be operands. Tags or constants are not permitted.\n\nRungs sent (do not copy):\n\n```s7dcl\nRUNG wire#powerrail\n    Contact( #go )\n    {\n        S7_Templates := \"SrcType := Int\";\n        S7_Expression := \"IN1*2+IN2\"\n    }\n    Calculate(\n        in1 := #n1,\n        in2 := #n2,\n        out => #n3\n    )\nEND_RUNG\n```\n",
+      "verified_cases": [
+        "35_add_int",
+        "36_sub_int",
+        "37_mul_int",
+        "38_div_int",
+        "39_add_real",
+        "40_add_no_template",
+        "46_inc",
+        "47_xor_word",
+        "58_calculate",
+        "85_calc_const_pin"
+      ]
+    },
+    {
+      "id": "calls",
+      "title": "Calls of FCs and FBs (single and multi-instance)",
+      "markdown": "- **FC**: `\"FC_Name\"( par := ..., out => ... )`, inputs `:=`, outputs `=>`, EN from the rung.\n- **FB with an instance DB**: `\"IDB_Name\"( ... )`: the call names the instance DB (it must exist;\n  `tia_db(action=create_instance)`).\n- **FB as multi-instance** (inside an FB): declare a static `sub : _.FB_Name;` (`_.` before the\n  type name of a user FB) and call `#sub( ... )`.\n- An unconnected pin is written with nothing after the operator: `inN :=  ,` / `outQ =>`.\n- TIA writes the parameters inputs first and outputs last (`Ret_Val` first among the outputs).\n\n**`44_call_fc`**: Call of the fixture FC \"FC_Scale\" (Raw, Factor -> Scaled) from LAD. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_44_call_fc\" : Void\n    VAR_INPUT\n        raw : Real;\n        factor : Real;\n    END_VAR\n    VAR_OUTPUT\n        scaled : Real;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            \"FC_Scale\"(\n                Raw := #raw,\n                Factor := #factor,\n                Scaled => #scaled\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`51_idb_call`**: Call of a helper FB with a global instance DB (\"T_LADIDB_51\"( ... )), EN from the power rail. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_51_idb_call\" : Void\n    VAR_INPUT\n        \"a1\" : Bool;\n        n1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            \"T_LADIDB_51\"(\n                inA := #\"a1\",\n                inN := #n1,\n                outQ => #q1\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`52_idb_call_unconnected`**: Instance-DB call with an unconnected input (inN :=  ,) and an unconnected output (outQ =>  ). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_52_idb_call_unconnected\" : Void\n    VAR_INPUT\n        \"a1\" : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            \"T_LADIDB_52\"(\n                inA := #\"a1\",\n                inN :=  ,\n                outQ =>\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`53_multi_instance_call`**: FB multi-instance call #sub( ... ) (static of the helper FB type _.T_LADSUB_53). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION_BLOCK \"T_LADFB_53_multi_instance_call\"\n    VAR_INPUT\n        \"a1\" : Bool;\n        n1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n    END_VAR\n    VAR\n        \"sub\" : _.T_LADSUB_53;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            #sub(\n                inA := #\"a1\",\n                inN := #n1,\n                outQ => #q1\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n```\n\n**`88_multi_instance_quoted`**: FB multi-instance declared with the quoted FB name (sub : \"T_LADSUB_88\") instead of _.T_LADSUB_88. **Accepted by TIA, written back differently** on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compare: section #3 (VAR) / member #1: expected `sub : \"T_LADSUB_88\"`, found `\"sub\" : _.T_LADSUB_88`\n\nRungs sent (do not copy):\n\n```s7dcl\nRUNG wire#powerrail\n    #sub(\n        inA := #a1,\n        outQ => #q1\n    )\nEND_RUNG\n```\n",
+      "verified_cases": [
+        "44_call_fc",
+        "51_idb_call",
+        "52_idb_call_unconnected",
+        "53_multi_instance_call"
+      ]
+    },
+    {
+      "id": "operands",
+      "title": "Operands",
+      "markdown": "- Local (interface) operands: `#name`, quoted when needed `#\"a\"`, members `#st.x`, array\n  elements `#arr[2]`.\n- Global tags, constants and DBs in double quotes: `\"Start\"`, `\"Db\".a.b`, `\"Db\".arr[3]`; global\n  constants such as `\"TRUE\"` are quoted too.\n- Literals as in SCL: `5`, `27648.0`, `T#5s`, `16#FF`, `TRUE`.\n- Every `#` operand must be declared in the interface; every global must exist in the PLC\n  (`lad_check` checks both; globals only when the PLC's export cache is there).\n\n**`45_fixture_tags`**: Contacts and coil on global fixture tags (Start, Stop, MotorOn). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_45_fixture_tags\" : Void\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( \"Start\" )\n            I_Contact( \"Stop\" )\n            Coil( \"MotorOn\" )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`63_contact_array`**: Contact on a constant-indexed array element #arr[2]. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_63_contact_array\" : Void\n    VAR_INPUT\n        arr : Array[0..3] of Bool;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #arr[2] )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`64_contact_struct`**: Contact on a struct member #st.x (STRUCT input). Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_64_contact_struct\" : Void\n    VAR_INPUT\n        st : STRUCT\n            x : Bool;\n            n : Int;\n        END_STRUCT;\n    END_VAR\n    VAR_OUTPUT\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #st.x )\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`65_contact_db`**: Contacts on a global DB: nested struct bit \"Db\".a.b and constant-indexed array \"Db\".arr[3]. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_65_contact_db\" : Void\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( \"T_LADDB_65\".\"a\".\"b\" )\n            I_Contact( \"T_LADDB_65\".arr[3] )\n            Coil( \"T_LADDB_65\".q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`89_undeclared_local`**: Contact on a local operand that is not declared (#nope): what TIA reports and at which stage. **Refused by TIA** on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compile: the block(s) imported from `T_LAD_89_undeclared_local.s7dcl` do not compile (1 error(s)): Tag #nope not defined.\n\nRungs sent (do not copy):\n\n```s7dcl\nRUNG wire#powerrail\n    Contact( #nope )\n    Coil( #q )\nEND_RUNG\n```\n",
+      "verified_cases": [
+        "45_fixture_tags",
+        "63_contact_array",
+        "64_contact_struct",
+        "65_contact_db"
+      ]
+    },
+    {
+      "id": "templates",
+      "title": "Element pragmas and ENO",
+      "markdown": "Typed boxes carry an element pragma on the line(s) before them: one entry `{ S7_Templates :=\n\"SrcType := Int\" }`, several entries one per line separated by `;` (as TIA writes `Calculate`\nand `Limit`). Template names differ per instruction (`SrcType`, `DestType`, `value_type`,\n`time_type`, ...): copy them from the examples of the instruction.\n\nENO: new `Move`, `Mul`, `Div` and template-less `Add` boxes come back ENO-disabled, which SD shows\nas a blank line right before the box. `S7_GenerateENO := \"TRUE\"` in the element pragma keeps ENO\n(as TIA writes `Limit`). Hand-written text should not put blank lines inside rungs unless meant.\n\n**`37_mul_int`**: Mul on Int (in1, in2 -> out) without element pragma (operand types explicit), EN from a contact. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_37_mul_int\" : Void\n    VAR_INPUT\n        go : Bool;\n        x : Int;\n        y : Int;\n    END_VAR\n    VAR_OUTPUT\n        \"z\" : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Mul(\n                in1 := #x,\n                in2 := #y,\n                out => #\"z\"\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`42_limit_int`**: Limit an Int between two bounds. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_42_limit_int\" : Void\n    VAR_INPUT\n        x : Int;\n    END_VAR\n    VAR_OUTPUT\n        y : Int;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            {\n                S7_Templates := \"value_type := Int\";\n                S7_GenerateENO := \"TRUE\"\n            }\n            Limit(\n                min := 0,\n                in := #x,\n                max := 31,\n                out => #y\n            )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\n**`56_not_after_box`**: Not() on a box output (Move ENO), then a coil. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_56_not_after_box\" : Void\n    VAR_INPUT\n        go : Bool;\n        v1 : Int;\n    END_VAR\n    VAR_OUTPUT\n        v2 : Int;\n        q : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #go )\n\n            Move(\n                in := #v1,\n                out1 => #v2\n            )\n            Not()\n            Coil( #q )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n",
+      "verified_cases": [
+        "37_mul_int",
+        "42_limit_int",
+        "56_not_after_box"
+      ]
+    },
+    {
+      "id": "texts",
+      "title": "Block and network titles and comments",
+      "markdown": "SD keeps texts out of the `.s7dcl`: the pragmas hold text ids (`S7_NetworkTitle := \"MLC_t1\"`,\n`S7_NetworkComment`, `S7_BlockTitle`, `S7_BlockComment`) and the `.s7res` file (YAML) holds the\ntexts per language:\n\n```\nMultiLingualTexts:\n  - id: MLC_t1\n    en-US: Start condition\n```\n\nTIA keeps the ids it is given. With tia-mcp you do not need to write ids or the `.s7res`: pass\n`network_texts: [{network: 1, title: \"...\", comment: \"...\"}]` (and `block_title` /\n`block_comment`) to `import_sd` / `patch_network`; a plain string is the project's editing\nlanguage, `{\"en-US\": \"...\", \"it-IT\": \"...\"}` sets several languages.\n\n**`68_titles_comments`**: Network titles and comments (.s7res texts) survive import and re-export. Verified on V21 build 2100.0.121.1, run `20261208-121059-lad5` (2026-12-08): TIA's re-export.\n\n```s7dcl\nFUNCTION \"T_LAD_68_titles_comments\" : Void\n    VAR_INPUT\n        \"a1\" : Bool;\n    END_VAR\n    VAR_OUTPUT\n        q1 : Bool;\n        q2 : Bool;\n    END_VAR\n\n    {\n        S7_Language := \"LAD\";\n        S7_NetworkComment := \"MLC_c1\";\n        S7_NetworkTitle := \"MLC_t1\"\n    }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #\"a1\" )\n            Coil( #q1 )\n        END_RUNG\n    END_NETWORK\n    {\n        S7_Language := \"LAD\";\n        S7_NetworkTitle := \"MLC_t2\"\n    }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( #\"a1\" )\n            Coil( #q2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n```\n\nThe `.s7res` sent with it:\n\n```yaml\nMultiLingualTexts:\n  - id: MLC_c1\n    en-US: Synthetic comment one\n  - id: MLC_t1\n    en-US: Start condition\n  - id: MLC_t2\n    en-US: Second network\n```\n",
+      "verified_cases": [
+        "68_titles_comments"
+      ]
+    },
+    {
+      "id": "refused",
+      "title": "What TIA refused",
+      "markdown": "Constructs real TIA did not accept (import or compile), with its message. `lad_check` reports the\nones it can recognise (code in brackets).\n\n- **`81_branch_and_rail_or`**: A branch from the middle of the main rung to its own coil, and an OR from the power rail joining the main rung later. Refused by TIA on V21 build 2100.0.121.1, run `20261209-112517-lad7` (2026-12-09): compile: the block(s) imported from `T_LAD_81_branch_and_rail_or.s7dcl` do not compile (1 error(s)):  The network does not comply with the rules for LAD.\n- **`83_box_data_chain`**: Add output wired straight into a Move input (data wire between two boxes). Refused by TIA on V21 build 2100.0.121.1, run `20261209-112517-lad7` (2026-12-09): import: importing `T_LAD_83_box_data_chain.s7dcl` failed: Error: \"The file contains inconsistencies that violate ZI rules.. Error in Network:  S7_Language := \"LAD\"  NETWORK    RUNG wire#powerrail     Conta ...\" \n- **`84_calc_const_expr`**: Calculate with a Real constant inside the expression (IN1/27648.0*IN2). Refused by TIA on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compile: the block(s) imported from `T_LAD_84_calc_const_expr.s7dcl` do not compile (1 error(s)): Only the inputs of the instruction are permitted to be operands. Tags or constants are not permitted.\n- **`86_calc_const_int_expr`**: Calculate on Int with an integer constant inside the expression (IN1*2+IN2). Refused by TIA on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compile: the block(s) imported from `T_LAD_86_calc_const_int_expr.s7dcl` do not compile (1 error(s)): Only the inputs of the instruction are permitted to be operands. Tags or constants are not permitted.\n- **`88_multi_instance_quoted`**: FB multi-instance declared with the quoted FB name (sub : \"T_LADSUB_88\") instead of _.T_LADSUB_88. Accepted by TIA, written back differently on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compare: section #3 (VAR) / member #1: expected `sub : \"T_LADSUB_88\"`, found `\"sub\" : _.T_LADSUB_88`\n- **`89_undeclared_local`**: Contact on a local operand that is not declared (#nope): what TIA reports and at which stage. Refused by TIA on V21 build 2100.0.121.1, run `20261211-072715-lad8` (2026-12-11): compile: the block(s) imported from `T_LAD_89_undeclared_local.s7dcl` do not compile (1 error(s)): Tag #nope not defined.\n",
+      "verified_cases": []
+    }
+  ],
+  "instructions": {
+    "Add": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "Box output -> Coil": {
+      "topics": [
+        "move_convert",
+        "templates"
+      ],
+      "status": "verified"
+    },
+    "Branch (wire#)": {
+      "topics": [
+        "rungs",
+        "contacts_coils"
+      ],
+      "status": "verified"
+    },
+    "Branch topology": {
+      "topics": [
+        "rungs",
+        "compare",
+        "timers",
+        "counters",
+        "flipflops",
+        "move_convert"
+      ],
+      "status": "verified"
+    },
+    "CTD": {
+      "topics": [
+        "counters"
+      ],
+      "status": "verified",
+      "pins": [
+        "ld",
+        "pv",
+        "cv"
+      ]
+    },
+    "CTU": {
+      "topics": [
+        "counters"
+      ],
+      "status": "verified",
+      "pins": [
+        "r",
+        "pv",
+        "cv"
+      ]
+    },
+    "CTUD": {
+      "topics": [
+        "counters"
+      ],
+      "status": "verified",
+      "pins": [
+        "cd",
+        "r",
+        "ld",
+        "pv",
+        "qd",
+        "cv"
+      ]
+    },
+    "Calculate": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "Calculate (constant in expression)": {
+      "topics": [
+        "math"
+      ],
+      "status": "refused"
+    },
+    "Calculate (constant on a pin)": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "Coil": {
+      "topics": [
+        "structure",
+        "rungs",
+        "contacts_coils",
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Contact": {
+      "topics": [
+        "structure",
+        "rungs",
+        "contacts_coils",
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Contact (DB array element)": {
+      "topics": [
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Contact (DB member)": {
+      "topics": [
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Contact (array element)": {
+      "topics": [
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Contact (struct member)": {
+      "topics": [
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Convert": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "in",
+        "out"
+      ]
+    },
+    "Div": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2",
+        "out"
+      ]
+    },
+    "EN/ENO chain": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified"
+    },
+    "EQ_Contact": {
+      "topics": [
+        "compare"
+      ],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2"
+      ]
+    },
+    "FB call (instance DB)": {
+      "topics": [
+        "calls"
+      ],
+      "status": "verified"
+    },
+    "FB call (multi-instance)": {
+      "topics": [
+        "calls"
+      ],
+      "status": "verified"
+    },
+    "FB call (multi-instance, quoted type)": {
+      "topics": [
+        "calls"
+      ],
+      "status": "refused"
+    },
+    "FC call": {
+      "topics": [
+        "calls"
+      ],
+      "status": "verified"
+    },
+    "FillBlockI": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "IN",
+        "COUNT",
+        "OUT"
+      ]
+    },
+    "GE_Contact": {
+      "topics": [],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2"
+      ]
+    },
+    "GT_Contact": {
+      "topics": [
+        "compare"
+      ],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2"
+      ]
+    },
+    "GatherBlock": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "in",
+        "countOut",
+        "out"
+      ]
+    },
+    "I_Coil": {
+      "topics": [
+        "contacts_coils"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "I_Contact": {
+      "topics": [
+        "contacts_coils",
+        "operands"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Inc": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "LE_Contact": {
+      "topics": [],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2"
+      ]
+    },
+    "LT_Contact": {
+      "topics": [
+        "compare"
+      ],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2"
+      ]
+    },
+    "Limit": {
+      "topics": [
+        "move_convert",
+        "templates"
+      ],
+      "status": "verified",
+      "pins": [
+        "min",
+        "in",
+        "max",
+        "out"
+      ]
+    },
+    "MAX": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "MIN": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "Move": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "in",
+        "out*"
+      ]
+    },
+    "Mul": {
+      "topics": [
+        "math",
+        "templates"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "Multi-network block": {
+      "topics": [
+        "structure"
+      ],
+      "status": "verified"
+    },
+    "NE_Contact": {
+      "topics": [],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2"
+      ]
+    },
+    "N_Contact": {
+      "topics": [
+        "contacts_coils"
+      ],
+      "status": "verified",
+      "pins": [
+        "operand",
+        "bit"
+      ]
+    },
+    "N_Trig": {
+      "topics": [
+        "contacts_coils"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "Network title/comment": {
+      "topics": [
+        "texts"
+      ],
+      "status": "verified"
+    },
+    "Not": {
+      "topics": [
+        "contacts_coils",
+        "templates"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "OB (LAD)": {
+      "topics": [
+        "structure"
+      ],
+      "status": "verified"
+    },
+    "P_Contact": {
+      "topics": [
+        "contacts_coils"
+      ],
+      "status": "verified",
+      "pins": [
+        "operand",
+        "bit"
+      ]
+    },
+    "P_Trig": {
+      "topics": [
+        "contacts_coils",
+        "compare"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "R_Coil": {
+      "topics": [
+        "contacts_coils"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "S_Coil": {
+      "topics": [
+        "contacts_coils",
+        "compare"
+      ],
+      "status": "verified",
+      "pins": []
+    },
+    "S_Move": {
+      "topics": [
+        "move_convert"
+      ],
+      "status": "verified",
+      "pins": [
+        "in",
+        "out"
+      ]
+    },
+    "S_RS": {
+      "topics": [
+        "counters",
+        "flipflops"
+      ],
+      "status": "verified",
+      "pins": [
+        "operand",
+        "s1"
+      ]
+    },
+    "S_SR": {
+      "topics": [
+        "flipflops"
+      ],
+      "status": "verified",
+      "pins": [
+        "operand",
+        "r1"
+      ]
+    },
+    "Sub": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": [
+        "in1",
+        "in2",
+        "out"
+      ]
+    },
+    "TOF": {
+      "topics": [
+        "timers"
+      ],
+      "status": "verified",
+      "pins": [
+        "pt",
+        "et"
+      ]
+    },
+    "TON": {
+      "topics": [
+        "timers"
+      ],
+      "status": "verified",
+      "pins": [
+        "pt",
+        "et"
+      ]
+    },
+    "TON (global DB instance)": {
+      "topics": [
+        "timers"
+      ],
+      "status": "verified",
+      "pins": [
+        "pt",
+        "et"
+      ]
+    },
+    "TP": {
+      "topics": [
+        "timers"
+      ],
+      "status": "verified",
+      "pins": [
+        "pt",
+        "et"
+      ]
+    },
+    "Unconnected pin": {
+      "topics": [
+        "calls"
+      ],
+      "status": "verified"
+    },
+    "Undeclared local operand": {
+      "topics": [
+        "operands"
+      ],
+      "status": "refused"
+    },
+    "Xor": {
+      "topics": [
+        "math"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    },
+    "Xor (contacts)": {
+      "topics": [
+        "contacts_coils"
+      ],
+      "status": "verified",
+      "pins": [
+        "in*",
+        "out"
+      ]
+    }
+  },
+  "runs": [
+    "20261208-121059-lad5",
+    "20261209-104312-lad6",
+    "20261209-112517-lad7",
+    "20261211-072715-lad8"
+  ]
+}

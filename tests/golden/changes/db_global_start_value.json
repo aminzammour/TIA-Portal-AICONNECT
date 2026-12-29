@@ -1,0 +1,20 @@
+{
+  "block": "PLC_1/Program blocks/DB_Global",
+  "block_type": "GlobalDB",
+  "change": "modified",
+  "language": "DB",
+  "members": [
+    {
+      "datatype": "Int",
+      "fields": [
+        "start value: 0 -> 4711"
+      ],
+      "kind": "modified",
+      "name": "Cycles",
+      "section": "Static",
+      "summary": "Static Cycles: start value: 0 -> 4711"
+    }
+  ],
+  "summary": "DB_Global: members: Static Cycles: start value: 0 -> 4711",
+  "truncated": false
+}

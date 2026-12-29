@@ -1,0 +1,25 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_44_call_fc" : Void
+    VAR_INPUT
+        raw : Real;
+        factor : Real;
+    END_VAR
+    VAR_OUTPUT
+        scaled : Real;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            "FC_Scale"(
+                Raw := #raw,
+                Factor := #factor,
+                Scaled => #scaled
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

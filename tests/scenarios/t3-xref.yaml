@@ -1,0 +1,126 @@
+# T3 cross-reference scenario (ADR-0028): tia_code(action=find_references) through TIA Portal's own
+# cross-references (worker xref.references, Openness CrossReferenceService) against the export set on the same
+# fixture: callers of an FC, a global DB member written and read, an instance DB member, PLC tags read in SCL and
+# written in LAD; a fallback to the export set for a member TIA does not list. Mode readonly is not enough
+# (the scenario adds two blocks): edit, edit strategy copy (the fixture stays untouched).
+#
+# T2 (fake): runs as is via e2e_scenario.rs; the fake answers xref.references from its own blocks.
+# T3 (real, run by the orchestrator only; never while another job uses TIA): scripts/t3.ps1 check
+#   xref-<Version>: copy the fixture project folder to <scratch>\xref\Sample\, then
+#   tia-mcp e2e tests/scenarios/t3-xref.yaml --worker <Worker.Vxx.exe> --project <scratch>\xref\Sample\Sample.ap21
+#     --allowed-root <scratch>\xref --mode edit --verbose
+# The fixture: FB_Motor (Start, Stop, Running), instance DB DB_Motor1, FC_Scale, DB_Global (Cycles), tags Start /
+# Stop / MotorOn. Added here: T_XrefUser (SCL FC: calls DB_Motor1 with "Start", writes and reads
+# "DB_Global".Cycles, reads "DB_Motor1".Running, calls FC_Scale) and the LAD block of the real V21 export
+# tests/golden/lad/45_fixture_tags.xml (reads Start / Stop, writes MotorOn). Only facts of these sources are
+# asserted: who references the object, and read / write where the source says so.
+{
+  "name": "t3-xref",
+  "mode": "edit",
+  "edit_strategy": "copy",
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "add the SCL user block", "tool": "tia_blocks",
+      "args": { "action": "create_from_source", "plc": "PLC_1", "file_name": "T_XrefUser.scl",
+                "source": "FUNCTION \"T_XrefUser\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_TEMP\n      r : Bool;\n      s : Real;\n   END_VAR\n\nBEGIN\n\t\"DB_Motor1\"(Start := \"Start\", Stop := FALSE);\n\t\"DB_Global\".Cycles := \"DB_Global\".Cycles + 1;\n\t#r := \"DB_Motor1\".Running;\n\t\"FC_Scale\"(Raw := 1.0, Factor := 2.0, Scaled => #s);\nEND_FUNCTION\n" },
+      "expect": { "ok": true, "data": { "generated": [ "PLC_1/Program blocks/T_XrefUser" ] } } },
+    { "name": "import the LAD block (real V21 SimaticML export)", "tool": "tia_blocks",
+      "args": { "action": "import_xml", "plc": "PLC_1", "overwrite": true },
+      "args_files": { "document": "tests/golden/lad/45_fixture_tags.xml" },
+      "expect": { "ok": true, "data": { "imported": [ "PLC_1/Program blocks/T_LAD_45_fixture_tags" ] } } },
+    { "name": "TIA before compiling: tag MotorOn (records whether TIA lists the just imported, uncompiled block)",
+      "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "tag:MotorOn", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref" } } },
+    { "name": "compile the PLC (0 errors)", "tool": "tia_blocks", "args": { "action": "compile", "path": "PLC_1" },
+      "expect": { "ok": true, "data": { "errors": 0 } } },
+
+    { "name": "TIA: who calls FC_Scale", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "block:FC_Scale", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref", "symbol": "block:FC_Scale",
+                  "object": "PLC_1/Program blocks/FC_Scale",
+                  "references": [ { "kind": "call", "location": { "unit": "T_XrefUser",
+                                    "path": "PLC_1/Program blocks/T_XrefUser" } } ] } } },
+    { "name": "TIA: \"DB_Global\".Cycles is written and read by T_XrefUser", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"DB_Global\".Cycles", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref", "object": "PLC_1/Program blocks/DB_Global",
+                  "references": [ { "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "TIA: \"DB_Motor1\".Running is read by T_XrefUser", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "DB_Motor1.Running", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref", "object": "PLC_1/Program blocks/Motors/DB_Motor1",
+                  "references": [ { "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "TIA: tag Start is read by T_XrefUser and the LAD block", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "Start", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref", "symbol": "tag:Start",
+                  "references": [ { "location": { "unit": "T_XrefUser" } },
+                                  { "location": { "unit": "T_LAD_45_fixture_tags" } } ] } } },
+    { "name": "TIA: tag MotorOn is written by the LAD block", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "tag:MotorOn", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref",
+                  "references": [ { "kind": "write", "location": { "unit": "T_LAD_45_fixture_tags" } } ] } } },
+    { "name": "TIA: who uses FB_Motor", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "FB_Motor", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref", "symbol": "block:FB_Motor" } } },
+    { "name": "TIA: the whole DB_Global (member accesses)", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "block:DB_Global", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref",
+                  "references": [ { "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "a global DB with a UDT_Motor member (a use of the PLC data type)", "tool": "tia_db",
+      "args": { "action": "create_global", "plc": "PLC_1",
+                "source": "DATA_BLOCK \"T_XrefUdtDb\"\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\nNON_RETAIN\n   VAR \n      M : \"UDT_Motor\";\n   END_VAR\n\n\nBEGIN\n\nEND_DATA_BLOCK\n" },
+      "expect": { "ok": true } },
+    { "name": "TIA: UDT_Motor is used by T_XrefUdtDb", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "udt:UDT_Motor", "source": "tia" },
+      "expect": { "ok": true, "data": { "source": "tia_xref",
+                  "references": [ { "location": { "unit": "T_XrefUdtDb" } } ] } } },
+    { "name": "TIA lists no interface members under an FB: \"FB_Motor\".Running with source=tia is UNSUPPORTED_BY_API", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"FB_Motor\".Running", "source": "tia" },
+      "expect": { "ok": false, "error_code": "UNSUPPORTED_BY_API" } },
+    { "name": "auto: FB member \"FB_Motor\".Running falls back to the export set (also through the instance DBs)", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"FB_Motor\".Running" },
+      "expect": { "ok": true, "warnings": [ "XREF_FROM_EXPORT" ], "data": { "source": "export_set",
+                  "references": [ { "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "auto uses TIA's cross-references (no export)", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "FC_Scale" },
+      "expect": { "ok": true, "data": { "source": "tia_xref",
+                  "references": [ { "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "source=tia: a member TIA does not list is UNSUPPORTED_BY_API", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"DB_Global\".NoSuchMember", "source": "tia" },
+      "expect": { "ok": false, "error_code": "UNSUPPORTED_BY_API" } },
+
+    { "name": "export: who calls FC_Scale (same answer)", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "block:FC_Scale", "source": "export" },
+      "repeat_while": { "pointer": "/data/status", "equals": "export_in_progress", "max": 30 },
+      "expect": { "ok": true, "data": { "source": "export_set",
+                  "references": [ { "kind": "call", "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "export: \"DB_Global\".Cycles", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"DB_Global\".Cycles", "source": "export" },
+      "expect": { "ok": true, "data": { "source": "export_set",
+                  "references": [ { "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "export: \"DB_Motor1\".Running", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "DB_Motor1.Running", "source": "export" },
+      "expect": { "ok": true, "data": { "source": "export_set",
+                  "references": [ { "kind": "read", "location": { "unit": "T_XrefUser" } } ] } } },
+    { "name": "export: tag MotorOn", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "tag:MotorOn", "source": "export" },
+      "expect": { "ok": true, "data": { "source": "export_set",
+                  "references": [ { "kind": "write", "location": { "unit": "T_LAD_45_fixture_tags" } } ] } } },
+    { "name": "auto falls back to the export set for a member TIA does not list", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"DB_Global\".NoSuchMember" },
+      "expect": { "ok": true, "warnings": [ "XREF_FROM_EXPORT" ], "data": { "source": "export_set" } } },
+
+    { "name": "discard the working copy", "tool": "tia_session", "args": { "action": "discard", "confirm": true },
+      "expect": { "ok": true, "data": { "reopened": true } } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean" } } },
+    { "name": "the launched TIA Portal process has exited", "real_only": true,
+      "process_gone": "${tia_pid}", "within_s": 15, "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

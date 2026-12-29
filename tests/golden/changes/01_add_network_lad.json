@@ -1,0 +1,22 @@
+{
+  "block": "PLC_1/Program blocks/01_add_network_lad",
+  "block_type": "FC",
+  "change": "modified",
+  "language": "LAD",
+  "network_count": 2,
+  "networks": [
+    {
+      "details": [
+        "NO contact #a",
+        "coil #q"
+      ],
+      "kind": "added",
+      "language": "LAD",
+      "number": 2,
+      "summary": "new network: NO contact #a; coil #q",
+      "title": "IR added network"
+    }
+  ],
+  "summary": "01_add_network_lad: network 2 \"IR added network\" added",
+  "truncated": false
+}

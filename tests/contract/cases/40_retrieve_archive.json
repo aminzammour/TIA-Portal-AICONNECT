@@ -1,0 +1,55 @@
+{
+  "name": "fake-only: session.retrieve_archive checks the archive version and target dir, then opens the retrieved project (real archives are not committed)",
+  "requires_project": true,
+  "fake_only": true,
+  "steps": [
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap21", "target_dir": "${EXPORT_DIR}\\r0" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED", "error_message_contains": "already open" }
+    },
+    { "request": { "method": "session.close_project", "params": {} }, "expect": { "ok": true } },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap19", "target_dir": "${EXPORT_DIR}\\r1" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED", "error_details_has_keys": ["archive", "source_version"] }
+    },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap99", "target_dir": "${EXPORT_DIR}\\r1", "upgrade": true } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED", "error_message_contains": "newer" }
+    },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.ap21", "target_dir": "${EXPORT_DIR}\\r1" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Missing.zap21", "target_dir": "${EXPORT_DIR}\\r1" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap19", "target_dir": "${EXPORT_DIR}\\r1", "upgrade": true, "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "upgraded": true, "source_version": "V19" } }
+    },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "connected": true } } },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap19", "target_dir": "${EXPORT_DIR}\\r1", "upgrade": true } },
+      "expect": {
+        "ok": true,
+        "result_has_keys": ["connected", "mode", "project", "retrieved_from", "upgraded"],
+        "result_equals": { "connected": true, "upgraded": true, "source_version": "V19", "retrieved_from": "C:\\fixtures\\Sample.zap19", "project": { "name": "Sample", "modified": false } }
+      }
+    },
+    { "request": { "method": "project.list_plc_software", "params": {} }, "expect": { "ok": true, "result_len": { "/plcs": 1 } } },
+    { "request": { "method": "session.close_project", "params": {} }, "expect": { "ok": true } },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap21", "target_dir": "${EXPORT_DIR}\\r1" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED", "error_message_contains": "must not exist or be empty" }
+    },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap21", "target_dir": "${EXPORT_DIR}\\r2", "bogus": 1 } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "session.retrieve_archive", "params": { "archive": "C:\\fixtures\\Sample.zap21", "target_dir": "${EXPORT_DIR}\\r2" } },
+      "expect": { "ok": true, "result_equals": { "upgraded": false, "source_version": "V21", "project": { "name": "Sample" } } }
+    }
+  ]
+}

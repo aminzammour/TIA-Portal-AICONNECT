@@ -1,0 +1,22 @@
+description = "Not() on a box output (Move ENO), then a coil"
+instructions = ["Not", "Box output -> Coil"]
+expected = "unknown"
+source = "guess: Not() after a box (Not and Move-then-element are each in the corpus, not this combination)"
+
+[interface]
+input = ["go : Bool", "v1 : Int"]
+output = ["v2 : Int", "q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    Move(
+        in := #v1,
+        out1 => #v2
+    )
+    Not()
+    Coil( #q )
+END_RUNG
+"""

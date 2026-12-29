@@ -1,0 +1,111 @@
+{
+  "name": "hw: ET 200SP station (IM 155-6 PN ST V4.2); compatible_with by path / rack type / IM type (the CPU type gives nothing); modules plugged into Rack_0 are listed by the device; ALREADY_EXISTS; CanPlugNew refusals are VALIDATION_FAILED (CPU on the rack with details.plug_locations); move; unplug; built-in items cannot be unplugged",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase46" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "OrderNumber:6ES7 155-6AU01-0BN0/V4.2" } },
+      "capture": { "im": "/entries/0/type_identifier" },
+      "expect": { "ok": true, "result_len": { "/entries": 1 }, "result_equals": { "entries": [ { "type_name": "IM 155-6 PN ST", "version": "V4.2" } ] },
+        "result_matches": { "/entries/0/type_identifier": "^OrderNumber:6ES7 155-6AU01-0BN0/V4.2$" } }
+    },
+    {
+      "request": { "method": "hw.create_device", "params": { "type_identifier": "${im}", "name": "ET_1", "item_name": "IM_1" } },
+      "expect": { "ok": true,
+        "result_equals": { "changed": true, "path": "Devices/ET_1", "device": { "name": "ET_1", "type_identifier": "System:Device.ET200SP" } },
+        "result_array_contains": { "/device/items": [
+          { "path": "Devices/ET_1/IM_1", "name": "IM_1", "classification": "HM" },
+          { "path": "Devices/ET_1/IM_1/PROFINET interface", "built_in": true, "network_interface": true },
+          { "path": "Devices/ET_1/Rack_0", "type_identifier": "System:Rack.ET200SP" },
+          { "path": "Devices/ET_1/BA 2xRJ45" } ] } }
+    },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 131-6BF01-0BA0/V0.0", "compatible_with": "Devices/ET_1/Rack_0" } },
+      "capture": { "di": "/entries/0/type_identifier" },
+      "expect": { "ok": true, "result_len": { "/entries": 1 }, "result_equals": { "entries": [ { "type_name": "DI 8x24VDC ST" } ] },
+        "result_matches": { "/entries/0/type_identifier": "^OrderNumber:6ES7 131-6BF01-0BA0/V0.0$" } }
+    },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 132-6BF01-0BA0/V0.0", "compatible_with": "System:Rack.ET200SP" } },
+      "capture": { "dq": "/entries/0/type_identifier" },
+      "expect": { "ok": true, "result_len": { "/entries": 1 }, "result_equals": { "entries": [ { "type_name": "DQ 8x24VDC/0.5A ST" } ] } }
+    },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 131-6BF01-0BA0/V0.0", "compatible_with": "${im}" } },
+      "expect": { "ok": true, "result_len": { "/entries": 1 } }
+    },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } },
+      "capture": { "cpu": "/entries/0/type_identifier" },
+      "expect": { "ok": true, "result_len": { "/entries": 1 } }
+    },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 131-6BF01-0BA0/V0.0", "compatible_with": "${cpu}" } },
+      "expect": { "ok": true, "result_len": { "/entries": 0 }, "result_equals": { "total": 0 } }
+    },
+    {
+      "request": { "method": "hw.describe", "params": { "path": "Devices/ET_1/Rack_0" } },
+      "expect": { "ok": true, "result_equals": { "kind": "DeviceItem", "name": "Rack_0" },
+        "result_array_contains": { "/plug_locations": [ { "position": 1 }, { "position": 2 }, { "position": 33 } ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.plug_module", "params": { "parent": "Devices/ET_1/Rack_0", "type_identifier": "${di}", "name": "DI_1", "position": 1, "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/ET_1/DI_1" } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "hw.plug_module", "params": { "parent": "Devices/ET_1/Rack_0", "type_identifier": "${di}", "name": "DI_1", "position": 1 } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/ET_1/DI_1" } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "hw.list_devices", "params": { "device": "Devices/ET_1" } },
+      "expect": { "ok": true, "result_sorted": { "array": "/devices/0/items", "key": "path" },
+        "result_array_contains": { "/devices/0/items": [ { "path": "Devices/ET_1/DI_1", "name": "DI_1", "type_identifier": "${di}" }, { "path": "Devices/ET_1/DI_1/DI_1" } ] } }
+    },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/ET_1/Rack_0/DI_1" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    {
+      "request": { "method": "hw.plug_module", "params": { "parent": "Devices/ET_1/Rack_0", "type_identifier": "${di}", "name": "DI_1", "position": 2 } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    {
+      "request": { "method": "hw.plug_module", "params": { "parent": "Devices/ET_1/Rack_0", "type_identifier": "${cpu}", "name": "X_1", "position": 2, "dry_run": true } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED", "error_details_has_keys": ["plug_locations"] }
+    },
+    {
+      "request": { "method": "hw.plug_module", "params": { "parent": "Devices/ET_1/Rack_0", "type_identifier": "${dq}", "name": "DQ_1", "position": 1 } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "hw.plug_module", "params": { "parent": "Devices/ET_1/Rack_0", "type_identifier": "${dq}", "name": "DQ_1", "position": 2 } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/ET_1/DQ_1" } }
+    },
+    {
+      "request": { "method": "hw.move", "params": { "path": "Devices/ET_1/DQ_1", "parent": "Devices/ET_1/Rack_0", "position": 3 } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/ET_1/DQ_1" } }
+    },
+    {
+      "fake_only": true,
+      "request": { "method": "hw.describe", "params": { "path": "Devices/ET_1/DQ_1" } },
+      "expect": { "ok": true, "result_equals": { "item": { "position": 3 } } }
+    },
+    {
+      "fake_only": true,
+      "request": { "method": "hw.move", "params": { "path": "Devices/ET_1/DQ_1", "parent": "Devices/ET_1/Rack_0", "position": 3 } },
+      "expect": { "ok": true, "result_equals": { "changed": false, "path": "Devices/ET_1/DQ_1" } }
+    },
+    {
+      "fake_only": true,
+      "request": { "method": "hw.move", "params": { "path": "Devices/ET_1/DQ_1", "parent": "Devices/ET_1/Rack_0", "position": 1 } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED", "error_details_has_keys": ["plug_locations"] }
+    },
+    { "request": { "method": "hw.unplug", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } },
+    { "request": { "method": "hw.unplug", "params": { "path": "Devices/ET_1/DQ_1", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/ET_1/DQ_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.unplug", "params": { "path": "Devices/ET_1/DQ_1" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/ET_1/DQ_1" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    { "request": { "method": "hw.unplug", "params": { "path": "Devices/ET_1" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } }
+  ]
+}

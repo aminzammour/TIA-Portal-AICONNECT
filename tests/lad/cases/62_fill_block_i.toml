@@ -1,0 +1,21 @@
+description = "FillBlockI: clear a Bool array"
+instructions = ["FillBlockI"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): empty line + FillBlockI( IN := false, COUNT := n, OUT => ... ) (upper-case pins); unknown: whether OUT takes the whole array; real V21 run 20261208-120535-lad3: OUT := whole array rejected (formal parameter is an elementary type): now the first element"
+
+[interface]
+input = ["go : Bool"]
+in_out = ["bits : Array[0..7] of Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    FillBlockI(
+        IN := false,
+        COUNT := 8,
+        OUT => #bits[0]
+    )
+END_RUNG
+"""

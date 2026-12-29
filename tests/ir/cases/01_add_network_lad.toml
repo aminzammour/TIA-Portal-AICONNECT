@@ -1,0 +1,30 @@
+description = "add_network: appends a titled LAD network (contact on a power rail, coil) built from instructions"
+expected = "pass"
+source = "Part names, pins and wiring from tests/golden/lad/01_contact_coil.xml (real V21 export)"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "add_network"
+network = { language = "LAD", title = "IR added network" }
+
+[[ops]]
+op = "add_instruction"
+network = { index = 1 }
+instruction = { instruction = { part = { name = "Contact" } }, inputs = [
+    { pin = "in", endpoint = "powerrail" },
+    { pin = "operand", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+] }
+
+[[ops]]
+op = "add_instruction"
+network = { index = 1 }
+instruction = { instruction = { part = { name = "Coil" } }, inputs = [
+    { pin = "in", endpoint = { pin = { uid = "1", pin = "out" } } },
+    { pin = "operand", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+] }
+
+[expect]
+networks = 2
+languages = ["LAD", "LAD"]
+parts = [["Coil", "Contact"], ["Coil", "Contact"]]
+contains = ["<Text>IR added network</Text>"]

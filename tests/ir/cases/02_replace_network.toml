@@ -1,0 +1,33 @@
+description = "replace_network: the three-contact series network becomes contact a -> coil q (instructions); then the unused inputs b and c are deleted"
+expected = "pass"
+source = "tests/golden/lad/21_series_and.xml and 01_contact_coil.xml (real V21 exports)"
+start = { golden = "lad/21_series_and" }
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "LAD", title = "replaced", instructions = [
+    { instruction = { part = { name = "Contact" } }, inputs = [
+        { pin = "in", endpoint = "powerrail" },
+        { pin = "operand", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+    ] },
+    { instruction = { part = { name = "Coil" } }, inputs = [
+        { pin = "in", endpoint = { pin = { uid = "1", pin = "out" } } },
+        { pin = "operand", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+    ] },
+] }
+
+[[ops]]
+op = "delete_member"
+member = { section = "Input", path = ["b"] }
+
+[[ops]]
+op = "delete_member"
+member = { section = "Input", path = ["c"] }
+
+[expect]
+networks = 1
+parts = [["Coil", "Contact"]]
+members = ["Input.a : Bool", "Output.q : Bool"]
+absent_members = ["Input.b", "Input.c"]
+contains = ["<Text>replaced</Text>"]

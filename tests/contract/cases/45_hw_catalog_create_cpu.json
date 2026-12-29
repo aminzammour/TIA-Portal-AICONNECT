@@ -1,0 +1,89 @@
+{
+  "name": "hw: catalog_search finds the CPU 1511-1 PN V2.8 (empty filter VALIDATION_FAILED); create_device dry run keeps the hash, creates System:Device.S71500 with the CPU and its built-ins listed by the device; ALREADY_EXISTS; unknown type NOT_FOUND on dry run; rename keeps the CPU name; delete_device",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase45" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } },
+      "capture": { "cpu": "/entries/0/type_identifier" },
+      "expect": { "ok": true,
+        "result_len": { "/entries": 1 },
+        "result_equals": { "total": 1, "truncated": false, "entries": [ { "article_number": "6ES7 511-1AK02-0AB0", "type_name": "CPU 1511-1 PN", "version": "V2.8",
+          "catalog_path": "Root\\Controllers\\SIMATIC S7-1500\\CPU\\CPU 1511-1 PN\\6ES7 511-1AK02-0AB0" } ] },
+        "result_matches": { "/entries/0/type_identifier": "^OrderNumber:6ES7 511-1AK02-0AB0/V2.8$" } }
+    },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "HW_PLC", "item_name": "HW_CPU", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/HW_PLC" } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "HW_PLC", "item_name": "HW_CPU" } },
+      "expect": { "ok": true,
+        "result_equals": { "changed": true, "path": "Devices/HW_PLC", "device": { "path": "Devices/HW_PLC", "name": "HW_PLC", "type_identifier": "System:Device.S71500" } },
+        "result_sorted": { "array": "/device/items", "key": "path" },
+        "result_array_contains": { "/device/items": [
+          { "path": "Devices/HW_PLC/HW_CPU", "name": "HW_CPU", "type_identifier": "${cpu}", "classification": "CPU", "firmware_version": "V2.8" },
+          { "path": "Devices/HW_PLC/HW_CPU/PROFINET interface_1", "built_in": true, "network_interface": true },
+          { "path": "Devices/HW_PLC/HW_CPU/PROFINET interface_1/Port_1" },
+          { "path": "Devices/HW_PLC/HW_CPU/PROFINET interface_1/Port_2" },
+          { "path": "Devices/HW_PLC/HW_CPU/CPU display_1" },
+          { "path": "Devices/HW_PLC/HW_CPU/Card reader\\/writer_1", "name": "Card reader/writer_1" },
+          { "path": "Devices/HW_PLC/HW_CPU/OPC UA_1" },
+          { "path": "Devices/HW_PLC/Rail_0", "classification": "None" } ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h0}" } } },
+    {
+      "fake_only": true,
+      "request": { "method": "hw.list_devices", "params": { "device": "Devices/HW_PLC" } },
+      "expect": { "ok": true, "result_array_contains": { "/devices/0/items": [
+        { "path": "Devices/HW_PLC/HW_CPU", "position": 1, "order_number": "6ES7 511-1AK02-0AB0" },
+        { "path": "Devices/HW_PLC/HW_CPU/PROFINET interface_1", "position": 32768 },
+        { "path": "Devices/HW_PLC/Rail_0", "position": 0, "type_identifier": "OrderNumber:6ES7 590-1***0-0AA0" } ] } }
+    },
+    {
+      "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "HW_PLC", "item_name": "HW_CPU2" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    {
+      "request": { "method": "hw.create_device", "params": { "type_identifier": "OrderNumber:FAKE-0000-NOPE/V0.0", "name": "HW_X", "dry_run": true } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    { "request": { "method": "project.list_devices", "params": {} }, "expect": { "ok": true, "result_array_contains": { "/devices": [ { "path": "Devices/HW_PLC", "name": "HW_PLC" } ] } } },
+    {
+      "request": { "method": "hw.list_devices", "params": { "device": "Devices/HW_PLC" } },
+      "expect": { "ok": true, "result_len": { "/devices": 1 }, "result_equals": { "truncated": false, "devices": [ { "path": "Devices/HW_PLC", "name": "HW_PLC" } ] } }
+    },
+    {
+      "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC/HW_CPU/PROFINET interface_1" } },
+      "expect": { "ok": true, "result_has_keys": ["interface"],
+        "result_equals": { "kind": "DeviceItem", "name": "PROFINET interface_1", "item": { "network_interface": true } },
+        "result_array_contains": { "/interface/nodes": [ { "node_type": "Ethernet", "subnet_mask": "255.255.255.0" } ] } }
+    },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC" } }, "expect": { "ok": true, "result_equals": { "kind": "Device", "name": "HW_PLC" } } },
+    {
+      "request": { "method": "hw.rename", "params": { "path": "Devices/HW_PLC", "new_name": "HW_PLC2", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/HW_PLC2" } }
+    },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.rename", "params": { "path": "Devices/HW_PLC", "new_name": "HW_PLC2" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Devices/HW_PLC2" } }
+    },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC2/HW_CPU" } }, "expect": { "ok": true, "result_equals": { "kind": "DeviceItem", "name": "HW_CPU" } } },
+    {
+      "request": { "method": "hw.rename", "params": { "path": "Devices/HW_PLC2", "new_name": "HW_PLC2" } },
+      "expect": { "ok": true, "result_equals": { "changed": false, "path": "Devices/HW_PLC2" } }
+    },
+    { "request": { "method": "hw.delete_device", "params": { "path": "Devices/HW_PLC2", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC2" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.delete_device", "params": { "path": "Devices/HW_PLC2/HW_CPU" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } },
+    { "request": { "method": "hw.delete_device", "params": { "path": "Devices/HW_PLC2" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/HW_PLC2" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    { "request": { "method": "hw.list_devices", "params": {} }, "expect": { "ok": true, "result_equals": { "devices": [] } } }
+  ]
+}

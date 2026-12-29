@@ -1,0 +1,42 @@
+{
+  "name": "project.tree is sorted, honours root/depth and paginates",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "project.tree", "params": {} },
+      "expect": {
+        "ok": true,
+        "result_sorted": { "array": "/nodes", "key": "path" },
+        "result_array_contains": {
+          "/nodes": [
+            { "path": "Devices", "kind": "DevicesFolder", "name": "Devices", "has_children": true },
+            { "path": "Devices/PLC_1", "kind": "Device", "name": "PLC_1", "has_children": true },
+            { "path": "PLC_1/Program blocks", "name": "Program blocks", "has_children": true }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "project.tree", "params": { "root": "PLC_1/Program blocks", "depth": 2 } },
+      "expect": {
+        "ok": true,
+        "result_sorted": { "array": "/nodes", "key": "path" },
+        "result_array_contains": {
+          "/nodes": [
+            { "path": "PLC_1/Program blocks/Motors", "kind": "PlcBlockUserGroup", "has_children": true },
+            { "path": "PLC_1/Program blocks/Motors/FB_Motor", "kind": "FB", "has_children": false }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "project.tree", "params": { "limit": 1 } },
+      "capture": { "cursor": "/next_cursor" },
+      "expect": { "ok": true, "result_len": { "/nodes": 1 }, "result_has_keys": ["next_cursor"] }
+    },
+    {
+      "request": { "method": "project.tree", "params": { "limit": 1, "cursor": "${cursor}" } },
+      "expect": { "ok": true, "result_len": { "/nodes": 1 } }
+    }
+  ]
+}

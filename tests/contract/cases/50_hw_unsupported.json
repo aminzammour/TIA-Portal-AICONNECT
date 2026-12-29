@@ -1,0 +1,37 @@
+{
+  "name": "hw: HWD YAML export/import are UNSUPPORTED_ON_VERSION (capability hw.hwd_yaml, min_version V21.1) on V21.0; an attribute Openness does not expose is UNSUPPORTED_BY_API; wrong kinds and missing network objects",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase50" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.export_hwd_yaml", "params": {} },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_ON_VERSION", "error_details_has_keys": ["capability", "min_version"] }
+    },
+    {
+      "request": { "method": "hw.import_hwd_yaml", "params": { "path": "${EXPORT_DIR}\\none.yaml" } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_ON_VERSION", "error_details_has_keys": ["capability", "min_version"] }
+    },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } }, "capture": { "cpu": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "PLC_1", "item_name": "PLC_1" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/PLC_1", "values": [ { "name": "ContractNoSuchAttribute", "value": 1 } ] } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_BY_API", "error_details_has_keys": ["attribute"] }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "scope": "node", "values": [ { "name": "ContractNoSuchAttribute", "value": "x" } ] } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_BY_API" }
+    },
+    { "request": { "method": "hw.describe", "params": { "path": "Networks/PN_404" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    { "request": { "method": "hw.describe", "params": { "path": "Devices/PLC_404" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    {
+      "request": { "method": "hw.connect_interface", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "subnet": "Networks/PN_404" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "hw.connect_interface", "params": { "path": "Devices/PLC_1/PLC_1", "subnet": "Networks/PN_404" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    { "request": { "method": "hw.list_devices", "params": { "device": "Devices/PLC_1/PLC_1" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } }
+  ]
+}

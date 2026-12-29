@@ -1,0 +1,32 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION_BLOCK "T_LADFB_48_ctu_fb"
+    VAR_INPUT
+        up : Bool;
+        reset : Bool;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+        count : Int;
+    END_VAR
+    VAR
+        C1 : CTU_INT;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #up )
+            { S7_Templates := "value_type := Int" }
+            #C1.CTU(
+                r := #reset,
+                pv := 10,
+                cv => #count
+            )
+            Coil( #q )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION_BLOCK

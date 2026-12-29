@@ -1,0 +1,127 @@
+# Classification rules used by `tia-coverage seed` for members without a manual classification.
+#
+#   pattern  glob over the member id ("*" any sequence, "?" one character)
+#   kind     optional filter: type | property | method | event | constructor | field
+#   class    "excluded" (reason required) or "generic"
+#   reason   why the member is not exposed
+#
+# The first matching rule wins (file order). Members matching no rule get the seed defaults:
+# types/properties/fields -> generic; methods/constructors -> generic only if
+# policy/method-classes.toml classifies them, else todo; events -> todo.
+# "typed" is never assigned by rules: it is set by hand together with tool + tests.
+#
+# [VERIFY] Namespace-based rules must be confirmed against a real Worker.Inspect inventory.
+
+# --- .NET object infrastructure (not Openness functionality) ---
+# Inventory ids of parameterless methods carry no "()" (XML-doc style), so the patterns end
+# without parentheses; "*" before ".Name" anchors the name at the end of the id.
+[[rule]]
+pattern = "M:*.GetHashCode"
+class = "excluded"
+reason = "object infrastructure"
+
+[[rule]]
+pattern = "M:*.Equals(*)"
+class = "excluded"
+reason = "object infrastructure"
+
+[[rule]]
+pattern = "M:*.ToString"
+class = "excluded"
+reason = "object infrastructure"
+
+[[rule]]
+pattern = "M:*.GetType"
+class = "excluded"
+reason = "object infrastructure"
+
+[[rule]]
+pattern = "M:*.op_*"
+kind = "method"
+class = "excluded"
+reason = "object infrastructure: operator overloads of value types"
+
+[[rule]]
+pattern = "M:*.GetObjectData(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)"
+class = "excluded"
+reason = "object infrastructure: exception serialization"
+
+[[rule]]
+pattern = "M:*Exception.#ctor*"
+kind = "constructor"
+class = "excluded"
+reason = "exception types are thrown by Openness and mapped by the worker, not constructed by clients"
+
+# --- Add-in infrastructure (the server is an Openness client, not a TIA add-in) ---
+[[rule]]
+pattern = "?:Siemens.Engineering.AddIn.*"
+class = "excluded"
+reason = "add-in infrastructure"
+
+# --- Dynamic invoke: tia_object.invoke resolves and classifies the concrete method itself ---
+[[rule]]
+pattern = "M:Siemens.Engineering.IEngineering*.Invoke(*"
+kind = "method"
+class = "excluded"
+reason = "dynamic invoke by name would bypass per-method policy classes; tia_object.invoke targets the concrete method instead"
+
+# --- ShowInEditor / ShowHwEditor: no rule. Since ADR-0018 they are typed by hand (tia_session.show_in_editor,
+# ui.show_in_editor; also opened automatically after writes when the session has a UI). ---
+
+# --- Worker-owned session / transaction scope (handles cannot outlive one tia_object call) ---
+[[rule]]
+pattern = "M:Siemens.Engineering.TiaPortal.#ctor*"
+class = "excluded"
+reason = "worker infrastructure: TIA Portal lifecycle is owned by the worker (tia_session.launch/attach)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.TiaPortal.Dispose"
+class = "excluded"
+reason = "worker infrastructure: TIA Portal lifecycle is owned by the worker (tia_session)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.TiaPortalProcess.Dispose"
+class = "excluded"
+reason = "worker infrastructure: TIA Portal lifecycle is owned by the worker (tia_session)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.TiaPortalProcess.Attach"
+class = "excluded"
+reason = "worker infrastructure: attaching is done by the worker (tia_session.attach)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.TiaPortalSession.Dispose"
+class = "excluded"
+reason = "worker infrastructure: TIA Portal lifecycle is owned by the worker (tia_session)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.AttachingEventArgs.*"
+kind = "method"
+class = "excluded"
+reason = "worker infrastructure: argument of the Attaching event (events not exposed in protocol v1)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.TiaPortal.ExclusiveAccess*"
+class = "excluded"
+reason = "worker infrastructure: exclusive-access / transaction scope is owned by the worker (a handle cannot outlive one call)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.ExclusiveAccess.*"
+kind = "method"
+class = "excluded"
+reason = "worker infrastructure: exclusive-access / transaction scope is owned by the worker (a handle cannot outlive one call)"
+
+[[rule]]
+pattern = "M:Siemens.Engineering.Transaction.*"
+kind = "method"
+class = "excluded"
+reason = "worker infrastructure: exclusive-access / transaction scope is owned by the worker (a handle cannot outlive one call)"
+
+# --- Events: the JSON-RPC protocol v1 has no subscription mechanism. Known gap, listed in
+# docs/coverage.md. TiaPortal.Confirmation/Notification/Authentication and
+# TiaPortalProcess.Attaching are candidates for worker-internal handling (dialog detection). ---
+[[rule]]
+pattern = "E:*"
+kind = "event"
+class = "excluded"
+reason = "events not exposed in protocol v1; tracked for v2"

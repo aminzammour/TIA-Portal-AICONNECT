@@ -1,0 +1,633 @@
+{
+  "cases": {
+    "01_contact_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "02_i_contact": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "03_i_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "04_s_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "05_r_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "06_move_1out": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "07_move_2out": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "08_eq_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "09_ne_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "10_gt_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "11_ge_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "12_le_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "13_lt_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "14_eq_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "15_ne_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "16_gt_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "17_ge_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "18_le_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "19_lt_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "20_parallel_or": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "21_series_and": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "22_xor_contacts": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "23_s_rs": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "24_s_sr": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "25_s_rs_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "26_ton_fb": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "27_tof_fb": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "28_tp_fb": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "29_ton_iec_timer": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "30_ton_q_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "31_p_trig": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "32_n_trig": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "33_p_contact": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "34_n_contact": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "35_add_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "36_sub_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "37_mul_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "38_div_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "39_add_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "40_add_no_template": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "41_convert_int_real": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "42_limit_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "43_not": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "44_call_fc": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "45_fixture_tags": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "46_inc": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "47_xor_word": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "48_ctu_fb": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "49_ctd_fb": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "50_ctud_fb": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "51_idb_call": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "52_idb_call_unconnected": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "53_multi_instance_call": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "54_move_move_chain": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "55_move_then_coil": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "56_not_after_box": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "57_s_move": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "58_calculate": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "59_max_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "60_min_int": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "61_gather_block": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "62_fill_block_i": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "63_contact_array": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "64_contact_struct": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "65_contact_db": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "66_ob_cycle": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "67_multi_network": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "68_titles_comments": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-121059-lad5",
+      "date": "2026-12-08"
+    },
+    "69_branch_mid_rejoin": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "70_parallel_coils": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "71_or_three": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "72_sr_reset_or": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "73_nested_or": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-112517-lad7",
+      "date": "2026-12-09"
+    },
+    "74_ton_in_or": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "75_two_moves_parallel": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "76_two_circuits": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "77_coil_mid_rung": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "78_branch_or_then_series": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "79_rs_set_or_ctu": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "80_compare_or_contact": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-104312-lad6",
+      "date": "2026-12-09"
+    },
+    "81_branch_and_rail_or": {
+      "status": "fail",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-112517-lad7",
+      "date": "2026-12-09",
+      "failure": "compile: the block(s) imported from `T_LAD_81_branch_and_rail_or.s7dcl` do not compile (1 error(s)):  The network does not comply with the rules for LAD."
+    },
+    "82_branch_of_branch": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-112517-lad7",
+      "date": "2026-12-09"
+    },
+    "83_box_data_chain": {
+      "status": "fail",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261209-112517-lad7",
+      "date": "2026-12-09",
+      "failure": "import: importing `T_LAD_83_box_data_chain.s7dcl` failed: Error: \"The file contains inconsistencies that violate ZI rules.. Error in Network:  S7_Language := \"LAD\"  NETWORK\r\n  RUNG wire#powerrail\r\n   Conta ...\" "
+    },
+    "84_calc_const_expr": {
+      "status": "fail",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261211-072715-lad8",
+      "date": "2026-12-11",
+      "failure": "compile: the block(s) imported from `T_LAD_84_calc_const_expr.s7dcl` do not compile (1 error(s)): Only the inputs of the instruction are permitted to be operands. Tags or constants are not permitted."
+    },
+    "85_calc_const_pin": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261211-072715-lad8",
+      "date": "2026-12-11"
+    },
+    "86_calc_const_int_expr": {
+      "status": "fail",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261211-072715-lad8",
+      "date": "2026-12-11",
+      "failure": "compile: the block(s) imported from `T_LAD_86_calc_const_int_expr.s7dcl` do not compile (1 error(s)): Only the inputs of the instruction are permitted to be operands. Tags or constants are not permitted."
+    },
+    "87_ton_global_db": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261211-072715-lad8",
+      "date": "2026-12-11"
+    },
+    "88_multi_instance_quoted": {
+      "status": "fail",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261211-072715-lad8",
+      "date": "2026-12-11",
+      "failure": "compare: section #3 (VAR) / member #1: expected `sub : \"T_LADSUB_88\"`, found `\"sub\" : _.T_LADSUB_88`"
+    },
+    "89_undeclared_local": {
+      "status": "fail",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261211-072715-lad8",
+      "date": "2026-12-11",
+      "failure": "compile: the block(s) imported from `T_LAD_89_undeclared_local.s7dcl` do not compile (1 error(s)): Tag #nope not defined."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "tags.rename_tag keeps block references: after the rename xref.tag_usages finds the user under the new name",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FC_UseStop.scl",
+        "source_text": "FUNCTION \"T_FC_UseStop\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n\nBEGIN\n\t\"MotorOn\" := NOT \"Stop\";\nEND_FUNCTION\n" } },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "tags.rename_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Stop", "new_name": "T_StopRenamed" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "tag": { "name": "T_StopRenamed", "address": "%I0.1" } } }
+    },
+    {
+      "request": { "method": "xref.tag_usages", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_StopRenamed" } },
+      "expect": { "ok": true, "result_array_contains": { "/usages": [ { "path": "PLC_1/Program blocks/T_FC_UseStop" } ] } }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1" } },
+      "expect": { "ok": true, "result_equals": { "errors": 0 } }
+    }
+  ]
+}

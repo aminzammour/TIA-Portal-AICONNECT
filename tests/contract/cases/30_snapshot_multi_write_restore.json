@@ -1,0 +1,47 @@
+{
+  "name": "snapshot.create, several writes of different families, snapshot.restore: project.hash identical to the snapshot; snapshot.list (SPEC 7.3)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "snapshot.create", "params": { "label": "contract-multi" } },
+      "capture": { "snap": "/snapshot_id", "h0": "/hash" },
+      "expect": { "ok": true, "result_has_keys": ["snapshot_id", "hash"] }
+    },
+    {
+      "request": { "method": "snapshot.list", "params": {} },
+      "expect": { "ok": true, "result_array_contains": { "/snapshots": [ { "snapshot_id": "${snap}", "label": "contract-multi", "hash": "${h0}" } ] } }
+    },
+    { "request": { "method": "tags.create_table", "params": { "plc": "PLC_1", "name": "T_SnapTable" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.create_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_SnapTag", "datatype": "Int", "address": "%MW180" } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "tags.delete_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Stop" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FC_Snap.scl",
+        "source_text": "FUNCTION \"T_FC_Snap\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n\nBEGIN\n\t\"MotorOn\" := FALSE;\nEND_FUNCTION\n" } },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "db.create_instance", "params": { "plc": "PLC_1", "name": "T_DB_Snap", "fb": "PLC_1/Program blocks/Motors/FB_Motor" } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "udt.delete", "params": { "path": "PLC_1/PLC data types/UDT_Motor" } }, "expect": { "ok": true } },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "snapshot.restore", "params": { "snapshot_id": "${snap}" } },
+      "expect": { "ok": true, "result_equals": { "hash": "${h0}" } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_len": { "/tags": 3 }, "result_array_contains": { "/tags": [ { "name": "Stop", "address": "%I0.1" } ] } }
+    },
+    { "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } }, "expect": { "ok": true, "result_len": { "/blocks": 5 } } },
+    { "request": { "method": "tags.list_tables", "params": { "plc": "PLC_1" } }, "expect": { "ok": true, "result_len": { "/tables": 1 } } },
+    {
+      "request": { "method": "udt.list", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_equals": { "udts": [ { "path": "PLC_1/PLC data types/UDT_Motor", "name": "UDT_Motor" } ] } }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`object.invoke` params: one public method of the object (or of one of its services or\ncompositions), resolved by .NET reflection — never the dynamic `IEngineeringObject.Invoke`.\n\nArgument forms: JSON scalars for primitive parameters; a string for an enum (stable string or\nmember name); `{\"$path\": \"<object path>\"}` for an engineering object; `{\"$file\": \"<absolute\npath>\"}` for an input `FileInfo` / `DirectoryInfo` (the MCP server checks the allowed roots);\n`{\"$export\": \"<file name>\"}` for an output `FileInfo` (or a fresh `DirectoryInfo` whose files\nare registered) created in the session export folder (returned in `exports`);\n`{\"$export_ref\": \"<export id>\"}` for an export of this session used as input (`FileInfo` = the\nfile, `DirectoryInfo` = its folder, `String` = its full path); `null`.",
+  "properties": {
+    "args": {
+      "default": [],
+      "description": "Positional arguments.",
+      "items": true,
+      "type": "array"
+    },
+    "composition": {
+      "description": "Invoke on this composition of the object (e.g. `Blocks`, `MasterCopies`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dry_run": {
+      "default": false,
+      "description": "Resolve the overload and convert the arguments, do not call.",
+      "type": "boolean"
+    },
+    "expect_member": {
+      "description": "Member id the caller resolved before (from a `dry_run`); a different resolution is\n`VALIDATION_FAILED` (the policy class was decided for that member).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "method": {
+      "description": "Method name.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "service": {
+      "description": "Invoke on this service of the object (type name from `object.describe` `services`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signature": {
+      "description": "Parameter type names (short names as in `object.describe`) to pick one overload.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "path",
+    "method"
+  ],
+  "title": "InvokeParams",
+  "type": "object"
+}

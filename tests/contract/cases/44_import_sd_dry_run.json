@@ -1,0 +1,14 @@
+{
+  "name": "blocks.import_sd with dry_run reports the block it would import and leaves the project hash unchanged (AC-032)",
+  "requires_project": true,
+  "steps": [
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "blocks.import_sd", "params": { "plc": "PLC_1", "name": "T_LadDry", "dry_run": true,
+        "document": "{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION \"T_LadDry\" : Void\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( \"Start\" )\n            I_Contact( \"Stop\" )\n            Coil( \"MotorOn\" )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "imported": [ "PLC_1/Program blocks/T_LadDry" ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    { "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } }, "expect": { "ok": true, "result_len": { "/blocks": 5 } } }
+  ]
+}

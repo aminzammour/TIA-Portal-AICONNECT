@@ -1,0 +1,23 @@
+description = "MAX of two Int in LAD"
+instructions = ["MAX"]
+expected = "pass"
+source = "real V21 run 20261208-120535-lad3: imports and compiles; TIA re-exports the pragma with S7_GenerateENO := \"TRUE\""
+
+[interface]
+input = ["v1 : Int", "v2 : Int"]
+output = ["v3 : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    {
+        S7_Templates := "value_type := Int";
+        S7_GenerateENO := "TRUE"
+    }
+    MAX(
+        in1 := #v1,
+        in2 := #v2,
+        out => #v3
+    )
+END_RUNG
+"""

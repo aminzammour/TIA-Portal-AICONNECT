@@ -1,0 +1,28 @@
+{
+  "name": "xref.tag_usages lists the block using `Start`; the worker itself deletes a referenced tag (refusal is the MCP layer's job, SPEC 7.3 delete safety)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FC_UseStart.scl",
+        "source_text": "FUNCTION \"T_FC_UseStart\" : Void\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n\nBEGIN\n\t\"MotorOn\" := \"Start\";\nEND_FUNCTION\n" } },
+      "expect": { "ok": true, "result_array_contains": { "/generated": [ "PLC_1/Program blocks/T_FC_UseStart" ] } }
+    },
+    {
+      "request": { "method": "xref.tag_usages", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start" } },
+      "expect": { "ok": true, "result_equals": { "source": "openness_xref" }, "result_sorted": { "array": "/usages", "key": "path" },
+        "result_array_contains": { "/usages": [ { "path": "PLC_1/Program blocks/T_FC_UseStart" } ] } }
+    },
+    {
+      "request": { "method": "xref.tag_usages", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_NoSuchTag" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "tags.delete_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "xref.tag_usages", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

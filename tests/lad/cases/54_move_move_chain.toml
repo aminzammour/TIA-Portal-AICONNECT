@@ -1,0 +1,25 @@
+description = "EN/ENO chaining: two Move boxes in series after a contact (both ENO-disabled, as TIA writes new Moves)"
+instructions = ["Move", "EN/ENO chain"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): boxes in series, each preceded by the ENO-disabled empty line; real V21 run 20261208-111550-lad1: new Move is ENO-disabled"
+
+[interface]
+input = ["go : Bool", "v1 : Int"]
+output = ["v2 : Int", "v3 : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    Move(
+        in := #v1,
+        out1 => #v2
+    )
+
+    Move(
+        in := #v1,
+        out1 => #v3
+    )
+END_RUNG
+"""

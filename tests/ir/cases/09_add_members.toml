@@ -1,0 +1,29 @@
+description = "add_member: temp members (one inside a new Struct) and an input inserted at index 0"
+expected = "pass"
+source = "Member layout of tests/golden/lad/64_contact_struct.xml (real V21 export)"
+start = { golden = "lad/06_move_1out" }
+
+[[ops]]
+op = "add_member"
+section = "Temp"
+member = { name = "tmpInt", datatype = "Int" }
+
+[[ops]]
+op = "add_member"
+section = "Temp"
+member = { name = "rec", datatype = "Struct", members = [{ name = "x", datatype = "Bool" }, { name = "n", datatype = "DInt" }] }
+
+[[ops]]
+op = "add_member"
+section = "Temp"
+parent = ["rec"]
+member = { name = "r", datatype = "Real" }
+
+[[ops]]
+op = "add_member"
+section = "Input"
+index = 0
+member = { name = "first", datatype = "Bool", comment = "inserted first" }
+
+[expect]
+members = ["Temp.tmpInt : Int", "Temp.rec : Struct", "Temp.rec.x : Bool", "Temp.rec.n : DInt", "Temp.rec.r : Real", "Input.first : Bool", "Input.a : Int"]

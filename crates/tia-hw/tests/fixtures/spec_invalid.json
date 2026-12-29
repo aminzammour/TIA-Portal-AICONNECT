@@ -1,0 +1,28 @@
+{
+  "devices": [
+    {
+      "name": "PLC_1",
+      "type": "6ES7 511-1AK02-0AB0",
+      "interfaces": [ { "ip": "192.168.0.256/24", "pn_name": "PLC_1", "subnet": "PN_X" } ]
+    },
+    {
+      "name": "PLC_1",
+      "type": "OrderNumber:TEST-PLACEHOLDER-HEAD/V1",
+      "modules": [
+        { "slot": 1, "type": "OrderNumber:TEST-PLACEHOLDER-DI/V1.0" },
+        { "slot": 1, "type": "GSD:only-one-segment" }
+      ],
+      "interfaces": [ { "ip": "192.168.0.0/24", "io_system": "IO_9" } ]
+    },
+    {
+      "name": "ET_1",
+      "type": "System:Test.Placeholder",
+      "interfaces": [
+        { "name": "X1", "ip": "192.168.0.5/24", "pn_name": "et-1", "subnet": "PN_1" },
+        { "name": "X2", "ip": "192.168.0.5/24", "pn_name": "port-123", "subnet": "PN_1" }
+      ]
+    }
+  ],
+  "subnets": [ { "name": "PN_1" } ],
+  "io_systems": [ { "name": "IO_1", "controller": { "device": "NOPE", "interface": "X1" } } ]
+}

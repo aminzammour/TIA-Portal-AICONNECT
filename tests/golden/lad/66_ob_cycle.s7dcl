@@ -1,0 +1,19 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+ORGANIZATION_BLOCK "T_LADOB_66_ob_cycle"
+    VAR_TEMP
+        t1 : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( "Start" )
+            I_Contact( "Stop" )
+            Coil( #t1 )
+        END_RUNG
+    END_NETWORK
+END_ORGANIZATION_BLOCK

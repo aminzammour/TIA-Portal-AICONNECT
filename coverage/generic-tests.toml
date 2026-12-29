@@ -1,0 +1,53 @@
+# Tests of the generic layer per in-scope domain and member kind (AC-082; tia-coverage check / report).
+#
+# A `generic` ledger entry is reached through tia_object (describe / get_attributes / set_attributes / invoke,
+# enum values by name, objects as {"$path"}), not through a tool of its own. Its proof is a test that drives
+# that mechanism in the entry's domain for the entry's member kind; the steps named below are the evidence.
+# "Tested" therefore means "the generic path for this domain and kind is exercised", not "every member was
+# called one by one". `tia-coverage check` fails when a non-excluded entry of an in_scope domain has no test.
+#
+# Test ids: t3::object::t3-object = tests/scenarios/t3-object.yaml on real TIA (t3.ps1 check object-<Version>);
+# t2::scenario::t3-object = the same file on the fake worker (crates/tia-mcp/tests/e2e_scenario.rs);
+# t2::e2e_m6::<fn> = crates/tia-mcp/tests/e2e_m6.rs.
+
+in_scope = ["project", "hardware", "plc_software", "tags", "libraries"]
+
+# project: describe Project (type); Name, LanguageSettings.EditingLanguage (property); Project.Archive (method)
+# with ProjectArchivationMode, and PlcBlock.Export with ExportOptions (enum fields by name).
+[[test]]
+domain = "project"
+kinds = ["type", "property", "method", "field"]
+tests = ["t3::object::t3-object", "t2::scenario::t3-object"]
+
+# hardware: describe Devices/PLC_1 and a CPU service (type); TypeIdentifier, OrderNumber (property);
+# DeviceComposition.Find (method); PnDnsConfigNameResolve read as its name (enum field).
+[[test]]
+domain = "hardware"
+kinds = ["type", "property", "method", "field"]
+tests = ["t3::object::t3-object", "t2::scenario::t3-object"]
+
+# plc_software: describe FB_Motor (type); Name, AutoNumber/Number set (property); Blocks.Find, Export, Delete
+# with the class gate (method); ProgrammingLanguage / MemoryLayout read as names (enum field).
+[[test]]
+domain = "plc_software"
+kinds = ["type", "property", "method", "field"]
+tests = [
+  "t3::object::t3-object",
+  "t2::scenario::t3-object",
+  "t2::e2e_m6::ac082_invoke_class_comes_from_the_resolved_member",
+  "t2::e2e_m6::ac082_class_x_needs_confirm_and_runs_after_a_snapshot_in_edit_mode",
+]
+
+# tags: describe the tag table (type); LogicalAddress set + read back (property); Tags.Find (method).
+# The tags namespace declares no enum fields.
+[[test]]
+domain = "tags"
+kinds = ["type", "property", "method"]
+tests = ["t3::object::t3-object", "t2::scenario::t3-object", "t2::e2e_m6::ac082_embedded_policy_marks_unclassified_members"]
+
+# libraries: describe Project library (type); master copy Name (property); MasterCopies.Find and
+# ProjectLibrary.UpdateCheck with {"$path": "Project"} (method); UpdateCheckMode by name (enum field).
+[[test]]
+domain = "libraries"
+kinds = ["type", "property", "method", "field"]
+tests = ["t3::object::t3-object", "t2::scenario::t3-object", "t2::e2e_m6::libraries_list_open_master_copy_and_instantiate"]

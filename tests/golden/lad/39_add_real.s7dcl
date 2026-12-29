@@ -1,0 +1,30 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_39_add_real" : Void
+    VAR_INPUT
+        go : Bool;
+        x : Real;
+        y : Real;
+    END_VAR
+    VAR_OUTPUT
+        "z" : Real;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            {
+                S7_Templates := "SrcType := Real"
+            }
+            Add(
+                in1 := #x,
+                in2 := #y,
+                out => #"z"
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

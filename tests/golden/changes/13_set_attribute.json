@@ -1,0 +1,10 @@
+{
+  "block": "PLC_1/Program blocks/13_set_attribute",
+  "block_type": "FB",
+  "change": "modified",
+  "language": "LAD",
+  "network_count": 1,
+  "other_changes": true,
+  "summary": "13_set_attribute: block or member attributes changed (not itemized: no network, interface or member change)",
+  "truncated": false
+}

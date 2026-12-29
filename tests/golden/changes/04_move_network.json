@@ -1,0 +1,29 @@
+{
+  "block": "PLC_1/Program blocks/04_move_network",
+  "block_type": "FC",
+  "change": "modified",
+  "language": "LAD",
+  "network_count": 5,
+  "networks": [
+    {
+      "details": [
+        "title set to \"Move first\""
+      ],
+      "kind": "moved",
+      "language": "LAD",
+      "number": 1,
+      "old_number": 5,
+      "summary": "moved from network 5; title set to \"Move first\"",
+      "title": "Move first"
+    },
+    {
+      "kind": "moved",
+      "language": "LAD",
+      "number": 5,
+      "old_number": 1,
+      "summary": "moved from network 1"
+    }
+  ],
+  "summary": "04_move_network: network 1 \"Move first\" moved from network 5; network 5 moved from network 1",
+  "truncated": false
+}

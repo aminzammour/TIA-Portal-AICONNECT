@@ -1,0 +1,88 @@
+{
+  "cases": {
+    "01_and": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "02_or": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "03_assign": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "04_set": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "05_reset": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "06_move": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "07_compare_gt": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "08_add": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "09_ton": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "10_ctu": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "11_fb_call": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    },
+    "12_fc_call": {
+      "status": "pass",
+      "tia_version": "V21",
+      "tia_build": "2100.0.121.1",
+      "run_id": "20261208-163000-fbd2",
+      "date": "2026-12-08"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "ExportRef": {
+      "description": "Reference to a file written into the session export folder (§5).",
+      "properties": {
+        "bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "export_id": {
+          "description": "First 16 hex chars of the sha256 + `-` + counter.",
+          "type": "string"
+        },
+        "media_type": {
+          "description": "e.g. `application/xml`, `text/x-scl`, `application/zip`.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Absolute path inside the session export folder.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Lowercase hex sha256 of the file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "export_id",
+        "path",
+        "bytes",
+        "sha256",
+        "media_type"
+      ],
+      "type": "object"
+    },
+    "ParameterInfo": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`object.invoke` result.",
+  "properties": {
+    "exports": {
+      "description": "Files written by `$export` arguments.",
+      "items": {
+        "$ref": "#/$defs/ExportRef"
+      },
+      "type": "array"
+    },
+    "invoked": {
+      "description": "False on `dry_run`.",
+      "type": "boolean"
+    },
+    "member_id": {
+      "description": "C# XML-doc id of the resolved method (key of `coverage/<version>.json` and\n`policy/method-classes.toml`), e.g. `M:Siemens.Engineering.HW.Device.Delete`.",
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "parameters": {
+      "items": {
+        "$ref": "#/$defs/ParameterInfo"
+      },
+      "type": "array"
+    },
+    "result": {
+      "default": null,
+      "description": "Return value as JSON (engineering objects as `{type, name, path?}`; null for void)."
+    },
+    "return_type": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "member_id",
+    "method",
+    "parameters",
+    "return_type",
+    "invoked"
+  ],
+  "title": "InvokeResult",
+  "type": "object"
+}

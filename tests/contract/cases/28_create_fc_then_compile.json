@@ -1,0 +1,24 @@
+{
+  "name": "blocks.create_from_source of a new FC, then plc.compile succeeds with 0 errors (AC-040)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T_FC_Add.scl",
+        "source_text": "FUNCTION \"T_FC_Add\" : Int\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_INPUT\n      a : Int;\n      b : Int;\n   END_VAR\n\nBEGIN\n\t#T_FC_Add := #a + #b;\nEND_FUNCTION\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "generated": [ "PLC_1/Program blocks/T_FC_Add" ] } }
+    },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 6 },
+        "result_array_contains": { "/blocks": [ { "path": "PLC_1/Program blocks/T_FC_Add", "name": "T_FC_Add", "kind": "FC", "language": "SCL" } ] } }
+    },
+    {
+      "request": { "method": "blocks.get_interface", "params": { "path": "PLC_1/Program blocks/T_FC_Add" } },
+      "expect": { "ok": true, "result_array_contains": { "/sections": [ { "name": "Input", "members": [ { "name": "a", "datatype": "Int" }, { "name": "b", "datatype": "Int" } ] } ] } }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1" } },
+      "expect": { "ok": true, "result_equals": { "state": "success", "errors": 0 } }
+    }
+  ]
+}

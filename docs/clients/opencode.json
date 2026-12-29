@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "tia": {
+        "type": "local",
+        "command": ["<TIA_MCP_EXE>"],
+        "timeout": {
+          "startup": 60000,
+          "execution": 1800000
+        }
+      }
+    }
+  }
+}

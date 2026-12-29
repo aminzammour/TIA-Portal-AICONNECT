@@ -1,0 +1,28 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_47_xor_word" : Void
+    VAR_INPUT
+        "a" : Word;
+        "b" : Word;
+    END_VAR
+    VAR_OUTPUT
+        "c" : Word;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            {
+                S7_Templates := "SrcType := Word"
+            }
+            Xor(
+                in1 := #"a",
+                in2 := #"b",
+                out => #"c"
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    T1 checks of worker session logic that needs no TIA Portal (ADR-0015 / ADR-0019 amendments 2026-12-14): who answers
+    a TIA confirmation (Tia.Worker.Common/ConfirmationPolicy.cs) and the request counter read from TiaPortal event
+    threads. Links the very same shared sources as the worker; no Siemens reference. Prints one line per check and
+    exits 1 on the first failure. Run by scripts/verify.ps1 (T1 csharp-checks) after the dotnet build.
+  -->
+  <PropertyGroup>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Tools.SessionChecks</AssemblyName>
+    <RootNamespace>Tia.Tools.SessionChecks</RootNamespace>
+    <OutputPath>$(TiaWorkersRoot)bin\Tools\$(Configuration)\</OutputPath>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(TiaWorkerCommonDir)**\*.cs" Link="Common\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

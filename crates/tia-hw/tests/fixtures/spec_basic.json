@@ -1,0 +1,25 @@
+{
+  "devices": [
+    {
+      "name": "PLC_1",
+      "type": "OrderNumber:6ES7 511-1AK02-0AB0/V2.9",
+      "interfaces": [
+        { "name": "X1", "ip": "192.168.0.1/24", "pn_name": "plc-1", "subnet": "PN_1", "io_system": "IO_1" }
+      ]
+    },
+    {
+      "name": "ET200SP_1",
+      "type": "OrderNumber:TEST-PLACEHOLDER-HEAD/V1.0",
+      "modules": [
+        { "slot": 1, "type": "OrderNumber:TEST-PLACEHOLDER-DI/V1.0", "name": "DI_1" },
+        { "slot": 2, "type": "OrderNumber:TEST-PLACEHOLDER-DQ/V1.0", "name": "DQ_1", "attributes": { "start_address": 10 } }
+      ],
+      "interfaces": [
+        { "ip": "192.168.0.10/24", "pn_name": "et200sp-1", "io_system": "IO_1" }
+      ],
+      "attributes": { "comment": "remote IO" }
+    }
+  ],
+  "subnets": [ { "name": "PN_1", "type": "PROFINET" } ],
+  "io_systems": [ { "name": "IO_1", "controller": { "device": "PLC_1", "interface": "X1" } } ]
+}

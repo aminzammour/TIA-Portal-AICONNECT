@@ -1,0 +1,28 @@
+description = "S_SR whose reset is an OR of two series branches, Q drives a coil"
+instructions = ["S_SR", "Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): S_SR form of golden 24 with an OR on r1 (shape seen in a real migrated project)"
+
+[interface]
+input = ["s : Bool", "r : Bool", "x : Bool", "y : Bool"]
+output = ["q : Bool"]
+in_out = ["mem : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #s )
+    S_SR(
+        operand := #mem,
+        r1 := wire#w1
+    )
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #r )
+END_RUNG wire#w1
+RUNG wire#powerrail
+    Contact( #x )
+    I_Contact( #y )
+END_RUNG wire#w1
+"""

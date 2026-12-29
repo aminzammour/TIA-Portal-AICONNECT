@@ -1,0 +1,40 @@
+# Smoke scenario for `tia-mcp --fake` (run: scripts/mcp-e2e.ps1 tests/scenarios/smoke.yaml).
+# Format: JSON-compatible YAML (flow syntax) with full-line # comments; see crates/tia-mcp/src/scenario.rs.
+# ${fixtures} is a scratch directory passed as --allowed-root; files listed in "fixtures" are
+# created there empty (the fake worker loads its sample project for any existing .ap21 file).
+{
+  "name": "smoke",
+  "mode": "readonly",
+  "fixtures": ["Sample.ap21"],
+  "steps": [
+    { "name": "list actions", "tool": "tia_server", "args": { "action": "list_actions" },
+      "expect": { "ok": true, "data": { "tools": [ { "name": "tia_blocks" } ] } } },
+    { "name": "launch TIA", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true } } },
+    { "name": "open sample project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${fixtures}/Sample.ap21" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "project tree", "tool": "tia_project", "args": { "action": "tree", "depth": 2 },
+      "expect": { "ok": true, "data": { "nodes": [ { "name": "PLC_1" } ] } } },
+    { "name": "list blocks", "tool": "tia_blocks", "args": { "action": "list", "plc": "PLC_1" },
+      "expect": { "ok": true, "data": { "blocks": [ { "name": "FB_Motor", "kind": "FB" }, { "name": "Main", "kind": "OB" } ] } } },
+    # Export as XML: the response carries a reference, the content is a resource.
+    { "name": "export FB_Motor as XML", "tool": "tia_blocks",
+      "args": { "action": "export_xml", "path": "PLC_1/Program blocks/Motors/FB_Motor" },
+      "expect": { "ok": true, "data": { "media_type": "application/xml" } },
+      "save": { "xml_id": "/data/export_id" } },
+    { "name": "read export as resource", "resource": "tia://exports/${xml_id}", "expect_contains": "FB_Motor" },
+    { "name": "read export range", "tool": "tia_exports",
+      "args": { "action": "read", "export_id": "${xml_id}", "length": 16 },
+      "expect": { "ok": true, "data": { "length": 16 } } },
+    { "name": "read tags", "tool": "tia_tags",
+      "args": { "action": "list_tags", "table": "PLC_1/PLC tags/Default tag table" },
+      "expect": { "ok": true, "data": { "tags": [ { "name": "Start", "address": "%I0.0" } ] } } },
+    # readonly is the default: writes are refused before reaching the worker.
+    { "name": "readonly denies create_tag", "tool": "tia_tags",
+      "args": { "action": "create_tag", "table": "PLC_1/PLC tags/Default tag table", "name": "X", "datatype": "Bool" },
+      "expect": { "ok": false, "error_code": "PERMISSION_MODE" } },
+    { "name": "invalid args are an envelope", "tool": "tia_blocks", "args": { "action": "no_such_action" },
+      "expect": { "ok": false, "error_code": "VALIDATION_FAILED" } }
+  ]
+}

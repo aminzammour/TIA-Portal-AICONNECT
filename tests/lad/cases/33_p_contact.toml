@@ -1,0 +1,20 @@
+description = "Positive edge contact (operand + edge memory bit)"
+instructions = ["P_Contact"]
+expected = "pass"
+source = "real V21 corpus (P_Contact( operand := ..., bit := ... ))"
+
+[interface]
+input = ["a : Bool"]
+in_out = ["edge_mem : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    P_Contact(
+        operand := #a,
+        bit := #edge_mem
+    )
+    Coil( #q )
+END_RUNG
+"""

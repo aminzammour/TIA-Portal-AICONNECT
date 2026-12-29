@@ -1,0 +1,41 @@
+{
+  "name": "tags.set_tag changes only the given fields; tags.rename_tag; duplicate rename is ALREADY_EXISTS (AC-030)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "tags.create_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_SetTag", "datatype": "Int", "address": "%MW120" } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.set_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_SetTag", "address": "%MW122", "comment": "set by contract" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "tag": { "name": "T_SetTag", "datatype": "Int", "address": "%MW122", "comment": "set by contract" } } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_array_contains": { "/tags": [ { "name": "T_SetTag", "datatype": "Int", "address": "%MW122", "comment": "set by contract" } ] } }
+    },
+    {
+      "request": { "method": "tags.rename_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_SetTag", "new_name": "T_SetTag_Renamed" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "tag": { "name": "T_SetTag_Renamed", "address": "%MW122" } } }
+    },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_len": { "/tags": 4 }, "result_sorted": { "array": "/tags", "key": "name" },
+        "result_array_contains": { "/tags": [ { "name": "T_SetTag_Renamed", "address": "%MW122" } ] } }
+    },
+    {
+      "request": { "method": "tags.rename_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_SetTag_Renamed", "new_name": "Start" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    {
+      "request": { "method": "tags.set_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_NoSuchTag", "comment": "x" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "tags.set_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Start", "bogus": 1 } },
+      "expect": { "ok": false, "error_rpc_code": -32602, "error_tia_code": "VALIDATION_FAILED" }
+    }
+  ]
+}

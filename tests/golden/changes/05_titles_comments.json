@@ -1,0 +1,44 @@
+{
+  "block": "PLC_1/Program blocks/05_titles_comments",
+  "block_type": "FC",
+  "change": "modified",
+  "fields": [
+    {
+      "after": "IR block title",
+      "field": "title"
+    },
+    {
+      "after": "Block comment from the IR",
+      "field": "comment"
+    }
+  ],
+  "interface": [
+    {
+      "datatype": "Bool",
+      "fields": [
+        "comment: (none) -> input a"
+      ],
+      "kind": "modified",
+      "name": "a",
+      "section": "Input",
+      "summary": "Input a: comment: (none) -> input a"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 1,
+  "networks": [
+    {
+      "details": [
+        "title set to \"Contact drives coil\"",
+        "comment set to \"written by the IR loop\""
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 1,
+      "summary": "title set to \"Contact drives coil\"; comment set to \"written by the IR loop\"",
+      "title": "Contact drives coil"
+    }
+  ],
+  "summary": "05_titles_comments: block title set to \"IR block title\"; block comment set to \"Block comment from the IR\"; network 1 \"Contact drives coil\" modified (title set to \"Contact drives coil\"; comment set to \"written by the IR loop\"); interface: Input a: comment: (none) -> input a",
+  "truncated": false
+}

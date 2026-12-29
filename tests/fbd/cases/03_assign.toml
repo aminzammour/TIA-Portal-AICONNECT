@@ -1,0 +1,25 @@
+description = "Assignment of an operand (Coil with its input driven directly by an operand)"
+instructions = ["Coil (assignment)"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (01_contact_coil); FBD wiring without power rail is the experiment"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "Coil" } }, inputs = [
+        { pin = "in", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+        { pin = "operand", endpoint = { operand = { local = { path = [{ name = "q" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["Coil"]]

@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "DisconnectClose": {
+      "description": "How `session.disconnect` / `worker.shutdown` ended the connection to TIA Portal.",
+      "oneOf": [
+        {
+          "const": "clean",
+          "description": "Launched by this worker: project closed without saving, TiaPortal disposed, and the process\nexited within the grace period.",
+          "type": "string"
+        },
+        {
+          "const": "window_closed",
+          "description": "Launched by this worker WITH UI: Dispose does not end a UI instance on V21, so the worker asked\nits main window to close (project already closed without saving) and the process exited.",
+          "type": "string"
+        },
+        {
+          "const": "forced",
+          "description": "Launched by this worker but still running after the grace period: the worker terminated\nexactly that pid (and its own Siemens.Automation.Portal children). A defect to report.",
+          "type": "string"
+        },
+        {
+          "const": "failed",
+          "description": "Launched by this worker, still running, and terminating it failed (an orphan is left).",
+          "type": "string"
+        },
+        {
+          "const": "detached",
+          "description": "Attached (not launched by this worker): only detached; the instance keeps running.",
+          "type": "string"
+        },
+        {
+          "const": "exited",
+          "description": "The TIA Portal process had already exited before the disconnect.",
+          "type": "string"
+        },
+        {
+          "const": "kept_open",
+          "description": "`worker.shutdown` with `keep_unsaved`: launched by this worker WITH user interface, but its\nopen project has unsaved changes, so it was left running (project open, no longer tied to the\nworker's lifetime) for the user to save. ADR-0027. Never for a headless instance: it does not\noutlive its worker (see [`DisconnectResult::unsaved_lost`]).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `session.disconnect`. An older worker answers `{}` (both fields absent); both are\nabsent too when there was no connection.",
+  "properties": {
+    "closed": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DisconnectClose"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tia_pid": {
+      "description": "Pid of the TIA Portal process the worker was connected to.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "unsaved_changes": {
+      "description": "`closed: \"kept_open\"`: the project of the instance left running had unsaved changes\n(`Project.IsModified`; unreadable counts as changed). ADR-0027 amendment 2026-12-10.",
+      "type": "boolean"
+    },
+    "unsaved_lost": {
+      "description": "`worker.shutdown` with `keep_unsaved`: the TIA Portal launched WITHOUT user interface had\nunsaved changes; it cannot stay open after its worker (T3 V21, ADR-0027), so it was closed\nand the unsaved changes are lost.",
+      "type": "boolean"
+    },
+    "unsaved_unknown": {
+      "description": "`Project.IsModified` could not be read (e.g. the project object was disposed because the person or\nanother client closed it): whether there were unsaved changes is unknown. The worker still acts as if\nthere were (conservative), `unsaved_changes` stays false and `unsaved_lost` is then only possible.",
+      "type": "boolean"
+    }
+  },
+  "title": "DisconnectResult",
+  "type": "object"
+}

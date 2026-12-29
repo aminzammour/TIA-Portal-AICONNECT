@@ -1,0 +1,24 @@
+description = "move_network: the Move network goes first, the first network last; set_network_title on a moved network"
+expected = "pass"
+source = "tests/golden/lad/67_multi_network.xml (real V21 export)"
+start = { golden = "lad/67_multi_network" }
+
+[[ops]]
+op = "move_network"
+network = { id = "17" }
+to = 0
+
+[[ops]]
+op = "move_network"
+network = { id = "3" }
+to = 4
+
+[[ops]]
+op = "set_network_title"
+network = { id = "17" }
+text = "Move first"
+
+[expect]
+networks = 5
+parts = [["Contact", "Move"], ["Coil", "Contact", "Contact", "O"], ["Gt", "SCoil"], ["Contact", "RCoil"], ["Coil", "Contact", "Contact"]]
+contains = ["<Text>Move first</Text>"]

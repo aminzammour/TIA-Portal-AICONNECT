@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.catalog_search` params: `HardwareCatalog.Find(filter[, compatible_with])`.",
+  "properties": {
+    "compatible_with": {
+      "description": "Only entries compatible with this type identifier (`HardwareCatalog.Find(filter, type_identifier)`); a\n`Devices/...` path is accepted and replaced by that item's type identifier.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "filter": {
+      "description": "Search text (article number, part of a type identifier or type name), e.g. `6ES7 511-1AK`.",
+      "type": "string"
+    },
+    "limit": {
+      "description": "Maximum entries returned (default 50, at most 500).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "filter"
+  ],
+  "title": "CatalogSearchParams",
+  "type": "object"
+}

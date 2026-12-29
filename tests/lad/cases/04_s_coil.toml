@@ -1,0 +1,16 @@
+description = "Set coil"
+instructions = ["S_Coil"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): single positional operand like Coil"
+
+[interface]
+input = ["a : Bool"]
+in_out = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    S_Coil( #q )
+END_RUNG
+"""

@@ -1,0 +1,26 @@
+description = "Comparator in parallel with a contact, then a P_Trig and a set coil"
+instructions = ["GT_Contact", "P_Trig", "S_Coil", "Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): forms of goldens 10, 31, 04"
+
+[interface]
+input = ["a : Bool", "v : Int"]
+output = ["q : Bool"]
+in_out = ["edge : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    { S7_Templates := "SrcType := Int" }
+    GT_Contact(
+        in1 := #v,
+        in2 := 5
+    )
+    wire#w1
+    P_Trig( #edge )
+    S_Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #a )
+END_RUNG wire#w1
+"""

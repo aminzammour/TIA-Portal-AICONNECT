@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+rust-version = "1.100"
+
+[workspace.dependencies]
+tia-protocol = { path = "crates/tia-protocol" }
+tia-policy = { path = "crates/tia-policy" }
+tia-supervisor = { path = "crates/tia-supervisor" }
+tia-fake-worker = { path = "crates/tia-fake-worker" }
+tia-coverage = { path = "crates/tia-coverage" }
+tia-verify = { path = "crates/tia-verify" }
+tia-ir = { path = "crates/tia-ir" }
+tia-hw = { path = "crates/tia-hw" }
+tia-analysis = { path = "crates/tia-analysis" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1.2"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio = { version = "1.54", features = ["full"] }
+rmcp = { version = "3.12", features = ["server", "transport-io", "macros"] }
+toml = "1"
+sha2 = "0.11"
+hex = "0.4"
+clap = { version = "4", features = ["derive", "env"] }
+proptest = "1.12"
+jsonschema = { version = "0.65", default-features = false }
+tempfile = "3"
+quick-xml = "0.42"
+roxmltree = "0.21"
+rayon = "1"
+criterion = "0.8"
+# Raw DEFLATE for reading the `.s7dcl.zip` SD exports (tia_ir::zip: server and lad-loop); MIT OR Zlib OR Apache-2.0.
+miniz_oxide = "0.9"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+# Dev/test builds: line tables only (file:line in backtraces) and no incremental cache. Full debug info made
+# target/debug grow past 15 GB on this machine and a full disk hung TIA Portal mid-export (2026-12-08).
+[profile.dev]
+debug = "line-tables-only"
+incremental = false

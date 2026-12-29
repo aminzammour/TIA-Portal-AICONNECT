@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`object.set_attributes` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "service": {
+      "description": "Write the attributes of this service (type name from `object.describe` `services`).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "values": {
+      "additionalProperties": true,
+      "description": "Attribute name → JSON value (enums as stable strings / member names, objects as\n`{\"$path\": \"<object path>\"}`). Applied in name order; all-or-nothing is NOT guaranteed by\nOpenness: the MCP server snapshots first.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "path",
+    "values"
+  ],
+  "title": "SetAttributesParams",
+  "type": "object"
+}

@@ -1,0 +1,56 @@
+<Project>
+  <!--
+    Shared settings for every C# worker project (ADR-0002).
+    Siemens Openness assemblies are referenced from the TIA installation only (HintPath, Private=False);
+    they are never copied into the repository or into any output folder.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- SPEC 9.9: no telemetry; also keep NuGet audit offline-friendly. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--
+    TIA Portal V21 Openness PublicAPI folder.
+    1. $(TIA_PUBLICAPI_V21) (environment variable or /p:) wins.
+    2. Fallback: registry value HKLM\SOFTWARE\Siemens\Automation\Openness\21.0\PublicAPI\21.0.0.0\net48
+       "Siemens.Engineering.Base" (path of the Base dll; only that one is published), take its directory.
+  -->
+  <PropertyGroup>
+    <_TiaV21BaseDllFromRegistry Condition="'$(TIA_PUBLICAPI_V21)' == ''">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Siemens\Automation\Openness\21.0\PublicAPI\21.0.0.0\net48', 'Siemens.Engineering.Base', null, RegistryView.Registry64))</_TiaV21BaseDllFromRegistry>
+    <TIA_PUBLICAPI_V21 Condition="'$(TIA_PUBLICAPI_V21)' == '' and '$(_TiaV21BaseDllFromRegistry)' != ''">$([System.IO.Path]::GetDirectoryName('$(_TiaV21BaseDllFromRegistry)'))</TIA_PUBLICAPI_V21>
+    <TIA_PUBLICAPI_V21 Condition="'$(TIA_PUBLICAPI_V21)' != ''">$([MSBuild]::EnsureTrailingSlash('$(TIA_PUBLICAPI_V21)'))</TIA_PUBLICAPI_V21>
+    <TiaV21Available>false</TiaV21Available>
+    <TiaV21Available Condition="'$(TIA_PUBLICAPI_V21)' != '' and Exists('$(TIA_PUBLICAPI_V21)Siemens.Engineering.Base.dll')">true</TiaV21Available>
+  </PropertyGroup>
+
+  <!-- Per-version worker output: Host and Handlers land in the same folder (ADR-0003). -->
+  <PropertyGroup>
+    <TiaWorkersRoot>$(MSBuildThisFileDirectory)</TiaWorkersRoot>
+    <TiaWorkerCommonDir>$(MSBuildThisFileDirectory)Tia.Worker.Common\</TiaWorkerCommonDir>
+  </PropertyGroup>
+
+  <!--
+    PLCSIM Advanced V8.0 runtime API (pairs with TIA V21). Referenced only by Worker.V21.SimHost (the PLCSIM helper
+    process), from the installation, never copied. The handlers DLL never references it (docs/verified-facts.md M5).
+  -->
+  <PropertyGroup>
+    <PlcsimAdvV8ApiDir>$([System.Environment]::GetFolderPath(SpecialFolder.CommonProgramFilesX86))\Siemens\PLCSIMADV\API\8.0\</PlcsimAdvV8ApiDir>
+    <PlcsimAdvV8Available>false</PlcsimAdvV8Available>
+    <PlcsimAdvV8Available Condition="Exists('$(PlcsimAdvV8ApiDir)Siemens.Simatic.Simulation.Runtime.Api.x64.dll')">true</PlcsimAdvV8Available>
+  </PropertyGroup>
+</Project>

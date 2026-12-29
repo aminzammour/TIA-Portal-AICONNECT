@@ -1,0 +1,90 @@
+# T3 readable text and compare scenario (ADR-0025). Mode edit (the LAD blocks are imported into the
+# working copy). Covers: tia_code(action=render) of a real V21 LAD export (paged by network,
+# rendered_by "tia-mcp from SimaticML"), tia_code(action=compare_blocks) against a renamed copy,
+# instance_of in tia_blocks list (Openness InstanceDB.InstanceOfName) and tia_db read_interface (real_only: the
+# fake exports no SimaticML DBs),
+# DB members in tia_code(action=find_references) with reads and writes, the dotted-name hint of
+# tia_tags(action=find_usages), and SD zip exports read as text by tia_exports(action=read).
+#
+# T2 (fake): runs as is via e2e_scenario.rs.
+# T3 (real, one TIA at a time): copy the fixture project folder to <scratch>\render\Sample\, then
+#   tia-mcp e2e tests/scenarios/t3-render.yaml --worker <Worker.V21.exe>
+#     --project <scratch>\render\Sample\Sample.ap21 --allowed-root <scratch>\render --mode edit
+# Inputs: tests/golden/lad/67_multi_network.xml (real V21 export) and
+# tests/scenarios/data/67_multi_network_renamed.xml (the same document with the block name and the
+# operand names a1/a2/q1/m1/v1 replaced by b1/b2/r1/n1/w1: a derived input, no new structure).
+{
+  "name": "t3-render",
+  "mode": "edit",
+  "edit_strategy": "copy",
+  "fixtures": ["Sample/Sample.ap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true } } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "instance_of in tia_blocks list (InstanceDB.InstanceOfName)", "tool": "tia_blocks",
+      "args": { "action": "list", "plc": "PLC_1" },
+      "expect": { "ok": true, "data": { "blocks": [ { "name": "DB_Motor1", "instance_of": "FB_Motor" } ] } } },
+    { "name": "instance_of in tia_db read_interface (real SimaticML of the instance DB)", "real_only": true, "tool": "tia_db",
+      "args": { "action": "read_interface", "path": "PLC_1/Program blocks/Motors/DB_Motor1" },
+      "expect": { "ok": true, "data": { "instance_of": "FB_Motor" } } },
+    { "name": "import the LAD block (real V21 SimaticML export)", "tool": "tia_blocks",
+      "args": { "action": "import_xml", "plc": "PLC_1", "overwrite": true },
+      "args_files": { "document": "tests/golden/lad/67_multi_network.xml" },
+      "expect": { "ok": true, "data": { "imported": [ "PLC_1/Program blocks/T_LAD_67_multi_network" ] } } },
+    { "name": "import its renamed copy", "tool": "tia_blocks",
+      "args": { "action": "import_xml", "plc": "PLC_1", "overwrite": true },
+      "args_files": { "document": "tests/scenarios/data/67_multi_network_renamed.xml" },
+      "expect": { "ok": true, "data": { "imported": [ "PLC_1/Program blocks/T_LAD_67_copy" ] } } },
+    { "name": "a Main that reads and writes a global DB member and reads an instance DB member", "tool": "tia_blocks",
+      "args": { "action": "create_from_source", "plc": "PLC_1", "file_name": "T3R_Use.scl",
+                "source": "FUNCTION \"T3R_Use\" : Void\nVAR_TEMP\n  r : Bool;\nEND_VAR\nBEGIN\n  \"DB_Global\".Cycles := \"DB_Global\".Cycles + 1;\n  #r := \"DB_Motor1\".Running;\nEND_FUNCTION\n" },
+      "expect": { "ok": true } },
+    { "name": "render the LAD block, 2 networks per page", "tool": "tia_code",
+      "args": { "action": "render", "plc": "PLC_1", "block": "T_LAD_67_multi_network", "limit": 2 },
+      "repeat_while": { "pointer": "/data/status", "equals": "export_in_progress", "max": 60 },
+      "expect": { "ok": true, "data": { "rendered_by": "tia-mcp from SimaticML", "total": 5,
+                  "block": { "name": "T_LAD_67_multi_network", "language": "LAD" },
+                  "networks": [ { "number": 1, "language": "LAD", "format": "simatic_sd" },
+                                { "number": 2, "language": "LAD", "format": "simatic_sd" } ] } },
+      "save": { "cur": "/data/next_cursor" } },
+    { "name": "render: next page", "tool": "tia_code",
+      "args": { "action": "render", "plc": "PLC_1", "block": "T_LAD_67_multi_network", "limit": 2, "cursor": "${cur}" },
+      "expect": { "ok": true, "data": { "networks": [ { "number": 3 } ] } } },
+    { "name": "render by path (one block exported as SimaticML, no export set)", "tool": "tia_code",
+      "args": { "action": "render", "plc": "PLC_1", "path": "PLC_1/Program blocks/T_LAD_67_multi_network", "network": 5 },
+      "expect": { "ok": true, "data": { "source": { "from": "export" }, "networks": [ { "number": 5 } ] } } },
+    { "name": "compare_blocks apart from names: equal with a one-to-one mapping", "tool": "tia_code",
+      "args": { "action": "compare_blocks", "plc": "PLC_1", "a": "T_LAD_67_multi_network", "b": "T_LAD_67_copy" },
+      "expect": { "ok": true, "data": { "equal": true, "networks_equal": 5,
+                  "mapping": [ { "a": "#a1", "b": "#b1" } ] } } },
+    { "name": "compare_blocks with names: differences of kind name", "tool": "tia_code",
+      "args": { "action": "compare_blocks", "plc": "PLC_1", "a": "T_LAD_67_multi_network", "b": "T_LAD_67_copy",
+                "ignore_names": false },
+      "expect": { "ok": true, "data": { "equal": false, "differences": [ { "kind": "name" } ] } } },
+    { "name": "find_references of \"DB_Global\".Cycles: read and write", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "\"DB_Global\".Cycles" },
+      "expect": { "ok": true, "data": { "symbol": "member:block:DB_Global/Cycles",
+                  "references": [ { "location": { "unit": "T3R_Use" }, "kind": "read" },
+                                  { "location": { "unit": "T3R_Use" }, "kind": "write" } ] } } },
+    { "name": "find_references of DB_Motor1.Running (instance DB): through that DB", "tool": "tia_code",
+      "args": { "action": "find_references", "plc": "PLC_1", "symbol": "DB_Motor1.Running" },
+      "expect": { "ok": true, "data": { "symbol": "member:block:FB_Motor/Running", "through_db": "DB_Motor1",
+                  "references": [ { "location": { "unit": "T3R_Use" }, "kind": "read" } ] } } },
+    { "name": "find_usages with a dotted name points at find_references", "tool": "tia_tags",
+      "args": { "action": "find_usages", "plc": "PLC_1", "name": "DB_Global.Cycles" },
+      "expect": { "ok": false } },
+    { "name": "SD export of the LAD block", "tool": "tia_blocks",
+      "args": { "action": "export_simatic_sd", "path": "PLC_1/Program blocks/T_LAD_67_multi_network" },
+      "expect": { "ok": true, "data": { "format": "simatic_sd" } },
+      "save": { "sd": "/data/export_id" } },
+    { "name": "tia_exports read returns the .s7dcl as text (never base64)", "tool": "tia_exports",
+      "args": { "action": "read", "export_id": "${sd}", "line_offset": 0, "line_limit": 5 },
+      "expect": { "ok": true, "data": { "encoding": "utf-8", "lines": 5, "line_offset": 0 } } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "clean" } } }
+  ]
+}

@@ -1,0 +1,13 @@
+description = "set_operand: the contact reads the fixture PLC tag \"Start\" instead of #a"
+expected = "pass"
+source = "tests/golden/lad/45_fixture_tags.xml (GlobalVariable access, real V21 export)"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "set_operand"
+network = { index = 0 }
+uid = "21"
+operand = { global = { path = [{ name = "Start" }] } }
+
+[expect]
+contains = ["Scope=\"GlobalVariable\"", "<Component Name=\"Start\" />"]

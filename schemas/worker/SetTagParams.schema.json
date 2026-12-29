@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`tags.set_tag` params: only the given fields change.",
+  "properties": {
+    "accessible": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "address": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "comment": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "comments": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Comment texts per culture (`de-DE` → text) of project languages; `comment` is the editing\nlanguage. A culture without a text item in the tag's comment ⇒ `VALIDATION_FAILED`.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "datatype": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string"
+    },
+    "retain": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "table": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "visible": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "writable": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "table",
+    "name"
+  ],
+  "title": "SetTagParams",
+  "type": "object"
+}

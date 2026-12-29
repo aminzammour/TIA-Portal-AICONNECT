@@ -1,0 +1,40 @@
+{
+  "name": "hw: unassign an IO device (dry run keeps the hash, second unassign changed:false), a controller of an IO system or an assigned device cannot be disconnected (VALIDATION_FAILED), disconnect after unassign (again changed:false), the subnet then lists only the CPU",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase52" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } }, "capture": { "cpu": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "OrderNumber:6ES7 155-6AU01-0BN0/V4.2" } }, "capture": { "im": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "PLC_1", "item_name": "PLC_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${im}", "name": "ET_1", "item_name": "IM_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_subnet", "params": { "name": "PN_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.connect_interface", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "subnet": "Networks/PN_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.connect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "subnet": "Networks/PN_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_io_system", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "name": "IO_1" } }, "capture": { "io": "/path" }, "expect": { "ok": true } },
+    { "request": { "method": "hw.assign_to_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "io_system": "${io}" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.disconnect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } },
+    { "request": { "method": "hw.disconnect_interface", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1" } }, "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" } },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    { "request": { "method": "hw.unassign_from_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "io_connector", "names": ["ConnectedToIoSystem"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "ConnectedToIoSystem": { "name": "IO_1" } } } }
+    },
+    { "request": { "method": "hw.unassign_from_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.unassign_from_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } }, "expect": { "ok": true, "result_equals": { "changed": false } } },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "io_connector", "names": ["ConnectedToIoSystem"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "ConnectedToIoSystem": null } } }
+    },
+    { "request": { "method": "hw.list_subnets", "params": {} }, "expect": { "ok": true, "result_equals": { "subnets": [ { "name": "PN_1", "io_systems": [ { "name": "IO_1", "devices": [] } ] } ] } } },
+    { "request": { "method": "hw.disconnect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.disconnect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.disconnect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } }, "expect": { "ok": true, "result_equals": { "changed": false } } },
+    {
+      "request": { "method": "hw.list_subnets", "params": {} },
+      "expect": { "ok": true, "result_equals": { "subnets": [ { "name": "PN_1", "nodes": [ { "interface": "Devices/PLC_1/PLC_1/PROFINET interface_1" } ] } ] } }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "name": "hw: node attributes of the IM PROFINET interface: PnDeviceName is read-only while PnDeviceNameAutoGeneration is true (UNSUPPORTED_BY_API) and writable after it was set false earlier in the same call; dry run keeps the hash; read-back and get_attributes agree; unchanged values are not applied; read-only / unknown attributes UNSUPPORTED_BY_API; invalid IP VALIDATION_FAILED (value kept); service scope PlcAccessLevelProvider; scope errors",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase47" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "OrderNumber:6ES7 155-6AU01-0BN0/V4.2" } },
+      "capture": { "im": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } }
+    },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${im}", "name": "ET_1", "item_name": "IM_1" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "names": ["PnDeviceNameAutoGeneration", "SubnetMask"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "PnDeviceNameAutoGeneration": true, "SubnetMask": "255.255.255.0" } } }
+    },
+    {
+      "fake_only": true,
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node" } },
+      "expect": { "ok": true, "result_equals": { "values": { "Name": "IE1", "NodeType": "Ethernet", "PnDeviceName": "im_1", "IpProtocolSelection": "Project", "UseIpProtocol": true, "UseIsoProtocol": false, "ConnectedSubnet": null } } }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "values": [ { "name": "PnDeviceName", "value": "et-1-test" } ] } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_BY_API" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "dry_run": true,
+        "values": [ { "name": "PnDeviceNameAutoGeneration", "value": false }, { "name": "PnDeviceName", "value": "et-1-test" }, { "name": "Address", "value": "192.168.0.20" } ] } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "applied": ["PnDeviceNameAutoGeneration", "PnDeviceName", "Address"], "readback": { "PnDeviceNameAutoGeneration": true } } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node",
+        "values": [ { "name": "PnDeviceNameAutoGeneration", "value": false }, { "name": "PnDeviceName", "value": "et-1-test" }, { "name": "Address", "value": "192.168.0.20" } ] } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "applied": ["PnDeviceNameAutoGeneration", "PnDeviceName", "Address"],
+        "readback": { "PnDeviceNameAutoGeneration": false, "PnDeviceName": "et-1-test", "Address": "192.168.0.20" } } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "names": ["Address", "PnDeviceName", "PnDeviceNameAutoGeneration"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "Address": "192.168.0.20", "PnDeviceName": "et-1-test", "PnDeviceNameAutoGeneration": false } } }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node",
+        "values": [ { "name": "PnDeviceName", "value": "et-1-test" }, { "name": "Address", "value": "192.168.0.20" } ] } },
+      "expect": { "ok": true, "result_equals": { "changed": false, "applied": [], "readback": { "PnDeviceName": "et-1-test", "Address": "192.168.0.20" } } }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "values": [ { "name": "PnDeviceNameConverted", "value": "x" } ] } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_BY_API" }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "values": [ { "name": "ContractNoSuchAttribute", "value": 1 } ] } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_BY_API" }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1", "values": [ { "name": "ContractNoSuchAttribute", "value": 1 } ] } },
+      "expect": { "ok": false, "error_tia_code": "UNSUPPORTED_BY_API" }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "values": [ { "name": "Address", "value": "not-an-ip" } ] } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "names": ["Address"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "Address": "192.168.0.20" } } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "names": ["ContractNoSuchAttribute"] } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "io_connector", "names": ["ConnectedToIoSystem"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "ConnectedToIoSystem": null } } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "index": 5 } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/Rack_0", "scope": "node" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } },
+      "capture": { "cpu": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } }
+    },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "PLC_1", "item_name": "PLC_1" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "scope": "node", "names": ["PnDeviceName", "PnDeviceNameAutoGeneration"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "PnDeviceName": "plc_1.profinet interface_1", "PnDeviceNameAutoGeneration": true } } }
+    },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/PLC_1/PLC_1", "scope": "service", "service": "PlcAccessLevelProvider",
+        "values": [ { "name": "PlcProtectionAccessLevel", "value": "FullAccess" } ] } },
+      "expect": { "ok": true, "result_equals": { "readback": { "PlcProtectionAccessLevel": "FullAccess" } } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/PLC_1/PLC_1", "scope": "service", "service": "PlcAccessLevelProvider", "names": ["PlcProtectionAccessLevel"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "PlcProtectionAccessLevel": "FullAccess" } } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/PLC_1/PLC_1", "scope": "service", "service": "ContractNoSuchService" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

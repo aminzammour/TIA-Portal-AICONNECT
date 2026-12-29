@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.import_aml` result. `state`: `success|warning|error|information` (CAx `TransferResultState`);\n`devices`: devices that did not exist before the import (sorted); `messages`: at most 200.",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "devices": {
+      "items": {
+        "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "errors": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "messages": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "state": {
+      "type": "string"
+    },
+    "warnings": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "changed",
+    "state",
+    "errors",
+    "warnings",
+    "messages",
+    "devices"
+  ],
+  "title": "HwImportAmlResult",
+  "type": "object"
+}

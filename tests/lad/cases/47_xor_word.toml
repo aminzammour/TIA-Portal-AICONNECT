@@ -1,0 +1,20 @@
+description = "Xor box on Word (word logic: in1, in2 -> out)"
+instructions = ["Xor"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): { S7_Templates := \"SrcType := Word\" } + Xor( in1, in2, out )"
+
+[interface]
+input = ["a : Word", "b : Word"]
+output = ["c : Word"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    { S7_Templates := "SrcType := Word" }
+    Xor(
+        in1 := #a,
+        in2 := #b,
+        out => #c
+    )
+END_RUNG
+"""

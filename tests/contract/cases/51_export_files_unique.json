@@ -1,0 +1,37 @@
+{
+  "name": "every export gets its own file: exporting the same block again after a change never overwrites the file an earlier export_id points to (export file names carry the export number)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors", "file_name": "T_FB_Exp.scl",
+        "source_text": "FUNCTION_BLOCK \"T_FB_Exp\"\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_INPUT\n      OldIn : Bool;\n   END_VAR\n\n   VAR_OUTPUT\n      Out1 : Bool;\n   END_VAR\n\n\nBEGIN\n\t#Out1 := #OldIn;\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "generated": [ "PLC_1/Program blocks/Motors/T_FB_Exp" ] } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/T_FB_Exp", "format": "scl_source" } },
+      "capture": { "id1": "/export_id", "p1": "/path", "sha1": "/sha256" },
+      "expect": { "ok": true, "export_file_matches": true, "export_file_contains": "OldIn" }
+    },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors", "file_name": "T_FB_Exp.scl", "overwrite": true,
+        "source_text": "FUNCTION_BLOCK \"T_FB_Exp\"\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_INPUT\n      NewIn : Bool;\n   END_VAR\n\n   VAR_OUTPUT\n      Out1 : Bool;\n   END_VAR\n\n\nBEGIN\n\t#Out1 := #NewIn;\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/T_FB_Exp", "format": "scl_source" } },
+      "expect": { "ok": true, "export_file_matches": true, "export_file_contains": "NewIn",
+                  "result_not_equals": { "export_id": "${id1}", "path": "${p1}", "sha256": "${sha1}" },
+                  "file_contains": { "path": "${p1}", "text": "OldIn" } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/T_FB_Exp", "format": "xml" } },
+      "capture": { "x1": "/path" },
+      "expect": { "ok": true, "export_file_matches": true }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/T_FB_Exp", "format": "xml" } },
+      "expect": { "ok": true, "export_file_matches": true, "result_not_equals": { "path": "${x1}" },
+                  "file_contains": { "path": "${x1}", "text": "NewIn" } }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "snapshot.restore makes project.hash identical to the snapshot",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "snapshot.create", "params": { "label": "contract" } },
+      "capture": { "snap": "/snapshot_id", "h0": "/hash" },
+      "expect": { "ok": true, "result_has_keys": ["snapshot_id", "hash"] }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.create_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "ContractTag_3", "datatype": "Int", "address": "%MW200" } },
+      "expect": { "ok": true }
+    },
+    {
+      "request": { "method": "tags.delete_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "Stop" } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "snapshot.restore", "params": { "snapshot_id": "${snap}" } },
+      "expect": { "ok": true, "result_equals": { "hash": "${h0}" } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_array_contains": { "/tags": [ { "name": "Stop", "address": "%I0.1" } ] } }
+    }
+  ]
+}

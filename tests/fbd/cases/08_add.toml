@@ -1,0 +1,28 @@
+description = "ADD (Int, two inputs) with EN from an operand"
+instructions = ["Add"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (35_add_int: Add Card 2, SrcType Int, DisabledENO); FBD wiring without power rail is the experiment"
+start = { golden = "lad/35_add_int" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { part = { name = "Add", disabled_eno = true, template_values = [{ name = "Card", kind = "Cardinality", value = "2" }, { name = "SrcType", kind = "Type", value = "Int" }] } }, inputs = [
+        { pin = "en", endpoint = { operand = { local = { path = [{ name = "go" }] } } } },
+        { pin = "in1", endpoint = { operand = { local = { path = [{ name = "x" }] } } } },
+        { pin = "in2", endpoint = { operand = { local = { path = [{ name = "y" }] } } } },
+    ], outputs = [
+        { pin = "out", endpoint = { operand = { local = { path = [{ name = "z" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["Add"]]

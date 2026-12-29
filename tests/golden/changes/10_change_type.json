@@ -1,0 +1,31 @@
+{
+  "block": "PLC_1/Program blocks/10_change_type",
+  "block_type": "FC",
+  "change": "modified",
+  "interface": [
+    {
+      "datatype": "DInt",
+      "fields": [
+        "type: Int -> DInt"
+      ],
+      "kind": "modified",
+      "name": "a",
+      "section": "Input",
+      "summary": "Input a: type: Int -> DInt"
+    },
+    {
+      "datatype": "DInt",
+      "fields": [
+        "type: Int -> DInt"
+      ],
+      "kind": "modified",
+      "name": "b",
+      "section": "Output",
+      "summary": "Output b: type: Int -> DInt"
+    }
+  ],
+  "language": "LAD",
+  "network_count": 1,
+  "summary": "10_change_type: interface: Input a: type: Int -> DInt, Output b: type: Int -> DInt",
+  "truncated": false
+}

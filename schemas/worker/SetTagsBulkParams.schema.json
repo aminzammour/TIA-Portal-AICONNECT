@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "TagUpdate": {
+      "additionalProperties": false,
+      "description": "One tag of `tags.set_tags_bulk`: only the given fields change.",
+      "properties": {
+        "accessible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comments": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "datatype": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "writable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`tags.set_tags_bulk` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "table": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "$ref": "#/$defs/TagUpdate"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "table",
+    "tags"
+  ],
+  "title": "SetTagsBulkParams",
+  "type": "object"
+}

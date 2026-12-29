@@ -1,0 +1,26 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_62_fill_block_i" : Void
+    VAR_INPUT
+        go : Bool;
+    END_VAR
+    VAR_IN_OUT
+        bits : Array[0..7] of Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            
+            FillBlockI(
+                IN := false,
+                COUNT := 8,
+                OUT => #bits[0]
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

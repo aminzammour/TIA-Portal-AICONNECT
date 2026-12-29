@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.create_device` params. Without `empty`: `Devices.CreateWithItem(type_identifier,\nitem_name ?? name, name)`; with `empty: true`: `Devices.Create(type_identifier, name)` (a device\ncontainer such as `System:Device.S71500`, modules are plugged afterwards).",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "empty": {
+      "default": false,
+      "type": "boolean"
+    },
+    "item_name": {
+      "description": "Name of the head device item (CPU / interface module); default `name`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "Device name.",
+      "type": "string"
+    },
+    "type_identifier": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "type_identifier",
+    "name"
+  ],
+  "title": "HwCreateDeviceParams",
+  "type": "object"
+}

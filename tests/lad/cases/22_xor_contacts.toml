@@ -1,0 +1,22 @@
+description = "Exclusive OR of two bits built from contacts (the Xor box is word logic, see 47)"
+instructions = ["Xor (contacts)", "Branch (wire#)"]
+expected = "pass"
+source = "composition of documented elements (Contact, I_Contact, branch wire)"
+
+[interface]
+input = ["a : Bool", "b : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    I_Contact( #b )
+    wire#w1
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    I_Contact( #a )
+    Contact( #b )
+END_RUNG wire#w1
+"""

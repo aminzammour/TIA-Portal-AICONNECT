@@ -1,0 +1,15 @@
+description = "Negative: a coil on an undeclared local symbol is refused by validation before anything reaches TIA"
+expected = "refused"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "add_instruction"
+network = { index = 0 }
+instruction = { instruction = { part = { name = "Coil" } }, inputs = [
+    { pin = "in", endpoint = { pin = { uid = "23", pin = "out" } } },
+    { pin = "operand", endpoint = { operand = { local = { path = [{ name = "doesNotExist" }] } } } },
+] }
+
+[expect]
+refuse_code = "VALIDATION"
+refuse_issue = "SYMBOL_UNKNOWN"

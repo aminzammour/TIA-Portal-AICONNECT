@@ -1,0 +1,9 @@
+# Clippy configuration for the whole workspace (found by every crate: clippy looks upwards).
+
+# ADR-0027: a console child of a process without console (the GUI app tia-mcp-control, a server started by a
+# GUI client) flashes a console window on Windows. Every process goes through tia_supervisor::spawn, which
+# sets CREATE_NO_WINDOW; `cargo clippy -D warnings` (scripts/verify.ps1) keeps it that way.
+disallowed-methods = [
+    { path = "std::process::Command::new", reason = "use tia_supervisor::spawn::command (CREATE_NO_WINDOW, ADR-0027)" },
+    { path = "tokio::process::Command::new", reason = "use tia_supervisor::spawn::tokio_command (CREATE_NO_WINDOW, ADR-0027)" },
+]

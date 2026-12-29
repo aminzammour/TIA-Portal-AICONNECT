@@ -1,0 +1,33 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_73_nested_or" : Void
+    VAR_INPUT
+        "a" : Bool;
+        "b" : Bool;
+        "c" : Bool;
+        "d" : Bool;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #"a" )
+            wire#w1
+            Contact( #"b" )
+            wire#w2
+            Coil( #q )
+        END_RUNG
+        RUNG wire#w1
+            Contact( #"c" )
+        END_RUNG wire#w2
+        RUNG wire#powerrail
+            Contact( #"d" )
+        END_RUNG wire#w2
+    END_NETWORK
+END_FUNCTION

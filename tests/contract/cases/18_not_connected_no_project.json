@@ -1,0 +1,16 @@
+{
+  "name": "project methods fail with NOT_CONNECTED, then NO_PROJECT_OPEN after launch",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": false, "error_tia_code": "NOT_CONNECTED" } },
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": false, "error_tia_code": "NO_PROJECT_OPEN" } },
+    { "request": { "method": "blocks.list", "params": { "plc": "PLC_1" } }, "expect": { "ok": false, "error_tia_code": "NO_PROJECT_OPEN" } },
+    {
+      "request": { "method": "session.open_project", "params": { "path": "C:\\no\\such\\dir\\Missing.ap21" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    { "request": { "method": "session.disconnect", "params": {} }, "expect": { "ok": true, "result_equals": { "closed": "clean" }, "result_has_keys": ["tia_pid"] } },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "connected": false, "mode": "none" } } }
+  ]
+}

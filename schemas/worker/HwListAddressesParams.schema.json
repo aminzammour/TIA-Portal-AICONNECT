@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.list_addresses` params.",
+  "properties": {
+    "path": {
+      "description": "Device (`Devices/<device>`) or device item.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "recursive": {
+      "default": true,
+      "description": "Also every device item below `path` (default true).",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "HwListAddressesParams",
+  "type": "object"
+}

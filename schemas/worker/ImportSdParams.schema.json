@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`blocks.import_sd` params: one SIMATIC SD document (`.s7dcl` text, optional `.s7res` text).",
+  "properties": {
+    "document": {
+      "description": "`.s7dcl` text (block pragma, `ORGANIZATION_BLOCK|FUNCTION_BLOCK|FUNCTION \"Name\"`, ...).",
+      "type": "string"
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "group": {
+      "description": "Block group path (the `Program blocks` system group if absent).",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "Block name; must equal the name in the document header. Also the file name\n(`<name>.s7dcl`, Openness `fileNameWithoutExtension`).",
+      "type": "string"
+    },
+    "overwrite": {
+      "default": false,
+      "description": "Replace an existing block of the same name (`ImportDocumentOptions.Override`).",
+      "type": "boolean"
+    },
+    "plc": {
+      "type": "string"
+    },
+    "resources": {
+      "description": "`.s7res` text (multilingual texts), written next to the document when given.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "plc",
+    "name",
+    "document"
+  ],
+  "title": "ImportSdParams",
+  "type": "object"
+}

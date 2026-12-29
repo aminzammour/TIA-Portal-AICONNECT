@@ -1,0 +1,607 @@
+{
+    "schema":  1,
+    "versions_in_scope":  [
+                              "V21"
+                          ],
+    "milestones":  {
+                       "M0":  {
+                                  "status":  "done"
+                              },
+                       "M1":  {
+                                  "status":  "done"
+                              },
+                       "M2":  {
+                                  "status":  "done"
+                              },
+                       "M3":  {
+                                  "status":  "done"
+                              },
+                       "M4":  {
+                                  "status":  "done"
+                              },
+                       "M5":  {
+                                  "status":  "done"
+                              },
+                       "M6":  {
+                                  "status":  "in_progress"
+                              },
+                       "M7":  {
+                                  "status":  "todo"
+                              },
+                       "M0_evidence":  {
+                                           "run_id":  "20261208-074517-20e58d",
+                                           "commit":  "b141f60",
+                                           "tested":  "fake worker only (T0-T2); no real TIA"
+                                       }
+                   },
+    "acceptance":  {
+                       "AC-001":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "T2 e2e_handshake.rs: initialize, tools/list (8 tools, oneOf schemas, annotations), list_actions = catalog (completeness unit test)"
+                                  },
+                       "AC-002":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "T1 policy truth table + proptest; T2 e2e_policy.rs readonly write -\u003e PERMISSION_MODE"
+                                  },
+                       "AC-003":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "T1 envelope/CallError mapping, panic -\u003e INTERNAL; T2 e2e_faults.rs"
+                                  },
+                       "AC-004":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "T1 pagination/truncation; T2 e2e_exports.rs (cursor walk, export refs, tia://exports resources)"
+                                  },
+                       "AC-005":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "docs/clients/* for 5 clients + generic stdio; scenario-smoke via mcp-e2e (T2)"
+                                  },
+                       "AC-006":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-074517-20e58d",
+                                      "note":  "T0 single-exe: release exe imports only Windows system DLLs"
+                                  },
+                       "AC-010":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "f29cae3",
+                                      "run_id":  "20261208-212149-208be0",
+                                      "note":  "T3 V21: list_installations ignores the AllowList registry subkey and reports the Openness group state (token + local group) with hints; t3-read 28 steps"
+                                  },
+                       "AC-011":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "workers/SkipWithoutTia.targets (SKIPPED when assemblies missing, tested with bad path); siemens-guard T0"
+                                  },
+                       "AC-012":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "37e94df",
+                                      "run_id":  "20261208-082339-t3b002",
+                                      "note":  "T2 fake (no-capability, V19 simatic_sd) + T3 V21: unimplemented methods answered UNSUPPORTED_ON_VERSION per hello matrix"
+                                  },
+                       "AC-013":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+
+                                                   },
+                                      "commit":  "b141f60",
+                                      "run_id":  "20261208-074517-20e58d",
+                                      "note":  "T0 check compat (scripts/check-compat.ps1): no reworked V21 API outside Compat/; enums cross protocol as stable strings via generated EnumTablesV21 (compile-time checked)"
+                                  },
+                       "AC-014":  {
+                                      "milestone":  "M7",
+                                      "status":  "todo",
+                                      "versions":  {
+
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  null
+                                  },
+                       "AC-020":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "note":  "T3 V21 run 20261208-135929-t3f: launch headless+UI, attach to a running UI TIA by pid (timeout), open, tree, devices, PLC software; detach leaves TIA running; a launched UI TIA closes via its main window (closed=window_closed), headless ones closed=clean; no orphans (image+start-time check)",
+                                      "run_id":  "20261208-135929-t3f",
+                                      "commit":  "62287ed",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-021":  {
+                                      "milestone":  "M1",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  "20261208-231858-appr616d",
+                                      "status":  "done",
+                                      "note":  "T3 V21 opt-in (user present): non-allowlisted worker launch reports AWAITING_USER_APPROVAL with the prompt title \"Openness access (0033:000666)\" after ~15 s, status replaces the worker; modal dialog detection automatic in t3-watchdog"
+                                  },
+                       "AC-022":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "note":  "T3 V21: xml, scl_source, simatic_sd exported twice -\u003e identical sha256 (t3-read 26/26)",
+                                      "run_id":  "20261208-135929-t3f",
+                                      "commit":  "62287ed",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-023":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "note":  "T3 V21: tags, UDTs, DB interfaces (t3-read), tag usages via tia_tags find_usages with real CrossReferenceService (t3-write)",
+                                      "run_id":  "20261208-135929-t3f",
+                                      "commit":  "62287ed",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-030":  {
+                                      "milestone":  "M2",
+                                      "status":  "done",
+                                      "note":  "T3 V21: worker cases 22-26/39 (run 20261208-111717-t3m2b) + MCP scenario t3-write 29/29 on real TIA (run 20261208-115817-w1): tables/tags single+bulk, snapshot per write + rollback, referenced-tag delete refused without force+confirm",
+                                      "run_id":  "20261208-115817-w1",
+                                      "commit":  "8147e29",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-031":  {
+                                      "milestone":  "M2",
+                                      "status":  "done",
+                                      "run_id":  "20261208-212149-208be0",
+                                      "commit":  "f29cae3",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "note":  "T3 V21 t3-data: DB/UDT create/modify/delete round trip via MCP, export sha256-identical (44 steps)"
+                                  },
+                       "AC-032":  {
+                                      "milestone":  "M2",
+                                      "status":  "done",
+                                      "note":  "T2 fake + T3 V21: contract case 31 (dry_run on every write family) and 10: project.hash unchanged on real TIA",
+                                      "run_id":  "20261208-111717-t3m2b",
+                                      "commit":  "1e3fae0",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-040":  {
+                                      "milestone":  "M2",
+                                      "status":  "done",
+                                      "note":  "T3 V21: case 28 FC from SCL source compiles 0 errors; case 27 broken sources -\u003e COMPILE_FAILED with TIA messages (Row text when TIA provides it), new blocks rolled back",
+                                      "run_id":  "20261208-111717-t3m2b",
+                                      "commit":  "1e3fae0",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-041":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-162455-ir2",
+                                      "commit":  "4c85b5e",
+                                      "note":  "T1: lossless SimaticML IR (byte-exact on 68 goldens + 213 real customer blocks locally), proptest of edit sequences, unknown nodes survive. T3 V21 ir-loop 16/16: every edit op imported, compiled 0 errors, re-exported equal modulo recorded normalisation",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-042":  {
+                                      "milestone":  "M2",
+                                      "status":  "done",
+                                      "note":  "T3 V21: case 32 import over existing block -\u003e ALREADY_EXISTS without overwrite; failed import (non-SimaticML) leaves project.hash identical",
+                                      "run_id":  "20261208-111717-t3m2b",
+                                      "commit":  "1e3fae0",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-043":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-163000-fbd2",
+                                      "commit":  "4c85b5e",
+                                      "note":  "LAD 68/68 (lad-loop run 20261208-121059-lad5) and FBD 12/12 (ir-loop fbd2): golden + round trip + compile on real V21 for every instruction listed as supported in docs/lad-instructions.md and docs/fbd-instructions.md",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-044":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-182510-t3m4b",
+                                      "commit":  "8c7cd10",
+                                      "note":  "T3 V21 t3-code: refactor_rename_symbol plans a tag rename used in a LAD block, apply renames + patches references, compile 0 errors, read-back shows new name in tag table and block",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-045":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-182510-t3m4b",
+                                      "commit":  "8c7cd10",
+                                      "note":  "T3 V21: SIMATIC SD export (t3-read, deterministic) and import_sd (contract 41-44, lad-loop 68/68)",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-050":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-182510-t3m4b",
+                                      "commit":  "8c7cd10",
+                                      "note":  "T1 tia-analysis ground truth on fixture + goldens; T3 V21 t3-code: call graph, find_references, read/write map on the real fixture export set",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-051":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-182510-t3m4b",
+                                      "commit":  "8c7cd10",
+                                      "note":  "T1 diff tests (block/project/snapshot); T3 V21 t3-code: project vs snapshot diff after a patch",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-052":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-182510-t3m4b",
+                                      "commit":  "8c7cd10",
+                                      "note":  "T1: configurable lint (policy/lint-rules.toml + inline override), explain output validated against its JSON Schema",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-053":  {
+                                      "milestone":  "M4",
+                                      "status":  "done",
+                                      "run_id":  "20261208-182510-t3m4b",
+                                      "commit":  "8c7cd10",
+                                      "note":  "T2 fake with compile delay + T3 V21 t3-code: explain answers while a real compile holds the worker",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-060":  {
+                                      "milestone":  "M3",
+                                      "status":  "done",
+                                      "note":  "T3 V21: CPU (catalog type identifier) and ET 200SP created, modules plugged by slot, rename/move/unplug/delete (contract 45-48, t3-hw)",
+                                      "run_id":  "20261208-161238-t3hw2",
+                                      "commit":  "2b73a24",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-061":  {
+                                      "milestone":  "M3",
+                                      "status":  "done",
+                                      "note":  "T3 V21: IP, subnet mask, PROFINET name (after PnDeviceNameAutoGeneration=false), addresses set with read-back",
+                                      "run_id":  "20261208-161238-t3hw2",
+                                      "commit":  "2b73a24",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-062":  {
+                                      "milestone":  "M3",
+                                      "status":  "done",
+                                      "note":  "T3 V21: subnet, interface connect, IO system, assign ET 200SP; hardware compile 0 errors (CPU FW V2.8; V2.9 needs a protection password)",
+                                      "run_id":  "20261208-161238-t3hw2",
+                                      "commit":  "2b73a24",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-063":  {
+                                      "milestone":  "M3",
+                                      "status":  "done",
+                                      "note":  "T1 tia-hw (21 unit + 4 proptest); T2 e2e_hw_plan; T3 V21 t3-hw: plan -\u003e apply -\u003e hardware compile -\u003e oracle clean, PLAN_STALE after interleaved write, failed apply rolled back to snapshot",
+                                      "run_id":  "20261208-161238-t3hw2",
+                                      "commit":  "2b73a24",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-064":  {
+                                      "milestone":  "M3",
+                                      "status":  "done",
+                                      "note":  "T3 V21: AML export -\u003e import into a fresh project keeps devices, subnet, IO system, assignment, IP (contract 49). HWD YAML: UNSUPPORTED_ON_VERSION, needs V21.1 (installed V21 lacks the API)",
+                                      "run_id":  "20261208-161238-t3hw2",
+                                      "commit":  "2b73a24",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-065":  {
+                                      "milestone":  "M3",
+                                      "status":  "done",
+                                      "note":  "T2+T3 V21: unexposed/read-only attributes and topology return UNSUPPORTED_BY_API with workaround hint",
+                                      "run_id":  "20261208-161238-t3hw2",
+                                      "commit":  "2b73a24",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-070":  {
+                                      "milestone":  "M5",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass",
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  "20261208-230700-356b56-t4",
+                                      "note":  "T4 V21: every AC-070 gate on the real worker (allowlist, no token -\u003e refused, token spent, compile 0 errors before download, certificate trust only for owned PLCSIM or trust_certificate:true) and a real download to PLCSIM Advanced. Real-device download not run: allowlist empty by default"
+                                  },
+                       "AC-071":  {
+                                      "milestone":  "M5",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "d294cf2",
+                                      "run_id":  "20261208-230700-356b56-t4",
+                                      "note":  "T4 V21 PLCSIM Advanced 8.0: compile 0 errors, download, compare identical, instance in run. Softbus runs 20261208-222656-95d8da-t4, 20261208-222842-26f3b9-t4, 20261208-230700-356b56-t4; TCP/IP (Virtual Ethernet Adapter 192.168.0.10/24) run 20261208-230508-11927b-t4. PLCSIM API in a separate helper; fresh storage; owned PLCSIM certificate auto-trusted, other targets need trust_certificate:true"
+                                  },
+                       "AC-080":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  "13970a2",
+                                      "run_id":  "tia-coverage check (T0) 2026-12-08",
+                                      "note":  "100% of 26,448 V21 members classified (22,724 generic, 3,724 excluded, 0 todo); per-domain report in docs/coverage.md; 17 method classes marked [VERIFY]"
+                                  },
+                       "AC-081":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "note":  "T3 V21: tia_object describe, get_attributes, list_children (t3-read)",
+                                      "run_id":  "20261208-135929-t3f",
+                                      "commit":  "62287ed",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   }
+                                  },
+                       "AC-082":  {
+                                      "milestone":  "M6",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "f29cae3",
+                                      "run_id":  "20261208-212149-208be0",
+                                      "note":  "T3 V21: tia_object get/set/invoke + tia_lib; tia-coverage tested 100% for project/hardware/plc_software/tags/libraries (per domain and member kind through the generic path, coverage/generic-tests.toml); t3-object 53 steps; hmi/safety/online out of scope"
+                                  },
+                       "AC-090":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "b28c9d2",
+                                      "run_id":  "20261208-072701-54cc0e",
+                                      "note":  "tia-verify finalize: schema-valid report, skipped required check -\u003e fail (unit tests)"
+                                  },
+                       "AC-091":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "62287ed",
+                                      "run_id":  "20261208-135929-t3f",
+                                      "note":  "All 39 shared contract cases (read + M2 writes) pass identically on fake and real V21 (T3 20261208-135929-t3f); 5 fake_only cases (fault injection / fake-specific details) are not run on real by design and are not counted as passes"
+                                  },
+                       "AC-092":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "37e94df",
+                                      "run_id":  "20261208-082339-t3b002",
+                                      "note":  "T3 V21: tia_server(selftest) passed inside t3-read scenario (18/18 steps) on real TIA V21 build 2100.0.121.1"
+                                  },
+                       "AC-093":  {
+                                      "milestone":  "M6",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "f29cae3",
+                                      "run_id":  "20261208-212149-208be0",
+                                      "note":  "T3 V21 t3-golden: project built from scratch only via MCP, compile 0 errors, equals tests/golden/project (38 steps)"
+                                  },
+                       "AC-094":  {
+                                      "milestone":  "M0",
+                                      "status":  "done",
+                                      "versions":  {
+
+                                                   },
+                                      "commit":  "b141f60",
+                                      "run_id":  "20261208-074517-20e58d",
+                                      "note":  "T1 redaction/audit + path guard proptests; T2 e2e_policy/e2e_adversarial traversal; T0 no-network-src + T2 e2e_no_network (Windows netstat; Linux SKIPPED)"
+                                  },
+                       "AC-095":  {
+                                      "milestone":  "M1",
+                                      "status":  "done",
+                                      "versions":  {
+                                                       "V21":  "pass",
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  "37e94df",
+                                      "run_id":  "20261208-082339-t3b002",
+                                      "note":  "T3 V21: orphans-V21 pass (kill-orphans found nothing launched by the run still running)"
+                                  },
+                       "AC-096":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  "criterion benches + scripts/bench.ps1 + baseline; T5 tier in verify; baseline must be re-recorded on a quiet machine (bench.ps1 -UpdateBaseline) before T5 can pass"
+                                  },
+                       "AC-097":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  "ADR-0029: T1 + T2 (e2e_policy_live) on the fake; not committed yet"
+                                  },
+                       "AC-098":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  "ADR-0027 (b): T2 e2e_lifetime on the fake; T3 V21 t3-lifetime cases 7-9 not run"
+                                  },
+                       "AC-099":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass",
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  "20261211-072715-lad8",
+                                      "note":  "ADR-0030: T1 + T2 (fake, e2e_sd_write, t3-sd-write on the fake) pass; T3 V21: lad-loop 20261211-072715-lad8 (cases 84-89) and t3-sd-write 17/17 (2026-12-11, edit strategy copy). Not on real TIA: patch_network rollback in edit strategy direct (fake only). Not committed."
+                                  },
+                       "AC-120":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass",
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  "worker-protocol 6.9: T1 + T2 fake pass; T3 V21 t3-tags-io 2026-12-11 07:52 (32 passed, 1 fake-only skip): bulk create + conflict report, export/import overwrite, names refused; verify run id in PROGRESS"
+                                  },
+                       "AC-121":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass",
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  "worker-protocol 6.9: T2 fake pass; T3 V21 t3-tags-io 2026-12-11 07:52: set_tag / set_tags_bulk in place, unknown culture refused; further-language comment not testable on V21 fixture (only en-US)"
+                                  },
+                       "AC-122":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass",
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  null,
+                                      "note":  "worker-protocol 6.9: T1 + T2 fake pass; T3 V21 t3-tags-io 2026-12-11 07:52: list_addresses on ET 200SP DI, describe, StartAddress set + read back"
+                                  },
+                       "AC-123":  {
+                                      "milestone":  "M6",
+                                      "status":  "in_progress",
+                                      "versions":  {
+                                                       "fake":  "pass",
+                                                       "V21":  "pass"
+                                                   },
+                                      "commit":  null,
+                                      "run_id":  "20261214-t3-hwchan",
+                                      "note":  "worker-protocol 6.10: T2 fake pass (e2e_hw_channels, t3-hw-channels on fake); T3 V21 t3-hw-channels 2026-12-14 21/21 (scenario run directly, full t3.ps1 not run): AQ 2xI ST channels, OperatingRange Value0To20mA written + read back, refusals"
+                                  }
+                   }
+}

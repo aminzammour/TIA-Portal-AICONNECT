@@ -1,0 +1,43 @@
+{
+  "$comment": "T3 fixture spec (SPEC 7.4) built by workers/Tools.Fixtures.V21 via scripts/make-fixtures.ps1. Mirrors FakeProject::sample() in crates/tia-fake-worker/src/model.rs. Block numbers are assigned by TIA (SCL sources carry symbolic names only) and are recorded in fixtures.manifest.json, never assumed. The CPU type identifier is discovered through HardwareCatalog.Find and recorded in the manifest, never written here. The SCL sources are hand-written and unverified until the first make-fixtures run on V21 [VERIFY].",
+  "spec_version": 1,
+  "tia_version": "V21",
+  "project_name": "Sample",
+  "cpu": {
+    "catalog_filters": ["6ES7 511-1AK"],
+    "device_name": "PLC_1",
+    "item_name": "PLC_1"
+  },
+  "block_groups": ["Motors"],
+  "sources": [
+    { "file": "scl/UDT_Motor.scl", "kind": "types" },
+    { "file": "scl/FB_Motor.scl", "kind": "blocks", "group": "Motors" },
+    { "file": "scl/DB_Motor1.scl", "kind": "blocks", "group": "Motors" },
+    { "file": "scl/FC_Scale.scl", "kind": "blocks" },
+    { "file": "scl/DB_Global.scl", "kind": "blocks" }
+  ],
+  "delete_sources_after_generate": true,
+  "tag_table": {
+    "use_default": true,
+    "expected_name": "Default tag table",
+    "tags": [
+      { "name": "Start", "datatype": "Bool", "address": "%I0.0" },
+      { "name": "Stop", "datatype": "Bool", "address": "%I0.1" },
+      { "name": "MotorOn", "datatype": "Bool", "address": "%Q0.0" }
+    ]
+  },
+  "expect": {
+    "plc_software_name": "PLC_1",
+    "blocks": [
+      { "path": "Motors/FB_Motor", "kind": "FB", "language": "SCL" },
+      { "path": "Motors/DB_Motor1", "kind": "InstanceDB" },
+      { "path": "FC_Scale", "kind": "FC", "language": "SCL" },
+      { "path": "DB_Global", "kind": "GlobalDB" }
+    ],
+    "udts": ["UDT_Motor"],
+    "created_by_tia": [
+      { "path": "Main", "kind": "OB" }
+    ]
+  },
+  "compile": { "max_errors": 0 }
+}

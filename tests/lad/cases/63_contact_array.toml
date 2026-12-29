@@ -1,0 +1,16 @@
+description = "Contact on a constant-indexed array element #arr[2]"
+instructions = ["Contact (array element)"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): contacts on array elements (e.g. \"Db\".M[9])"
+
+[interface]
+input = ["arr : Array[0..3] of Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #arr[2] )
+    Coil( #q )
+END_RUNG
+"""

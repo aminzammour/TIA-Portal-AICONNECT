@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "CatalogEntryInfo": {
+      "description": "One hardware catalog entry, exactly as the catalog reports it.",
+      "properties": {
+        "article_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "catalog_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_identifier": {
+          "type": "string"
+        },
+        "type_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "type_identifier"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.catalog_search` result: entries sorted by `type_identifier` (ordinal), then `catalog_path`.",
+  "properties": {
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/CatalogEntryInfo"
+      },
+      "type": "array"
+    },
+    "total": {
+      "description": "Number of entries the catalog returned before the limit.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "entries",
+    "total",
+    "truncated"
+  ],
+  "title": "CatalogSearchResult",
+  "type": "object"
+}

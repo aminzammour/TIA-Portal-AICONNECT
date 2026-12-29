@@ -1,0 +1,17 @@
+description = "modify_member on an FB input: start value, comment, retain, and a boolean attribute"
+expected = "pass"
+source = "FB member layout of tests/golden/lad/26_ton_fb.xml (Remanence, BooleanAttribute ExternalAccessible/...)"
+start = { golden = "lad/26_ton_fb" }
+
+[[ops]]
+op = "modify_member"
+member = { section = "Input", path = ["start"] }
+changes = { start_value = "TRUE", comment = "start the timer", remanence = "Retain" }
+
+[[ops]]
+op = "modify_member"
+member = { section = "Output", path = ["elapsed"] }
+changes = { attributes = [{ name = "ExternalWritable", value = false }] }
+
+[expect]
+contains = ["<StartValue>TRUE</StartValue>", "start the timer", "Remanence=\"Retain\""]

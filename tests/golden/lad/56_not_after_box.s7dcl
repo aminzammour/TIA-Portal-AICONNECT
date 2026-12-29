@@ -1,0 +1,29 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_56_not_after_box" : Void
+    VAR_INPUT
+        go : Bool;
+        v1 : Int;
+    END_VAR
+    VAR_OUTPUT
+        v2 : Int;
+        q : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            
+            Move(
+                in := #v1,
+                out1 => #v2
+            )
+            Not()
+            Coil( #q )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

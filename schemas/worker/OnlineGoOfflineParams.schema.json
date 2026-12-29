@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`online.go_offline` params: end the online connection of the project with the PLC's CPU\n(`OnlineProvider.GoOffline()`), whoever opened it. Nothing is sent to the device.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "description": "Resolve the PLC only; do not go offline (`changed:false`, current state).",
+      "type": "boolean"
+    },
+    "plc": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc"
+  ],
+  "title": "OnlineGoOfflineParams",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+description = "Compare contact GT on Int drives a coil"
+instructions = ["GT_Contact"]
+expected = "pass"
+source = 'real V21 corpus (customer project, local only, anonymised): { S7_Templates := "SrcType := Int" } + XX_Contact( in1, in2 ) for EQ/NE/GT/GE/LE/LT'
+
+[interface]
+input = ["x : Int", "y : Int"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    { S7_Templates := "SrcType := Int" }
+    GT_Contact(
+        in1 := #x,
+        in2 := #y
+    )
+    Coil( #q )
+END_RUNG
+"""

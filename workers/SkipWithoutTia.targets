@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Imported (after Sdk.targets) by projects that compile against a TIA Portal version that is not installed.
+    Overrides the build so that a missing TIA version is a clear message, never a failure (SPEC 3.3).
+    Set TIA_PUBLICAPI_<VER> or install TIA Portal to build the project.
+  -->
+  <Target Name="Build">
+    <Message Importance="high"
+             Text="SKIPPED $(MSBuildProjectName): TIA Portal $(TiaVersionLabel) Openness PublicAPI not found (set TIA_PUBLICAPI_$(TiaVersionLabel) or install TIA Portal $(TiaVersionLabel)); nothing was built." />
+  </Target>
+  <Target Name="Rebuild" DependsOnTargets="Build" />
+</Project>

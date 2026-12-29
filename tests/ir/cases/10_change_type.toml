@@ -1,0 +1,18 @@
+description = "change_type: Move from Int to DInt on both sides (Move has no type template)"
+expected = "pass"
+source = "tests/golden/lad/06_move_1out.xml (Move with Card only)"
+start = { golden = "lad/06_move_1out" }
+
+[[ops]]
+op = "change_type"
+member = { section = "Input", path = ["a"] }
+datatype = "DInt"
+
+[[ops]]
+op = "change_type"
+member = { section = "Output", path = ["b"] }
+datatype = "DInt"
+
+[expect]
+members = ["Input.a : DInt", "Output.b : DInt"]
+parts = [["Move"]]

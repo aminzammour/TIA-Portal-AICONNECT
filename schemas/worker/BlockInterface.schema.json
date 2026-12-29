@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "InterfaceMember": {
+      "properties": {
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "datatype": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "retain": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "start_value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "datatype"
+      ],
+      "type": "object"
+    },
+    "InterfaceSection": {
+      "properties": {
+        "members": {
+          "items": {
+            "$ref": "#/$defs/InterfaceMember"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "`Input`, `Output`, `InOut`, `Static`, `Temp`, `Constant`, `Return`, ...",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "members"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`blocks.get_interface` result.",
+  "properties": {
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/InterfaceSection"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "sections"
+  ],
+  "title": "BlockInterface",
+  "type": "object"
+}

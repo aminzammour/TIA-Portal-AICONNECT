@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Params of `$/cancel`.",
+  "properties": {
+    "id": {
+      "description": "Id of the request to cancel.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "CancelParams",
+  "type": "object"
+}

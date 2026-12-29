@@ -1,0 +1,44 @@
+{
+  "name": "tags.create_tags_bulk / delete_tags_bulk are all-or-nothing: one bad tag creates nothing and keeps the hash (AC-030)",
+  "requires_project": true,
+  "steps": [
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.create_tags_bulk", "params": { "table": "PLC_1/PLC tags/Default tag table", "tags": [
+        { "name": "T_Bulk_1", "datatype": "Int", "address": "%MW160" },
+        { "name": "Start", "datatype": "Bool", "address": "%I1.0" } ] } },
+      "expect": { "ok": true, "result_equals": { "changed": false, "created": [] },
+        "result_array_contains": { "/errors": [ { "name": "Start", "code": "ALREADY_EXISTS" } ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_len": { "/tags": 3 } }
+    },
+    {
+      "request": { "method": "tags.create_tags_bulk", "params": { "table": "PLC_1/PLC tags/Default tag table", "tags": [
+        { "name": "T_Bulk_1", "datatype": "Int", "address": "%MW160" },
+        { "name": "T_Bulk_2", "datatype": "Bool", "address": "%M162.0", "comment": "bulk" } ] } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "created": ["T_Bulk_1", "T_Bulk_2"], "errors": [] } }
+    },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_len": { "/tags": 5 },
+        "result_array_contains": { "/tags": [ { "name": "T_Bulk_1", "datatype": "Int" }, { "name": "T_Bulk_2", "comment": "bulk" } ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h1": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "tags.delete_tags_bulk", "params": { "table": "PLC_1/PLC tags/Default tag table", "names": ["T_Bulk_1", "T_NoSuchTag"] } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h1}" } } },
+    {
+      "request": { "method": "tags.delete_tags_bulk", "params": { "table": "PLC_1/PLC tags/Default tag table", "names": ["T_Bulk_1", "T_Bulk_2"] } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "deleted": ["T_Bulk_1", "T_Bulk_2"] } }
+    },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true, "result_len": { "/tags": 3 } }
+    }
+  ]
+}

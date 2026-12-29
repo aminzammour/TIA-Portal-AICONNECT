@@ -1,0 +1,11 @@
+{
+  "name": "unknown method is JSON-RPC -32601 with tia_code INTERNAL",
+  "requires_project": false,
+  "steps": [
+    {
+      "request": { "method": "nope.nothing", "params": {} },
+      "expect": { "ok": false, "error_rpc_code": -32601, "error_tia_code": "INTERNAL" }
+    },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true } }
+  ]
+}

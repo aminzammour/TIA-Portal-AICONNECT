@@ -1,0 +1,35 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_75_two_moves_parallel" : Void
+    VAR_INPUT
+        go : Bool;
+        v1 : Int;
+    END_VAR
+    VAR_OUTPUT
+        v2 : Int;
+        v3 : Int;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            wire#w1
+            
+            Move(
+                in := #v1,
+                out1 => #v2
+            )
+        END_RUNG
+        RUNG wire#w1
+            
+            Move(
+                in := #v1,
+                out1 => #v3
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

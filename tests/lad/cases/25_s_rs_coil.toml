@@ -1,0 +1,24 @@
+description = "RS box whose Q output drives a coil"
+instructions = ["S_RS"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): element on the Q of a box (seen after S_SR)"
+
+[interface]
+input = ["r : Bool", "s : Bool"]
+in_out = ["mem : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #r )
+    S_RS(
+        operand := #mem,
+        s1 := wire#w1
+    )
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #s )
+END_RUNG wire#w1
+"""

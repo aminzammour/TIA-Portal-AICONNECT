@@ -1,0 +1,23 @@
+description = "OR of three contacts from the power rail"
+instructions = ["Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): rung grammar H-SD-LAD"
+
+[interface]
+input = ["a : Bool", "b : Bool", "c : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #b )
+END_RUNG wire#w1
+RUNG wire#powerrail
+    Contact( #c )
+END_RUNG wire#w1
+"""

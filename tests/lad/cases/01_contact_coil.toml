@@ -1,0 +1,16 @@
+description = "Normally open contact drives a coil"
+instructions = ["Contact", "Coil"]
+expected = "pass"
+source = "help 'Representation of LAD program code in SIMATIC SD format'; real V21 corpus"
+
+[interface]
+input = ["a : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    Coil( #q )
+END_RUNG
+"""

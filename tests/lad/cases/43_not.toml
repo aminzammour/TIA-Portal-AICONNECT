@@ -1,0 +1,17 @@
+description = "Invert RLO (Not) between a contact and a coil"
+instructions = ["Not"]
+expected = "pass"
+source = "help (H-SD-LAD branch example uses Not()); real V21 corpus"
+
+[interface]
+input = ["a : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    Not()
+    Coil( #q )
+END_RUNG
+"""

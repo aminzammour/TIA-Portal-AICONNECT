@@ -1,0 +1,325 @@
+# Source of the SIMATIC SD / LAD writing guide (ADR-0030).
+#
+# `cargo run -p tia-verify --bin lad-loop -- --doc-only` renders it, with the cases of
+# `tests/lad/cases/` and their real-TIA results (`tests/golden/lad/verified.json`), into
+# `docs/sd-lad-guide.md` (people) and `docs/sd-lad-guide.json` (served by tia-mcp:
+# `tia_blocks(action=sd_reference)`, resource `tia://docs/sd-lad`).
+#
+# The prose is ours (no Siemens text). Every example is TIA's own SIMATIC SD re-export of one of
+# our synthetic cases, shown only when that case passed on real TIA (run id printed with it);
+# cases that TIA refused are listed under `refused` with TIA's message.
+
+title = "Writing LAD in SIMATIC SD (.s7dcl) with tia-mcp"
+
+intro = """
+SIMATIC SD is the text form TIA Portal exports and imports for LAD, FBD and SCL blocks (verified
+here on V21 only; earlier versions are not verified by tia-mcp): one program unit per `.s7dcl` file, with titles and comments in a separate `.s7res`.
+tia-mcp imports it with `tia_blocks(action=import_sd)` and changes one network with
+`tia_blocks(action=patch_network)`.
+
+Every example below is the text TIA itself wrote back after importing and compiling one of our
+synthetic test blocks (lad-loop): it is known to import, compile and round-trip unchanged on the
+TIA version and run named next to it. Constructs that TIA refused are in the topic `refused`.
+Anything not shown here is not verified: check it with `lad_check`, then `lad_check_tia`.
+
+Workflow for an agent:
+1. Write the block (or one network) in SD, following the topics below.
+2. `tia_blocks(action=lad_check, document=... | file=..., plc=...)`: syntax and semantic checks, no TIA.
+3. Optionally `tia_blocks(action=lad_check_tia, plc=..., document=...)`: TIA imports and compiles a
+   temporary copy and reports errors per network; the project is left as it was.
+4. `tia_blocks(action=import_sd, ...)` for a whole block, `tia_blocks(action=patch_network, ...)`
+   to replace / insert / delete single networks of an existing block.
+"""
+
+[[topic]]
+id = "structure"
+title = "Document structure"
+text = """
+A document holds exactly one block:
+
+1. The block pragma `{ ... }` with one `key := "value"` per line, separated by `;`. TIA always
+   writes `S7_Optimized`, `S7_PreferredLanguage` (`LAD`) and `S7_Version`; a manual block number is
+   `S7_BlockNumber`; the block title / comment are `S7_BlockTitle` / `S7_BlockComment` (text ids,
+   see topic `texts`). Keys are in alphabetical order.
+   The pragma is required: without `S7_PreferredLanguage` (LAD/FBD) or `S7_EditorMode` (SCL) TIA
+   refuses the import ("Please use either ... pragma"; V21, t3-field-patch 2026-12-14) and `lad_check`
+   reports `SD_BLOCK_PRAGMA`.
+2. The header: `FUNCTION "Name" : Void` (FC; another return type gives `Ret_Val`),
+   `FUNCTION_BLOCK "Name"` (FB) or `ORGANIZATION_BLOCK "Name"` (OB, no number: TIA gives a
+   program-cycle OB, case 66). The name must equal the `name` argument of `import_sd`.
+3. Interface sections like SCL: `VAR_INPUT`, `VAR_OUTPUT`, `VAR_IN_OUT`, `VAR` (FB statics),
+   `VAR_TEMP`, `VAR CONSTANT`, each closed by `END_VAR`, one `name : Type [:= start];` per line.
+   TIA writes some member names in double quotes (`"a" : Bool;`, `"a1" : Bool;`): names that could
+   be read as keywords or addresses. Uses are then `#"a"`; whether TIA accepts other names written quoted is not verified.
+4. One network after the other: a network pragma `{ S7_Language := "LAD" }` (plus title / comment
+   ids), `NETWORK`, the rungs, `END_NETWORK`. Networks have no numbers: TIA numbers them in
+   document order (Network 1, 2, ...).
+5. `END_FUNCTION`, `END_FUNCTION_BLOCK` or `END_ORGANIZATION_BLOCK`.
+
+Indentation is free on import (TIA writes 4 spaces per level). A blank line inside a rung right
+before a box means "ENO disabled" (see topic `templates`): do not use blank lines for layout
+inside a rung.
+"""
+cases = ["01_contact_coil", "66_ob_cycle", "67_multi_network"]
+document = true
+
+[[topic]]
+id = "rungs"
+title = "Rungs, series, parallel branches"
+text = """
+A LAD network is a list of rungs. `RUNG wire#powerrail` starts at the left power rail; the
+elements follow in editor order (left to right) and `END_RUNG` closes the rung.
+
+- **Series (AND)**: elements one after the other in the same rung.
+- **Branch point**: a bare line `wire#w1` inside a rung marks a point other rungs connect to.
+- **Parallel (OR)**: a second rung ending with `END_RUNG wire#w1` joins the first rung at `w1`;
+  `RUNG wire#powerrail ... END_RUNG wire#w1` is an OR from the power rail.
+- **Branch out**: `RUNG wire#w1 ... END_RUNG` starts at point `w1` and runs to its own coils.
+- Box inputs fed by logic: `pin := wire#w1` with the logic in a rung ending at `wire#w1`.
+- Ids are free text (TIA writes `w1`, `w2`, ... in order of appearance). Every id joins
+  at least two places.
+- Rung order TIA writes: main rungs first; after a rung, the rungs of the points it names;
+  parallels close inside out. Any order that describes the same circuit imports; TIA writes it
+  back in its own order.
+
+Two independent circuits in one network are two rungs starting at the power rail.
+"""
+cases = [
+    "21_series_and",
+    "20_parallel_or",
+    "71_or_three",
+    "69_branch_mid_rejoin",
+    "70_parallel_coils",
+    "73_nested_or",
+    "76_two_circuits",
+    "77_coil_mid_rung",
+    "78_branch_or_then_series",
+    "82_branch_of_branch",
+]
+
+[[topic]]
+id = "contacts_coils"
+title = "Contacts, coils, set / reset, edges, NOT"
+text = """
+Bit instructions take their operand positionally: `Contact( #a )`.
+
+| SD | LAD element |
+|---|---|
+| `Contact( x )` | normally open contact |
+| `I_Contact( x )` | normally closed contact |
+| `Coil( x )` | coil (assignment) |
+| `I_Coil( x )` | negated coil |
+| `S_Coil( x )` / `R_Coil( x )` | set / reset coil |
+| `Not()` | invert RLO |
+| `P_Contact( operand := x, bit := m )` / `N_Contact( ... )` | edge contact, `m` = edge memory bit |
+| `P_Trig( m )` / `N_Trig( m )` | edge of the RLO, `m` = edge memory bit |
+
+An edge memory bit has to keep its value between calls: the verified examples use an InOut of
+the FC; a static of an FB or a global bit serve the same purpose, a temp does not.
+"""
+cases = [
+    "01_contact_coil",
+    "02_i_contact",
+    "03_i_coil",
+    "04_s_coil",
+    "05_r_coil",
+    "43_not",
+    "33_p_contact",
+    "34_n_contact",
+    "31_p_trig",
+    "32_n_trig",
+    "22_xor_contacts",
+]
+
+[[topic]]
+id = "compare"
+title = "Comparators"
+text = """
+Compare contacts sit in the rung like a contact: `EQ_Contact`, `NE_Contact`, `GT_Contact`,
+`GE_Contact`, `LT_Contact`, `LE_Contact`, with `in1 := ...` and `in2 := ...` and the type in the
+element pragma `{ S7_Templates := "SrcType := Int" }` (written on the line before the
+instruction).
+"""
+cases = ["08_eq_int", "10_gt_int", "14_eq_real", "19_lt_real", "80_compare_or_contact"]
+
+[[topic]]
+id = "timers"
+title = "Timers (TON, TOF, TP)"
+text = """
+IEC timers are calls on an instance: `#T1.TON( pt := T#5s, et => #elapsed )` preceded by
+`{ S7_Templates := "time_type := Time" }`. The IN input is the rung (the logic before the
+call); Q is the rung after it (a coil after the call takes Q).
+
+The verified instance is a static of the FB (multi-instance) of type `TON_TIME` / `TOF_TIME` /
+`TP_TIME` (or `IEC_TIMER`), declared in `VAR`. An FC has no statics: case `87_ton_global_db`
+shows whether a timer in a global DB (`"Db".T1.TON( ... )`) is accepted.
+"""
+cases = ["26_ton_fb", "27_tof_fb", "28_tp_fb", "29_ton_iec_timer", "30_ton_q_coil", "74_ton_in_or", "87_ton_global_db"]
+
+[[topic]]
+id = "counters"
+title = "Counters (CTU, CTD, CTUD)"
+text = """
+Like timers: `#C1.CTU( r := ..., pv := 10, cv => #count )` with
+`{ S7_Templates := "value_type := Int" }` and a static of type `CTU_INT` / `CTD_INT` / `CTUD_INT`.
+The counting input (CU / CD) is the rung; other Bool inputs (`r`, `ld`, `cd` of CTUD) take a
+`wire#` from another rung or an operand.
+"""
+cases = ["48_ctu_fb", "49_ctd_fb", "50_ctud_fb", "79_rs_set_or_ctu"]
+
+[[topic]]
+id = "flipflops"
+title = "Set / reset flip-flops (SR, RS)"
+text = """
+`S_SR( operand := #mem, r1 := wire#w1 )` (S from the rung, reset input `r1`) and
+`S_RS( operand := #mem, s1 := wire#w1 )` (reset from the rung, set `s1`). `operand` is the
+flip-flop bit (keep it between calls); the second input usually comes from another rung through a
+`wire#`; Q is the rung after the box.
+"""
+cases = ["24_s_sr", "23_s_rs", "25_s_rs_coil", "72_sr_reset_or"]
+
+[[topic]]
+id = "move_convert"
+title = "MOVE, CONVERT, LIMIT, MIN / MAX, block moves"
+text = """
+Boxes take named pins: inputs `:=`, outputs `=>`. EN is the rung before the box, ENO the rung after
+it (a coil after a box takes ENO).
+
+- `Move( in := x, out1 => y )`; more outputs `out2`, `out3`, ...
+- `Convert( in := x, out => y )` with `{ S7_Templates := "[SrcType := Int, DestType := Real]" }`.
+- `Limit( min := 0, in := x, max := 31, out => y )`, `MIN` / `MAX` with `in1`, `in2`, ... `out`.
+- `S_Move` for strings, `GatherBlock`, `FillBlockI` as in the examples.
+
+A box output cannot be wired straight into the next box's input in SD (topic `refused`): use a
+temp variable between them.
+"""
+cases = [
+    "06_move_1out",
+    "07_move_2out",
+    "54_move_move_chain",
+    "55_move_then_coil",
+    "75_two_moves_parallel",
+    "41_convert_int_real",
+    "42_limit_int",
+    "59_max_int",
+    "60_min_int",
+    "57_s_move",
+    "61_gather_block",
+    "62_fill_block_i",
+]
+
+[[topic]]
+id = "math"
+title = "Arithmetic and CALCULATE"
+text = """
+`Add`, `Sub`, `Mul`, `Div` with `in1`, `in2`, `out` (`Add` / `Mul` take more inputs `in3`, ...),
+type in `{ S7_Templates := "SrcType := Int" }` (also accepted without the pragma: TIA infers the
+type from the operands). `Inc( #n )` / word logic `Xor( in1, in2, out )`.
+
+`Calculate` gets its expression in the element pragma:
+
+```
+{
+    S7_Templates := "SrcType := Real";
+    S7_Expression := "IN1*IN2/IN3"
+}
+Calculate(
+    in1 := #r1,
+    in2 := #r2,
+    in3 := #r3,
+    out => #r4
+)
+```
+
+The expression names inputs (`IN1`, `IN2`, ...) and operators / functions. Operands do not belong
+in it. Constants go on an input (`in2 := 27648.0` and `IN1/IN2`, case 85); a constant inside the
+expression does not compile (cases 84 and 86 below).
+"""
+cases = [
+    "35_add_int",
+    "36_sub_int",
+    "37_mul_int",
+    "38_div_int",
+    "39_add_real",
+    "40_add_no_template",
+    "46_inc",
+    "47_xor_word",
+    "58_calculate",
+    "84_calc_const_expr",
+    "85_calc_const_pin",
+    "86_calc_const_int_expr",
+]
+
+[[topic]]
+id = "calls"
+title = "Calls of FCs and FBs (single and multi-instance)"
+text = """
+- **FC**: `"FC_Name"( par := ..., out => ... )`, inputs `:=`, outputs `=>`, EN from the rung.
+- **FB with an instance DB**: `"IDB_Name"( ... )`: the call names the instance DB (it must exist;
+  `tia_db(action=create_instance)`).
+- **FB as multi-instance** (inside an FB): declare a static `sub : _.FB_Name;` (`_.` before the
+  type name of a user FB) and call `#sub( ... )`.
+- An unconnected pin is written with nothing after the operator: `inN :=  ,` / `outQ =>`.
+- TIA writes the parameters inputs first and outputs last (`Ret_Val` first among the outputs).
+"""
+cases = ["44_call_fc", "51_idb_call", "52_idb_call_unconnected", "53_multi_instance_call", "88_multi_instance_quoted"]
+
+[[topic]]
+id = "operands"
+title = "Operands"
+text = """
+- Local (interface) operands: `#name`, quoted when needed `#"a"`, members `#st.x`, array
+  elements `#arr[2]`.
+- Global tags, constants and DBs in double quotes: `"Start"`, `"Db".a.b`, `"Db".arr[3]`; global
+  constants such as `"TRUE"` are quoted too.
+- Literals as in SCL: `5`, `27648.0`, `T#5s`, `16#FF`, `TRUE`.
+- Every `#` operand must be declared in the interface; every global must exist in the PLC
+  (`lad_check` checks both; globals only when the PLC's export cache is there).
+"""
+cases = ["45_fixture_tags", "63_contact_array", "64_contact_struct", "65_contact_db", "89_undeclared_local"]
+
+[[topic]]
+id = "templates"
+title = "Element pragmas and ENO"
+text = """
+Typed boxes carry an element pragma on the line(s) before them: one entry `{ S7_Templates :=
+"SrcType := Int" }`, several entries one per line separated by `;` (as TIA writes `Calculate`
+and `Limit`). Template names differ per instruction (`SrcType`, `DestType`, `value_type`,
+`time_type`, ...): copy them from the examples of the instruction.
+
+ENO: new `Move`, `Mul`, `Div` and template-less `Add` boxes come back ENO-disabled, which SD shows
+as a blank line right before the box. `S7_GenerateENO := "TRUE"` in the element pragma keeps ENO
+(as TIA writes `Limit`). Hand-written text should not put blank lines inside rungs unless meant.
+"""
+cases = ["37_mul_int", "42_limit_int", "56_not_after_box"]
+
+[[topic]]
+id = "texts"
+title = "Block and network titles and comments"
+text = """
+SD keeps texts out of the `.s7dcl`: the pragmas hold text ids (`S7_NetworkTitle := "MLC_t1"`,
+`S7_NetworkComment`, `S7_BlockTitle`, `S7_BlockComment`) and the `.s7res` file (YAML) holds the
+texts per language:
+
+```
+MultiLingualTexts:
+  - id: MLC_t1
+    en-US: Start condition
+```
+
+TIA keeps the ids it is given. With tia-mcp you do not need to write ids or the `.s7res`: pass
+`network_texts: [{network: 1, title: "...", comment: "..."}]` (and `block_title` /
+`block_comment`) to `import_sd` / `patch_network`; a plain string is the project's editing
+language, `{"en-US": "...", "it-IT": "..."}` sets several languages.
+"""
+cases = ["68_titles_comments"]
+resources = true
+
+[[topic]]
+id = "refused"
+title = "What TIA refused"
+text = """
+Constructs real TIA did not accept (import or compile), with its message. `lad_check` reports the
+ones it can recognise (code in brackets).
+"""
+refused = true

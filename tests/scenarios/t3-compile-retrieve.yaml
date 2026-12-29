@@ -1,0 +1,93 @@
+# T3 field log 2026-12-15 (mode edit, edit strategy direct):
+#   * compile message list: listing (per-severity totals, listed counts, truncated), max_messages and severity filter,
+#     warning COMPILE_MESSAGES_TRUNCATED and meta.truncated when the list is incomplete;
+#   * a compile reports project_modified as TIA reports it right after the compile (status agrees) and that saving is
+#     up to the person; real V21 (T3 run t3-v21-7611035-a): compiling the up-to-date fixture PLC_1 leaves it unmodified;
+#   * retrieve_archive runs detached: with a 1 s wait budget (session_env) the first answer is retrieve_in_progress,
+#     status answers at once from what the server knows (busy, retrieve.state running), other calls are refused with
+#     TIMEOUT, status then reports the completion, the same call again delivers the opened project. Real V21 (T3 runs
+#     t3cr-v21-c, t3cr-v21-e: 975 ms): the archive of the small fixture is retrieved within the minimum wait budget (1 s), so the running
+#     state cannot be observed with it: those steps are fake_only (T2, --delay-first); on the real worker the first call
+#     delivers the opened project. Project.Archive(dir, name, mode) writes the file under exactly `name` (no .zap21
+#     added), so the scenario names it Sample.zap21.
+# The archive is made by the scenario itself (real only): the fixture project is saved and archived through
+# tia_object invoke Project.Archive into the session export folder (an allowed root), then closed and retrieved into
+# ${fixtures}/Retrieved. V19 -> V21 upgrade is not exercised (no V19 archive is made here).
+# T2 (fake): runs as is via e2e_scenario.rs; the fake generates compile messages (--compile-messages) and answers the
+#   retrieve of the empty fixture archive after 3 s (--delay-first).
+# T3 (real): scripts/t3.ps1 check compileretrieve-<Version>: copy the fixture project folder to
+#   <scratch>\compileretrieve\Sample\, then tia-mcp e2e tests/scenarios/t3-compile-retrieve.yaml --worker <Worker.Vxx.exe>
+#   --project <scratch>\compileretrieve\Sample\Sample.ap21 --allowed-root <scratch>\compileretrieve
+{
+  "name": "t3-compile-retrieve",
+  "mode": "edit",
+  "edit_strategy": "direct",
+  "fake_args": ["--compile-messages=1,3,5", "--delay-first=session.retrieve_archive=3000"],
+  "session_env": { "main": { "TIA_MCP_EXPORT_WAIT_S": "1" } },
+  "fixtures": ["Sample/Sample.ap21", "Arch/Sample.zap21"],
+  "project": "${fixtures}/Sample/Sample.ap21",
+  "steps": [
+    { "name": "launch TIA headless", "tool": "tia_session", "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } } },
+    { "name": "open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample", "modified": false } } } },
+
+    { "name": "compile PLC_1: listing with totals, project_modified", "tool": "tia_blocks",
+      "args": { "action": "compile", "path": "PLC_1" },
+      "expect": { "ok": true, "data": { "listing": { "truncated": false, "max": 1000, "filter": "all" } } },
+      "save": { "pm": "/data/project_modified" } },
+    { "name": "status: project_modified of the compile is what TIA reports", "tool": "tia_session", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample", "modified": "${pm}" } } } },
+    { "name": "real V21: compiling the up-to-date fixture PLC_1 leaves the project unmodified", "real_only": true,
+      "tool": "tia_session", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample", "modified": false } } } },
+    { "name": "compile with max_messages 1: explicit truncation", "tool": "tia_blocks",
+      "args": { "action": "compile", "path": "PLC_1", "max_messages": 1 },
+      "expect": { "ok": true, "truncated": true, "warnings": ["COMPILE_MESSAGES_TRUNCATED"],
+                  "data": { "listing": { "truncated": true, "max": 1 } } } },
+    { "name": "compile with severity error: only errors listed, nothing admitted missing", "tool": "tia_blocks",
+      "args": { "action": "compile", "path": "PLC_1", "severity": "error" },
+      "expect": { "ok": true, "data": { "listing": { "truncated": false, "filter": "error" } } } },
+
+    { "name": "save (an archive needs a saved project)", "tool": "tia_session", "args": { "action": "save" },
+      "expect": { "ok": true } },
+    { "name": "archive the project into the export folder", "real_only": true, "tool": "tia_object",
+      "args": { "action": "invoke", "path": "Project", "method": "Archive",
+                "args": [ { "$export": "A" }, "Sample.zap21", "Compressed" ] },
+      "expect": { "ok": true, "data": { "invoked": true } },
+      "save": { "archive": "/data/exports/0/file_path" } },
+    { "name": "close the project", "tool": "tia_session", "args": { "action": "close_project" },
+      "expect": { "ok": true } },
+
+    { "name": "retrieve (fake archive): answers retrieve_in_progress within the wait budget", "fake_only": true,
+      "tool": "tia_session",
+      "args": { "action": "retrieve_archive", "archive": "${fixtures}/Arch/Sample.zap21", "target_dir": "${fixtures}/Retrieved" },
+      "expect": { "ok": true, "warnings": ["RETRIEVE_IN_PROGRESS"], "data": { "status": "retrieve_in_progress", "state": "running" } } },
+    { "name": "retrieve (real archive): the call delivers the opened project (repeated while it answers retrieve_in_progress; the fixture archive took 975 ms in t3cr-v21-e, just under the 1 s budget)",
+      "real_only": true, "tool": "tia_session",
+      "args": { "action": "retrieve_archive", "archive": "${archive}", "target_dir": "${fixtures}/Retrieved" },
+      "repeat_while": { "pointer": "/data/status", "equals": "retrieve_in_progress", "max": 600, "delay_ms": 1000 },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" }, "upgraded": false } } },
+    { "name": "status (real): the retrieved project is open", "real_only": true, "tool": "tia_session",
+      "args": { "action": "status" }, "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "status answers without the busy worker and names the retrieve", "fake_only": true, "tool": "tia_session",
+      "args": { "action": "status" },
+      "expect": { "ok": true, "warnings": ["RETRIEVE_IN_PROGRESS"],
+                  "data": { "busy": "retrieve_archive", "retrieve": { "state": "running" } } } },
+    { "name": "another call is refused while TIA retrieves", "fake_only": true, "tool": "tia_project",
+      "args": { "action": "list_plc_software" },
+      "expect": { "ok": false, "error_code": "TIMEOUT", "error_contains": "retrieving" } },
+    { "name": "status reports the completion", "fake_only": true, "tool": "tia_session", "args": { "action": "status" },
+      "repeat_while": { "pointer": "/data/retrieve/state", "equals": "running", "max": 600, "delay_ms": 1000 },
+      "expect": { "ok": true, "data": { "retrieve": { "state": "completed", "project": { "name": "Sample" } },
+                  "project": { "name": "Sample" } } } },
+    { "name": "the same call delivers the opened project (fake)", "fake_only": true, "tool": "tia_session",
+      "args": { "action": "retrieve_archive", "archive": "${fixtures}/Arch/Sample.zap21", "target_dir": "${fixtures}/Retrieved" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "the retrieved project is usable", "tool": "tia_project", "args": { "action": "list_plc_software" },
+      "expect": { "ok": true } },
+    { "name": "disconnect (nothing to keep)", "tool": "tia_session", "args": { "action": "disconnect", "discard": true },
+      "expect": { "ok": true } }
+  ]
+}

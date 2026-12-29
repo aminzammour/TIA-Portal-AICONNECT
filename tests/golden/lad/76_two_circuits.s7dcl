@@ -1,0 +1,27 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_76_two_circuits" : Void
+    VAR_INPUT
+        "a" : Bool;
+        "b" : Bool;
+    END_VAR
+    VAR_OUTPUT
+        q1 : Bool;
+        q2 : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #"a" )
+            Coil( #q1 )
+        END_RUNG
+        RUNG wire#powerrail
+            Contact( #"b" )
+            Coil( #q2 )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

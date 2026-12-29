@@ -1,0 +1,24 @@
+description = "SR flip-flop box: S from the rung, R1 from a parallel branch, Q drives a coil"
+instructions = ["S_SR"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): S_SR( operand, r1 := wire#w1 ) + element on Q + RUNG wire#powerrail ... END_RUNG wire#w1"
+
+[interface]
+input = ["r : Bool", "s : Bool"]
+in_out = ["mem : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #s )
+    S_SR(
+        operand := #mem,
+        r1 := wire#w1
+    )
+    Coil( #q )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #r )
+END_RUNG wire#w1
+"""

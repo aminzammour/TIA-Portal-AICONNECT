@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "HwDeviceInfo": {
+      "properties": {
+        "items": {
+          "description": "Every device item below the device, sorted by path.",
+          "items": {
+            "$ref": "#/$defs/HwItemInfo"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "order_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "items"
+      ],
+      "type": "object"
+    },
+    "HwItemInfo": {
+      "description": "One device item (flattened, path order).",
+      "properties": {
+        "built_in": {
+          "default": false,
+          "description": "Built-in (cannot be unplugged), e.g. a CPU's PROFINET interface.",
+          "type": "boolean"
+        },
+        "classification": {
+          "description": "`DeviceItem.Classification` as a stable string (`CPU`, `HM`, `None`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "firmware_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "network_interface": {
+          "default": false,
+          "description": "The item offers the `NetworkInterface` service (nodes, IO connectors / controllers).",
+          "type": "boolean"
+        },
+        "order_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "position": {
+          "description": "`DeviceItem.PositionNumber` (slot / position in the parent).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.list_devices` result: devices sorted by path; `truncated` when more than\n[`HW_MAX_ITEMS`] items exist (the rest are omitted).",
+  "properties": {
+    "devices": {
+      "items": {
+        "$ref": "#/$defs/HwDeviceInfo"
+      },
+      "type": "array"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "devices",
+    "truncated"
+  ],
+  "title": "HwListResult",
+  "type": "object"
+}

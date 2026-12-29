@@ -1,0 +1,36 @@
+{
+  "name": "blocks.create_from_source over an existing block needs overwrite:true; the refused call keeps the hash; overwrite really replaces the code (export shows the new body: a peer project reports GenerateBlocksFromSource may keep the old code) (AC-042 semantics)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors", "file_name": "T_FB_Ovr.scl",
+        "source_text": "FUNCTION_BLOCK \"T_FB_Ovr\"\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_INPUT\n      In1 : Bool;\n   END_VAR\n\n   VAR_OUTPUT\n      Out1 : Bool;\n   END_VAR\n\n\nBEGIN\n\t#Out1 := #In1;\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "generated": [ "PLC_1/Program blocks/Motors/T_FB_Ovr" ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h1": "/hash" }, "expect": { "ok": true } },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors", "file_name": "T_FB_Ovr.scl",
+        "source_text": "FUNCTION_BLOCK \"T_FB_Ovr\"\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_INPUT\n      In1 : Bool;\n   END_VAR\n\n   VAR_OUTPUT\n      Out1 : Bool;\n   END_VAR\n\n\nBEGIN\n\t#Out1 := NOT #In1;\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h1}" } } },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors", "file_name": "T_FB_Ovr.scl", "overwrite": true,
+        "source_text": "FUNCTION_BLOCK \"T_FB_Ovr\"\n{ S7_Optimized_Access := 'TRUE' }\nVERSION : 0.1\n   VAR_INPUT\n      In1 : Bool;\n   END_VAR\n\n   VAR_OUTPUT\n      Out1 : Bool;\n   END_VAR\n\n\nBEGIN\n\t#Out1 := NOT #In1;\nEND_FUNCTION_BLOCK\n" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "generated": [ "PLC_1/Program blocks/Motors/T_FB_Ovr" ] } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_not_equals": { "hash": "${h1}" } } },
+    {
+      "request": { "method": "blocks.list", "params": { "plc": "PLC_1", "group": "PLC_1/Program blocks/Motors" } },
+      "expect": { "ok": true, "result_len": { "/blocks": 3 } }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/T_FB_Ovr", "format": "scl_source" } },
+      "expect": { "ok": true, "export_file_contains": "NOT #In1" }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1/Program blocks/Motors/T_FB_Ovr" } },
+      "expect": { "ok": true, "result_equals": { "errors": 0 } }
+    }
+  ]
+}

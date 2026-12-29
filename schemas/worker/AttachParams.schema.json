@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`session.attach` params.\n\nWith `pid` the worker attaches to exactly that process (NOT_FOUND if it is not running); without it,\nit tries the running processes in turn, those with an open project first. Each attempt is bounded by\n`timeout_s` (default 60 s); an Openness security refusal stops the search at\nonce (AWAITING_USER_APPROVAL).",
+  "properties": {
+    "pid": {
+      "description": "Process id (see `session.list_running`); omitted = choose automatically.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timeout_s": {
+      "description": "Seconds to wait for one attach attempt (1..=600, default 60).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "title": "AttachParams",
+  "type": "object"
+}

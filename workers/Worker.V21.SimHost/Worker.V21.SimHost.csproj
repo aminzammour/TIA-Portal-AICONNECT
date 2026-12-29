@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    PLCSIM Advanced helper of Worker.V21 (docs/worker-protocol.md section 6.3.1). The only tia-mcp process that loads
+    the PLCSIM Advanced runtime API; it never references or loads Siemens.Engineering (Openness): both in one process
+    made a powered-on instance shut down at the next Openness call (docs/verified-facts.md M5).
+    Built into the same folder as Worker.V21.exe and installed next to it (scripts/install-worker.ps1). Not an
+    Openness client, so it needs no Openness AllowList entry. Links the shared Tia.Worker.Common sources.
+    Without PLCSIM Advanced V8.0 it still builds (without PLCSIM_ADV_API) and answers sim.status available:false.
+  -->
+  <PropertyGroup>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Worker.V21.SimHost</AssemblyName>
+    <RootNamespace>Tia.Worker.SimHost</RootNamespace>
+    <DefineConstants>$(DefineConstants);TIA_V21;SIMHOST</DefineConstants>
+    <OutputPath>$(TiaWorkersRoot)bin\V21\$(Configuration)\</OutputPath>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(TiaWorkerCommonDir)**\*.cs" Link="Common\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(TiaWorkersRoot)Worker.V21.Handlers\Compat\SimApi.cs" Link="Shared\SimApi.cs" />
+    <Compile Include="$(TiaWorkersRoot)Worker.V21.Handlers\Handlers\SimDialogs.cs" Link="Shared\SimDialogs.cs" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(PlcsimAdvV8Available)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLCSIM_ADV_API</DefineConstants>
+  </PropertyGroup>
+  <!-- PLCSIM Advanced V8.0 runtime API: referenced from its installation only, never copied (Private=False). -->
+  <ItemGroup Condition="'$(PlcsimAdvV8Available)' == 'true'">
+    <Reference Include="Siemens.Simatic.Simulation.Runtime.Api.x64">
+      <HintPath>$(PlcsimAdvV8ApiDir)Siemens.Simatic.Simulation.Runtime.Api.x64.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+description = "A branch that opens another branch (three coils), plus an OR from the power rail at the start"
+instructions = ["Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): checks the order of nested branch rungs"
+
+[interface]
+input = ["a : Bool", "b : Bool", "c : Bool", "d : Bool"]
+output = ["q1 : Bool", "q2 : Bool", "q3 : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    Contact( #b )
+    wire#w2
+    Coil( #q1 )
+END_RUNG
+RUNG wire#powerrail
+    Contact( #d )
+END_RUNG wire#w1
+RUNG wire#w2
+    Contact( #c )
+    wire#w3
+    Coil( #q2 )
+END_RUNG
+RUNG wire#w3
+    Coil( #q3 )
+END_RUNG
+"""

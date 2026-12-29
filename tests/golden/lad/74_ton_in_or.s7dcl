@@ -1,0 +1,34 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION_BLOCK "T_LADFB_74_ton_in_or"
+    VAR_INPUT
+        "a" : Bool;
+        "b" : Bool;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+    END_VAR
+    VAR
+        T1 : TON_TIME;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #"a" )
+            wire#w1
+            { S7_Templates := "time_type := Time" }
+            #T1.TON(
+                pt := T#3s,
+                et =>  
+            )
+            Coil( #q )
+        END_RUNG
+        RUNG wire#powerrail
+            Contact( #"b" )
+        END_RUNG wire#w1
+    END_NETWORK
+END_FUNCTION_BLOCK

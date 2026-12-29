@@ -1,0 +1,32 @@
+description = "set_network_title, set_network_comment and set_comment on block, block title and an interface member"
+expected = "pass"
+source = "MultilingualText layout of tests/golden/lad/68_titles_comments.xml (real V21 export)"
+start = { golden = "lad/01_contact_coil" }
+
+[[ops]]
+op = "set_network_title"
+network = { index = 0 }
+text = "Contact drives coil"
+
+[[ops]]
+op = "set_network_comment"
+network = { index = 0 }
+text = "written by the IR loop"
+
+[[ops]]
+op = "set_comment"
+target = "block"
+text = "Block comment from the IR"
+
+[[ops]]
+op = "set_comment"
+target = "block_title"
+text = "IR block title"
+
+[[ops]]
+op = "set_comment"
+target = { member = { section = "Input", path = ["a"] } }
+text = "input a"
+
+[expect]
+contains = ["<Text>Contact drives coil</Text>", "<Text>written by the IR loop</Text>", "<Text>Block comment from the IR</Text>", "<Text>IR block title</Text>", "input a"]

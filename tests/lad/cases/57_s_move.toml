@@ -1,0 +1,20 @@
+description = "S_Move (string move), ENO-disabled like in the corpus"
+instructions = ["S_Move"]
+expected = "pass"
+source = "real V21 corpus (local only, anonymised): empty line + S_Move( in := ..., out => ... )"
+
+[interface]
+input = ["go : Bool", "s1 : String"]
+output = ["s2 : String"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    S_Move(
+        in := #s1,
+        out => #s2
+    )
+END_RUNG
+"""

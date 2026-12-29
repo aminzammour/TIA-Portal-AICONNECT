@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "AttributeAccess": {
+      "description": "Access of an Openness attribute.",
+      "enum": [
+        "read",
+        "readwrite",
+        "write"
+      ],
+      "type": "string"
+    },
+    "AttributeInfo": {
+      "properties": {
+        "access": {
+          "$ref": "#/$defs/AttributeAccess"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "access"
+      ],
+      "type": "object"
+    },
+    "ChildKind": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "description": "Composition name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "MethodInfo": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/ParameterInfo"
+          },
+          "type": "array"
+        },
+        "return_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "parameters",
+        "return_type"
+      ],
+      "type": "object"
+    },
+    "ParameterInfo": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`object.describe` result.",
+  "properties": {
+    "attributes": {
+      "items": {
+        "$ref": "#/$defs/AttributeInfo"
+      },
+      "type": "array"
+    },
+    "children": {
+      "items": {
+        "$ref": "#/$defs/ChildKind"
+      },
+      "type": "array"
+    },
+    "methods": {
+      "items": {
+        "$ref": "#/$defs/MethodInfo"
+      },
+      "type": "array"
+    },
+    "services": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "attributes",
+    "children",
+    "services",
+    "methods"
+  ],
+  "title": "ObjectDescription",
+  "type": "object"
+}

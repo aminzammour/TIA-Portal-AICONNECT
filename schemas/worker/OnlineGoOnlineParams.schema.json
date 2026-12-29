@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "OnlineTarget": {
+      "description": "Where a compare or download goes.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A PLCSIM Advanced instance (by instance name) reached through the PG/PC interface `PLCSIM`\n(softbus: nothing touches a real network).",
+          "properties": {
+            "instance": {
+              "description": "PLCSIM Advanced instance name, e.g. `tia-mcp-sim`.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "plcsim",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "instance"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A device on a real network: its IP address and PROFINET device name, through the named PG/PC\ninterface of this PC.",
+          "properties": {
+            "ip": {
+              "description": "IPv4 address of the target interface.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "device",
+              "type": "string"
+            },
+            "pc_interface": {
+              "description": "PG/PC interface name as TIA lists it (`online.configuration` `modes[].pc_interfaces[].name`).",
+              "type": "string"
+            },
+            "pn_name": {
+              "description": "PROFINET device name of the target (must match the allowlist entry).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "ip",
+            "pn_name",
+            "pc_interface"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`online.go_online` params: connect the project online with the PLC's CPU through the target's PG/PC\ninterface (`OnlineProvider.GoOnline()`), and stay online. Same target resolution, TLS and password rules\nas `online.compare`.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "description": "Resolve the PLC, its configuration and the target only; do not go online (`changed:false`, current state).",
+      "type": "boolean"
+    },
+    "interactive_password": {
+      "description": "When going online asks for a password, show the tia-mcp password dialog to the person at the PC\n(ADR-0023; default false: `PASSWORD_REQUIRED`). The value never leaves the worker.",
+      "type": "boolean"
+    },
+    "plc": {
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/OnlineTarget"
+    },
+    "trust_certificate": {
+      "description": "Trust the TLS certificate the target presents (explicit confirmation; default false). Not needed for a\nPLCSIM instance this worker created.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "plc",
+    "target"
+  ],
+  "title": "OnlineGoOnlineParams",
+  "type": "object"
+}

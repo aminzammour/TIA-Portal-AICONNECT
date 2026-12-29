@@ -1,0 +1,24 @@
+description = "CTD on a multi-instance static (CTD_INT) of an FB"
+instructions = ["CTD"]
+expected = "unknown"
+source = "guess: no counter in our corpus; call shape by analogy with #T1.TON (template value_type as for Limit, pins from the instruction reference)"
+block = "FB"
+
+[interface]
+input = ["down : Bool", "load : Bool"]
+output = ["q : Bool", "count : Int"]
+static = ["C1 : CTD_INT"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #down )
+    { S7_Templates := "value_type := Int" }
+    #C1.CTD(
+        ld := #load,
+        pv := 10,
+        cv => #count
+    )
+    Coil( #q )
+END_RUNG
+"""

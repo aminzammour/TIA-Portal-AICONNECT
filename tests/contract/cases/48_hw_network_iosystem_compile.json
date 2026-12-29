@@ -1,0 +1,90 @@
+{
+  "name": "hw: subnet PN_1 (dry run keeps the hash, ALREADY_EXISTS), connect CPU and IM interfaces (second connect changed:false, next free IP), IO system IO_1 number 100 on the CPU interface (IM has no IO controller, second IO system refused), assign the IM (again changed:false), list_subnets, CPU V2.8 hardware compile without errors, CPU V2.9 compile errors, delete the IO system",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase48" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } }, "capture": { "cpu": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "OrderNumber:6ES7 155-6AU01-0BN0/V4.2" } }, "capture": { "im": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "PLC_1", "item_name": "PLC_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${im}", "name": "ET_1", "item_name": "IM_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.list_subnets", "params": {} }, "expect": { "ok": true, "result_equals": { "subnets": [] } } },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_subnet", "params": { "name": "PN_1", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true, "path": "Networks/PN_1" } } },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    { "request": { "method": "hw.create_subnet", "params": { "name": "PN_1" } }, "expect": { "ok": true, "result_equals": { "changed": true, "path": "Networks/PN_1" } } },
+    { "request": { "method": "hw.create_subnet", "params": { "name": "PN_1" } }, "expect": { "ok": false, "error_tia_code": "ALREADY_EXISTS" } },
+    {
+      "request": { "method": "hw.connect_interface", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "subnet": "Networks/PN_1" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Networks/PN_1" } }
+    },
+    {
+      "request": { "method": "hw.connect_interface", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "subnet": "Networks/PN_1" } },
+      "expect": { "ok": true, "result_equals": { "changed": false, "path": "Networks/PN_1" } }
+    },
+    {
+      "request": { "method": "hw.connect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "subnet": "Networks/PN_1" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Networks/PN_1" } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "names": ["Address"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "Address": "192.168.0.2" } } }
+    },
+    {
+      "request": { "method": "hw.create_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "name": "IO_X" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    {
+      "request": { "method": "hw.create_io_system", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "name": "IO_1", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Networks/PN_1/IO_1" } }
+    },
+    {
+      "request": { "method": "hw.create_io_system", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "name": "IO_1" } },
+      "capture": { "io": "/path" },
+      "expect": { "ok": true, "result_equals": { "changed": true, "path": "Networks/PN_1/IO_1" } }
+    },
+    {
+      "request": { "method": "hw.create_io_system", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "name": "IO_2" } },
+      "expect": { "ok": false, "error_tia_code": "VALIDATION_FAILED" }
+    },
+    { "request": { "method": "hw.assign_to_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "io_system": "${io}", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "io_connector", "names": ["ConnectedToIoSystem"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "ConnectedToIoSystem": null } } }
+    },
+    { "request": { "method": "hw.assign_to_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "io_system": "${io}" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.assign_to_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "io_system": "${io}" } }, "expect": { "ok": true, "result_equals": { "changed": false } } },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "io_connector", "names": ["PnDeviceNumber"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "PnDeviceNumber": 1 } } }
+    },
+    {
+      "request": { "method": "hw.list_subnets", "params": {} },
+      "expect": { "ok": true,
+        "result_equals": { "subnets": [ { "path": "Networks/PN_1", "name": "PN_1", "type_identifier": "System:Subnet.Ethernet",
+          "io_systems": [ { "path": "Networks/PN_1/IO_1", "name": "IO_1", "number": 100, "controller": "Devices/PLC_1/PLC_1/PROFINET interface_1",
+            "devices": ["Devices/ET_1/IM_1/PROFINET interface"] } ] } ] },
+        "result_sorted": { "array": "/subnets/0/nodes", "key": "interface" },
+        "result_array_contains": { "/subnets/0/nodes": [ { "interface": "Devices/ET_1/IM_1/PROFINET interface", "address": "192.168.0.2" }, { "interface": "Devices/PLC_1/PLC_1/PROFINET interface_1" } ] } }
+    },
+    {
+      "request": { "method": "hw.describe", "params": { "path": "Networks/PN_1/IO_1" } },
+      "expect": { "ok": true, "result_equals": { "kind": "IoSystem", "name": "IO_1", "io_system": { "number": 100 } } }
+    },
+    {
+      "request": { "method": "hw.describe", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface" } },
+      "expect": { "ok": true, "result_equals": { "interface": { "nodes": [ { "subnet": "Networks/PN_1" } ], "io_connectors": [ { "io_system": "Networks/PN_1/IO_1" }, {} ] } } }
+    },
+    { "request": { "method": "hw.compile", "params": { "path": "Devices/PLC_1" } }, "expect": { "ok": true, "result_equals": { "errors": 0 } } },
+    { "fake_only": true, "request": { "method": "hw.compile", "params": { "path": "Devices/PLC_1" } }, "expect": { "ok": true, "result_equals": { "state": "warning", "warnings": 2 } } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.9" } }, "capture": { "cpu29": "/entries/0/type_identifier" }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu29}", "name": "PLC_9", "item_name": "PLC_9" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.compile", "params": { "path": "Devices/PLC_9" } }, "expect": { "ok": true, "result_equals": { "state": "error" } } },
+    { "fake_only": true, "request": { "method": "hw.compile", "params": { "path": "Devices/PLC_9" } }, "expect": { "ok": true, "result_equals": { "errors": 3 } } },
+    { "request": { "method": "hw.delete_network", "params": { "path": "${io}", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.describe", "params": { "path": "${io}" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.delete_network", "params": { "path": "${io}" } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "hw.describe", "params": { "path": "${io}" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    { "request": { "method": "hw.list_subnets", "params": {} }, "expect": { "ok": true, "result_equals": { "subnets": [ { "name": "PN_1", "io_systems": [] } ] } } }
+  ]
+}

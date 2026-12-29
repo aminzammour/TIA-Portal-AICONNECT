@@ -1,0 +1,40 @@
+{
+  "$defs": {
+    "ChildInfo": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`object.list_children` result.",
+  "properties": {
+    "children": {
+      "items": {
+        "$ref": "#/$defs/ChildInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "children"
+  ],
+  "title": "ListChildrenResult",
+  "type": "object"
+}

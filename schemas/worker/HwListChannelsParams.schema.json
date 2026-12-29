@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.list_channels` params.",
+  "properties": {
+    "infos": {
+      "default": false,
+      "description": "Also report `GetAttributeInfos()` per channel (access mode, type, enum members).",
+      "type": "boolean"
+    },
+    "path": {
+      "description": "Device (`Devices/<device>`) or device item.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "recursive": {
+      "default": true,
+      "description": "Also every device item below `path` (default true).",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "HwListChannelsParams",
+  "type": "object"
+}

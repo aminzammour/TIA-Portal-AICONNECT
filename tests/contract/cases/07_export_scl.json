@@ -1,0 +1,14 @@
+{
+  "name": "blocks.export scl_source of SCL blocks (FB_Motor, FC_Scale)",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor", "format": "scl_source" } },
+      "expect": { "ok": true, "result_equals": { "media_type": "text/x-scl" }, "export_file_matches": true }
+    },
+    {
+      "request": { "method": "blocks.export", "params": { "path": "PLC_1/Program blocks/FC_Scale", "format": "scl_source" } },
+      "expect": { "ok": true, "result_equals": { "media_type": "text/x-scl" }, "export_file_matches": true }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Params of methods that take only a PLC software name (`tags.list_tables`, `udt.list`).",
+  "properties": {
+    "plc": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc"
+  ],
+  "title": "PlcParams",
+  "type": "object"
+}

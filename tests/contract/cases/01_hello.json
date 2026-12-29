@@ -1,0 +1,25 @@
+{
+  "name": "worker.hello reports protocol 1 and a capability for every key",
+  "requires_project": false,
+  "steps": [
+    {
+      "request": { "method": "worker.hello", "params": { "protocol_version": 1, "client": "tia-contract/0.1.0" } },
+      "expect": {
+        "ok": true,
+        "result_has_keys": ["protocol_version", "worker", "worker_version", "tia_version", "pid", "capabilities"],
+        "result_equals": {
+          "protocol_version": 1,
+          "capabilities": {
+            "worker.core": { "status": "supported" },
+            "session.core": { "status": "supported" },
+            "hw.hwd_yaml": { "status": "unsupported" }
+          }
+        }
+      }
+    },
+    {
+      "request": { "method": "session.status", "params": {} },
+      "expect": { "ok": true, "result_equals": { "connected": false, "mode": "none" } }
+    }
+  ]
+}

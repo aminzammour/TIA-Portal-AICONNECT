@@ -1,0 +1,20 @@
+{
+  "block": "PLC_1/Program blocks/08_set_operand",
+  "block_type": "FC",
+  "change": "modified",
+  "language": "LAD",
+  "network_count": 1,
+  "networks": [
+    {
+      "details": [
+        "NO contact operand: #a -> \"Start\""
+      ],
+      "kind": "modified",
+      "language": "LAD",
+      "number": 1,
+      "summary": "NO contact operand: #a -> \"Start\""
+    }
+  ],
+  "summary": "08_set_operand: network 1 modified (NO contact operand: #a -> \"Start\")",
+  "truncated": false
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Stable minimal host (ADR-0003). The Openness AllowList entry is bound to this exe's path, date and hash,
+    so it must change rarely: no Siemens reference, no handler code, no protocol code. Bump HostVersion in
+    Program.cs on every change. Built into $(TiaWorkerOutDir) together with the handlers DLL.
+  -->
+  <PropertyGroup>
+    <!-- Reproducible exe across commits: the .NET 8 SDK would append the git commit to the version, changing
+         the file hash on every commit and re-triggering the Openness approval (ADR-0003, ADR-0009). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Deterministic>true</Deterministic>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Worker.V21</AssemblyName>
+    <RootNamespace>Tia.Worker.Host</RootNamespace>
+    <OutputPath>$(TiaWorkersRoot)bin\V21\$(Configuration)\</OutputPath>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+</Project>

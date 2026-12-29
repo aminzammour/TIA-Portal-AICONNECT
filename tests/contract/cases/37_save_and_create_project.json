@@ -1,0 +1,29 @@
+{
+  "name": "fake-only: session.save reports {changed}, clears modified, never changes the hash; session.create_project gives an empty project",
+  "requires_project": true,
+  "fake_only": true,
+  "steps": [
+    { "request": { "method": "session.save", "params": {} }, "expect": { "ok": true, "result_equals": { "changed": false } } },
+    {
+      "request": { "method": "tags.create_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "T_SaveTag", "datatype": "Bool", "address": "%M200.0" } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h1": "/hash" }, "expect": { "ok": true } },
+    { "request": { "method": "session.save", "params": { "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "project": { "modified": true } } } },
+    { "request": { "method": "session.save", "params": {} }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "project": { "modified": false } } } },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h1}" } } },
+    { "request": { "method": "session.close_project", "params": {} }, "expect": { "ok": true } },
+    {
+      "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "T_Proj" } },
+      "expect": { "ok": true, "result_equals": { "connected": true, "project": { "name": "T_Proj", "modified": false } } }
+    },
+    { "request": { "method": "project.list_devices", "params": {} }, "expect": { "ok": true, "result_equals": { "devices": [] } } },
+    { "request": { "method": "project.list_plc_software", "params": {} }, "expect": { "ok": true, "result_equals": { "plcs": [] } } },
+    {
+      "request": { "method": "blocks.create_from_source", "params": { "plc": "PLC_1", "file_name": "T.scl", "source_text": "FUNCTION \"T\" : Void\nBEGIN\nEND_FUNCTION\n" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

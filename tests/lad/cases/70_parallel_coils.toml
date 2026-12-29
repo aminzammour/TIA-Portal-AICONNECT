@@ -1,0 +1,20 @@
+description = "One contact drives two coils in parallel (branch at the end of the rung)"
+instructions = ["Branch topology"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): rung grammar H-SD-LAD"
+
+[interface]
+input = ["a : Bool"]
+output = ["q1 : Bool", "q2 : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    wire#w1
+    Coil( #q1 )
+END_RUNG
+RUNG wire#w1
+    Coil( #q2 )
+END_RUNG
+"""

@@ -1,0 +1,36 @@
+# AC-021 T3, automatic part (no user interaction, no prompt): the watchdog probes ($/probe_ui every
+# 5 s while a request is in flight) must NOT misreport the windows of a normal start as an approval
+# prompt or a modal dialog. TIA Portal is launched WITH its user interface (splash screen, main window:
+# the windows the classifier has to ignore), the fixture project is opened and read, and the worker stays
+# ready (not degraded) throughout. ADR-0015.
+#
+# T2 (fake): runs as is (e2e_scenario.rs); the fake shows no blocking window.
+# T3 (real, run by the orchestrator only; never while another job uses TIA; a TIA window appears):
+#   tia-mcp e2e tests/scenarios/t3-watchdog.yaml --worker <installed Worker.V21.exe>
+#     --project <copy>\Sample.ap21 --allowed-root <copy>
+#   The installed worker must be allowlisted (scripts/openness-allowlist.ps1), else the launch step fails
+#   with AWAITING_USER_APPROVAL - which is the opt-in check of scripts/t3-approval.ps1, not this one.
+{
+  "name": "t3-watchdog",
+  "mode": "readonly",
+  "fixtures": ["Sample.ap21"],
+  "project": "${fixtures}/Sample.ap21",
+  "steps": [
+    { "name": "worker advertises the UI probe and is ready", "tool": "tia_session", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "connected": false, "worker": { "state": "ready" } } } },
+    { "name": "launch TIA Portal with UI (probed during start: no false approval)", "tool": "tia_session",
+      "args": { "action": "launch", "ui": true },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "open the fixture project (probed: no false dialog)", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "read the tree", "tool": "tia_project", "args": { "action": "tree", "depth": 2 },
+      "expect": { "ok": true } },
+    { "name": "the worker is still ready (not degraded)", "tool": "tia_session", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "connected": true, "recovered": false, "worker": { "state": "ready" } } } },
+    { "name": "disconnect (closes the TIA it launched)", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true } },
+    { "name": "the launched TIA Portal exited", "real_only": true, "process_gone": "${tia_pid}", "within_s": 60 }
+  ]
+}

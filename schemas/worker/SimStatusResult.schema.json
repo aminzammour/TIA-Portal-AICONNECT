@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "SimInstanceInfo": {
+      "description": "One PLCSIM Advanced instance.",
+      "properties": {
+        "communication_interface": {
+          "description": "`ECommunicationInterface` (`softbus`, `tcpip`, `none`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cpu_type": {
+          "description": "`ECPUType` member name (e.g. `CPU1500_Unspecified`, `CPU1511`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "ip": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operating_state": {
+          "description": "`EOperatingState` in snake case: `off`, `booting`, `stop`, `startup`, `run`, `freeze`,\n`shutting_down`, `hold`, `invalid_operating_state`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owned": {
+          "description": "Created by this worker session (only those may be stopped).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "id",
+        "owned"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`sim.status` result. `available: false` with `reason` when the runtime API is missing.",
+  "properties": {
+    "api_version": {
+      "description": "Runtime API version, e.g. `8.0`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "instances": {
+      "items": {
+        "$ref": "#/$defs/SimInstanceInfo"
+      },
+      "type": "array"
+    },
+    "network_mode": {
+      "description": "`ENetworkMode` in snake case (`softbus`, `tcpip_single_adapter`, ...).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "network_mode_to_restore": {
+      "description": "Set while this worker has switched the global network mode (`sim.start` with `communication_interface`): the\nmode it restores when its last instance is stopped or the worker shuts down.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "available",
+    "instances"
+  ],
+  "title": "SimStatusResult",
+  "type": "object"
+}

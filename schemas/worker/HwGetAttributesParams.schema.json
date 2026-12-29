@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "HwScope": {
+      "description": "Which object at `path` an attribute call addresses.",
+      "oneOf": [
+        {
+          "const": "item",
+          "description": "The object at `path` itself (device, device item, subnet, IO system).",
+          "type": "string"
+        },
+        {
+          "const": "node",
+          "description": "`NetworkInterface.Nodes[index]` of the device item at `path` (IP address, PROFINET name, ...).",
+          "type": "string"
+        },
+        {
+          "const": "io_connector",
+          "description": "`NetworkInterface.IoConnectors[index]` (IO device side: device number, ...).",
+          "type": "string"
+        },
+        {
+          "const": "io_controller",
+          "description": "`NetworkInterface.IoControllers[index]`.",
+          "type": "string"
+        },
+        {
+          "const": "network_interface",
+          "description": "The `NetworkInterface` service itself.",
+          "type": "string"
+        },
+        {
+          "const": "service",
+          "description": "The service named by `service` of the object at `path` (a type name listed by `object.describe`\n`services`, e.g. `PlcAccessLevelProvider`, `PlcMasterSecretConfigurator`).",
+          "type": "string"
+        },
+        {
+          "const": "address",
+          "description": "`DeviceItem.Addresses[index]` of the device item at `path` (`StartAddress`, `Length`, ...; list\nthem with `hw.list_addresses`).",
+          "type": "string"
+        },
+        {
+          "const": "channel",
+          "description": "`DeviceItem.Channels[index]` of the device item at `path` (channel parameters; list them with\n`hw.list_channels`).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.get_attributes` params.",
+  "properties": {
+    "index": {
+      "default": 0,
+      "description": "Element of the scope's list (nodes / IO connectors / IO controllers / addresses); default 0.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "names": {
+      "description": "Attribute names; all readable attributes when absent.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "path": {
+      "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/HwScope",
+      "default": "item"
+    },
+    "service": {
+      "description": "Service type name for `scope: service`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "HwGetAttributesParams",
+  "type": "object"
+}

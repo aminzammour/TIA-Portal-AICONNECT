@@ -1,0 +1,18 @@
+{
+  "name": "plc.compile of the sample PLC succeeds with 0 errors",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1" } },
+      "expect": { "ok": true, "result_has_keys": ["state", "errors", "warnings", "messages"], "result_equals": { "state": "success", "errors": 0 } }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor" } },
+      "expect": { "ok": true, "result_equals": { "errors": 0 } }
+    },
+    {
+      "request": { "method": "plc.compile", "params": { "path": "PLC_1", "max_messages": 1, "severity": "warning" } },
+      "expect": { "ok": true, "result_has_keys": ["state", "errors", "messages", "listing"], "result_equals": { "errors": 0 } }
+    }
+  ]
+}

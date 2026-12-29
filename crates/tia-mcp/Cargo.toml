@@ -1,0 +1,46 @@
+[package]
+name = "tia-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+description = "MCP server for Siemens TIA Portal Openness (stdio)"
+
+[lints]
+workspace = true
+
+[dependencies]
+tia-protocol.workspace = true
+tia-policy.workspace = true
+tia-supervisor.workspace = true
+tia-ir.workspace = true
+tia-hw.workspace = true
+tia-analysis.workspace = true
+rayon.workspace = true
+rmcp = { workspace = true, features = ["schemars"] }
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tokio.workspace = true
+clap.workspace = true
+sha2.workspace = true
+hex.workspace = true
+toml.workspace = true
+
+# Native folder picker of `tia-mcp setup` only (IFileOpenDialog, ADR-0017); never used by the MCP server.
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.18", default-features = false }
+
+[dev-dependencies]
+tempfile.workspace = true
+criterion.workspace = true
+
+# T5 benchmarks (AC-096): run through scripts/bench.ps1 (needs the fake worker binary).
+[[bench]]
+name = "mcp_roundtrip"
+harness = false

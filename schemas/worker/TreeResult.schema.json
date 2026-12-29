@@ -1,0 +1,51 @@
+{
+  "$defs": {
+    "TreeNode": {
+      "properties": {
+        "has_children": {
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "Openness object kind, e.g. `Device`, `PlcBlockGroup`, `PlcTagTable`.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "name",
+        "has_children"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`project.tree` result.",
+  "properties": {
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/TreeNode"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "nodes"
+  ],
+  "title": "TreeResult",
+  "type": "object"
+}

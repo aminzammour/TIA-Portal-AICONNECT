@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`blocks.import_xml` result.",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "imported": {
+      "items": {
+        "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "changed",
+    "imported"
+  ],
+  "title": "ImportXmlResult",
+  "type": "object"
+}

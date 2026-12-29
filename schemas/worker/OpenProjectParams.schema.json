@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`session.open_project` params.",
+  "properties": {
+    "path": {
+      "description": "Filesystem path of the project file.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "OpenProjectParams",
+  "type": "object"
+}

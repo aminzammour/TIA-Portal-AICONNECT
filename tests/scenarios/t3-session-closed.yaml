@@ -1,0 +1,79 @@
+# T3 session robustness (ADR-0019 amendment 2026-12-14): the project or the TIA Portal of a session disappears
+# outside tia-mcp.
+#   main: launches TIA Portal WITH user interface (a TIA window appears) and opens the fixture project.
+#   b:    a second tia-mcp server attaches to that pid and closes the project (Openness of another client: the same
+#         effect on main's worker as a person closing the project in the user interface, no click needed), then
+#         detaches and stops.
+#   main: describe / status / list say "closed in TIA Portal" (no OPENNESS_EXCEPTION); attach to its own pid keeps the
+#         session; close_project answers already_closed; open_project works without a disconnect.
+#   main: (real only) the scenario ends the TIA Portal it launched (kill_process, as t3-lifetime.yaml): status says
+#         tia_exited, calls fail NOT_CONNECTED naming the exit, launch works at once without a disconnect.
+#         This is a process exit, not the TIA crash of the field log (that one is not reproduced on purpose).
+# T2 (fake): sessions are separate fake processes, so b cannot reach main's project; the fake flag
+#   --project-closed-in-tia-on=project.hash closes main's project at its first project.hash (b's own process has no
+#   project, the flag has no effect there) and the b steps run against the fake's pre-existing process.
+# T3 (real): tia-mcp e2e tests/scenarios/t3-session-closed.yaml --worker <Worker.V21.exe> --project <copy>\Sample.ap21
+#   --allowed-root <copy>
+{
+  "name": "t3-session-closed",
+  "mode": "readonly",
+  "fake_args": ["--project-closed-in-tia-on=project.hash"],
+  "fixtures": ["Sample.ap21"],
+  "project": "${fixtures}/Sample.ap21",
+  "steps": [
+    { "name": "main: launch TIA Portal with UI", "tool": "tia_session", "args": { "action": "launch", "ui": true },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid": "/data/tia_pid" } },
+    { "name": "main: open the fixture project", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } },
+      "save": { "project_path": "/data/project/path" } },
+    { "name": "b: attach to main's TIA Portal by pid", "session": "b", "real_only": true,
+      "tool": "tia_session", "args": { "action": "attach", "pid": "${tia_pid}", "timeout_s": 120 },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "attached", "project": { "name": "Sample" } } } },
+    { "name": "b: close the project (as a person would in the TIA Portal user interface)", "session": "b", "real_only": true,
+      "tool": "tia_session", "args": { "action": "close_project" },
+      "expect": { "ok": true } },
+    { "name": "b: detach", "session": "b", "real_only": true, "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true, "data": { "closed": "detached" } } },
+    { "name": "b: stop the second server", "session": "b", "real_only": true, "shutdown": true },
+    { "name": "main: describe says the project was closed in TIA Portal", "tool": "tia_project",
+      "args": { "action": "describe" },
+      "expect": { "ok": false, "error_code": "NO_PROJECT_OPEN" } },
+    { "name": "main: status: connected, no project, the closed one named", "tool": "tia_session",
+      "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched", "tia_pid": "${tia_pid}",
+                  "project_closed_in_tia": "${project_path}" } } },
+    { "name": "main: a call that needs the project: NO_PROJECT_OPEN, not OPENNESS_EXCEPTION", "tool": "tia_blocks",
+      "args": { "action": "list", "plc": "PLC_1" },
+      "expect": { "ok": false, "error_code": "NO_PROJECT_OPEN" } },
+    { "name": "main: attach to its own pid keeps the session", "tool": "tia_session",
+      "args": { "action": "attach", "pid": "${tia_pid}" },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched", "tia_pid": "${tia_pid}" } } },
+    { "name": "main: close_project: already closed, not an error", "tool": "tia_session",
+      "args": { "action": "close_project" },
+      "expect": { "ok": true, "data": { "already_closed": true } } },
+    { "name": "main: open_project works without a disconnect", "tool": "tia_session",
+      "args": { "action": "open_project", "path": "${project}" },
+      "expect": { "ok": true, "data": { "project": { "name": "Sample" } } } },
+    { "name": "main: the project is readable again", "tool": "tia_project", "args": { "action": "list_plc_software" },
+      "expect": { "ok": true, "data": { "plcs": [ { "name": "PLC_1" } ] } } },
+    { "name": "main: end the TIA Portal this scenario launched", "real_only": true, "kill_process": "${tia_pid}",
+      "image": "Siemens.Automation.Portal.exe" },
+    { "name": "main: the TIA Portal process is gone", "real_only": true, "process_gone": "${tia_pid}", "within_s": 30,
+      "image": "Siemens.Automation.Portal.exe" },
+    { "name": "main: a call names the exit", "real_only": true, "tool": "tia_project",
+      "args": { "action": "list_plc_software" },
+      "expect": { "ok": false, "error_code": "NOT_CONNECTED", "error_contains": "exited (closed or crashed)" } },
+    { "name": "main: status says TIA Portal exited", "real_only": true, "tool": "tia_session", "args": { "action": "status" },
+      "expect": { "ok": true, "data": { "connected": false, "tia_pid": "${tia_pid}", "tia_exited": true, "degraded": true } } },
+    { "name": "main: launch works at once (headless, no disconnect)", "real_only": true, "tool": "tia_session",
+      "args": { "action": "launch", "ui": false },
+      "expect": { "ok": true, "data": { "connected": true, "mode": "launched" } },
+      "save": { "tia_pid2": "/data/tia_pid" } },
+    { "name": "main: disconnect", "tool": "tia_session", "args": { "action": "disconnect" },
+      "expect": { "ok": true } },
+    { "name": "main: the second TIA Portal has exited", "real_only": true, "process_gone": "${tia_pid2}", "within_s": 60,
+      "image": "Siemens.Automation.Portal.exe" }
+  ]
+}

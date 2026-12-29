@@ -1,0 +1,22 @@
+description = "TON on a multi-instance static (IEC_TIMER) of an FB, IN from a contact"
+instructions = ["TON"]
+expected = "pass"
+source = "real V21 run 20261208-111550-lad1: static of type IEC_TIMER + inst.TON( pt, et ) re-exported unchanged; call shape also in the real corpus"
+block = "FB"
+
+[interface]
+input = ["start : Bool"]
+output = ["elapsed : Time"]
+static = ["T1 : IEC_TIMER"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #start )
+    { S7_Templates := "time_type := Time" }
+    #T1.TON(
+        pt := T#5s,
+        et => #elapsed
+    )
+END_RUNG
+"""

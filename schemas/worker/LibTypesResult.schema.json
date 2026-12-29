@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "LibTypeInfo": {
+      "description": "A library type with its versions.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "description": "Public Openness type name, e.g. `CodeBlockLibraryType`.",
+          "type": "string"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/LibTypeVersionInfo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "type",
+        "versions"
+      ],
+      "type": "object"
+    },
+    "LibTypeVersionInfo": {
+      "description": "A version of a library type.",
+      "properties": {
+        "path": {
+          "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "state": {
+          "description": "`Released`, `InWork`, ... (member name).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Version number, e.g. `0.0.1`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "state"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`lib.list_types` result (sorted by path).",
+  "properties": {
+    "folders": {
+      "description": "Type folders, sorted.",
+      "items": {
+        "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "types": {
+      "items": {
+        "$ref": "#/$defs/LibTypeInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "types",
+    "folders"
+  ],
+  "title": "LibTypesResult",
+  "type": "object"
+}

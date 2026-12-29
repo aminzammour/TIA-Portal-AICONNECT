@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "CompareElement": {
+      "description": "One element of the compare tree (flattened depth first).",
+      "properties": {
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "left": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "`/`-joined left (offline) names from the root.",
+          "type": "string"
+        },
+        "right": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "description": "`CompareResultState` member name in snake case (`objects_identical`, `objects_different`,\n`left_missing`, `right_missing`, `folder_contents_identical`, ...).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "state"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`online.compare` result (`PlcSoftware.CompareToOnline()`).",
+  "properties": {
+    "differences": {
+      "description": "Elements whose state is not identical (identical ones are omitted), at most [`ONLINE_MAX_ITEMS`].",
+      "items": {
+        "$ref": "#/$defs/CompareElement"
+      },
+      "type": "array"
+    },
+    "identical": {
+      "description": "True when the root state is an \"identical\" state.",
+      "type": "boolean"
+    },
+    "state": {
+      "description": "State of the root element.",
+      "type": "string"
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "state",
+    "identical",
+    "differences",
+    "truncated"
+  ],
+  "title": "OnlineCompareResult",
+  "type": "object"
+}

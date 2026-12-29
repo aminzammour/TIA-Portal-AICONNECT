@@ -1,0 +1,21 @@
+description = "Add without an S7_Templates pragma (type inferred from the operands?)"
+instructions = ["Add"]
+expected = "pass"
+source = "real V21 run 20261208-111550-lad1: Add without template imports, compiles and re-exports (ENO disabled)"
+notes = "real V21 run 20261208-111550-lad1: TIA re-exports this new box ENO-disabled (empty line before the box), so the intent states it"
+
+[interface]
+input = ["x : Int", "y : Int"]
+output = ["z : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+
+    Add(
+        in1 := #x,
+        in2 := #y,
+        out => #z
+    )
+END_RUNG
+"""

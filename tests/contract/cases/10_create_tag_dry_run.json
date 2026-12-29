@@ -1,0 +1,17 @@
+{
+  "name": "tags.create_tag with dry_run leaves project.hash unchanged (AC-032)",
+  "requires_project": true,
+  "steps": [
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true, "result_has_keys": ["hash"] } },
+    {
+      "request": { "method": "tags.create_tag", "params": { "table": "PLC_1/PLC tags/Default tag table", "name": "ContractTag_1", "datatype": "Int", "address": "%MW100", "dry_run": true } },
+      "expect": { "ok": true, "result_equals": { "tag": { "name": "ContractTag_1", "datatype": "Int" } } }
+    },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "tags.list_tags", "params": { "table": "PLC_1/PLC tags/Default tag table" } },
+      "expect": { "ok": true }
+    },
+    { "request": { "method": "session.status", "params": {} }, "expect": { "ok": true, "result_equals": { "project": { "modified": false } } } }
+  ]
+}

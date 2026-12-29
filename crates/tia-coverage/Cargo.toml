@@ -1,0 +1,30 @@
+[package]
+name = "tia-coverage"
+description = "API coverage ledger for tia-mcp: inventory seeding, classification check, per-domain report, cross-version diff."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tia-coverage"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+# Not inherited from the workspace: default features ("color" -> anstream -> windows-sys,
+# raw-dylib) need an assembler for dlltool that this x86_64-pc-windows-gnu host lacks.
+# Same major version as [workspace.dependencies]; switch back to `clap.workspace = true` once
+# the toolchain can build windows-sys.
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }

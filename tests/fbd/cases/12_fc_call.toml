@@ -1,0 +1,32 @@
+description = 'Call of the fixture FC "FC_Scale" (Raw, Factor -> Scaled), EN open (OpenCon: TIA refuses an FBD box whose en has no wire, run 20261208-162031-fbd1)'
+instructions = ["FC call"]
+expected = "unknown"
+source = "SD FBD gate names A/O (ProgBlocksenUS.zip, docs/verified-facts.md); Part names, pins, templates from the real V21 LAD exports in tests/golden/lad (44_call_fc: Call/CallInfo BlockType FC); FBD wiring without power rail is the experiment"
+start = { golden = "lad/44_call_fc" }
+
+[[ops]]
+op = "set_attribute"
+target = "block"
+name = "ProgrammingLanguage"
+value = "FBD"
+
+[[ops]]
+op = "replace_network"
+network = { index = 0 }
+with = { language = "FBD", instructions = [
+    { instruction = { call = { name = "FC_Scale", block_type = "FC", parameters = [
+        { name = "Raw", section = "Input", data_type = "Real" },
+        { name = "Factor", section = "Input", data_type = "Real" },
+        { name = "Scaled", section = "Output", data_type = "Real" },
+    ] } }, inputs = [
+        { pin = "en", endpoint = "open" },
+        { pin = "Raw", endpoint = { operand = { local = { path = [{ name = "raw" }] } } } },
+        { pin = "Factor", endpoint = { operand = { local = { path = [{ name = "factor" }] } } } },
+    ], outputs = [
+        { pin = "Scaled", endpoint = { operand = { local = { path = [{ name = "scaled" }] } } } },
+    ] },
+] }
+
+[expect]
+languages = ["FBD"]
+parts = [["FC_Scale"]]

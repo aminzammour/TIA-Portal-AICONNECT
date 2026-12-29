@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "HwIoSystemInfo": {
+      "properties": {
+        "controller": {
+          "description": "Interface (device item) of the IO controller.",
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "devices": {
+          "description": "Interfaces (device items) of the connected IO devices, sorted.",
+          "items": {
+            "description": "Stable object path: `/`-separated non-empty segments; `\\/` and `\\\\` escape a literal `/` and `\\` inside a name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "number": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "`Networks/<subnet>/<io system>`.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "devices"
+      ],
+      "type": "object"
+    },
+    "HwSubnetInfo": {
+      "properties": {
+        "io_systems": {
+          "description": "Sorted by path.",
+          "items": {
+            "$ref": "#/$defs/HwIoSystemInfo"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "net_type": {
+          "description": "`Subnet.NetType` as a stable string (`Ethernet`, `Profibus`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nodes": {
+          "description": "Sorted by interface path.",
+          "items": {
+            "$ref": "#/$defs/HwSubnetNode"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "`Networks/<subnet>`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "type_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "nodes",
+        "io_systems"
+      ],
+      "type": "object"
+    },
+    "HwSubnetNode": {
+      "description": "A node connected to a subnet.",
+      "properties": {
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interface": {
+          "description": "Device item that owns the interface.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "interface",
+        "node"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`hw.list_subnets` result (sorted by path).",
+  "properties": {
+    "subnets": {
+      "items": {
+        "$ref": "#/$defs/HwSubnetInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "subnets"
+  ],
+  "title": "HwListSubnetsResult",
+  "type": "object"
+}

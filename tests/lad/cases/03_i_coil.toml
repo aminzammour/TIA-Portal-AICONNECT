@@ -1,0 +1,16 @@
+description = "Negated coil (I_Coil)"
+instructions = ["I_Coil"]
+expected = "pass"
+source = "help (H-SD-FBD example); real V21 corpus"
+
+[interface]
+input = ["a : Bool"]
+output = ["q : Bool"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #a )
+    I_Coil( #q )
+END_RUNG
+"""

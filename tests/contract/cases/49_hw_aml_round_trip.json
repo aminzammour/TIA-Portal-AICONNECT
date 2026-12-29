@@ -1,0 +1,51 @@
+{
+  "name": "hw: export_aml of the whole project (CPU + ET 200SP on PN_1 with IO system), import into a fresh project restores the devices, the subnet and the IO system with its assignment and the IP address; missing export id NOT_FOUND",
+  "requires_project": false,
+  "steps": [
+    { "request": { "method": "session.launch", "params": { "ui": false } }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase49" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "6ES7 511-1AK02-0AB0/V2.8" } }, "capture": { "cpu": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.catalog_search", "params": { "filter": "OrderNumber:6ES7 155-6AU01-0BN0/V4.2" } }, "capture": { "im": "/entries/0/type_identifier" }, "expect": { "ok": true, "result_len": { "/entries": 1 } } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${cpu}", "name": "PLC_1", "item_name": "PLC_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_device", "params": { "type_identifier": "${im}", "name": "ET_1", "item_name": "IM_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_subnet", "params": { "name": "PN_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.connect_interface", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "subnet": "Networks/PN_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.connect_interface", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "subnet": "Networks/PN_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.create_io_system", "params": { "path": "Devices/PLC_1/PLC_1/PROFINET interface_1", "name": "IO_1" } }, "expect": { "ok": true } },
+    { "request": { "method": "hw.assign_to_io_system", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "io_system": "Networks/PN_1/IO_1" } }, "expect": { "ok": true } },
+    {
+      "request": { "method": "hw.set_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "values": [ { "name": "Address", "value": "192.168.0.20" } ] } },
+      "expect": { "ok": true, "result_equals": { "readback": { "Address": "192.168.0.20" } } }
+    },
+    {
+      "request": { "method": "hw.export_aml", "params": {} },
+      "capture": { "aml": "/export_id" },
+      "expect": { "ok": true, "export_file_matches": true, "result_equals": { "media_type": "application/automationml+xml" },
+        "result_matches": { "/path": "HwCase49-\\d+\\.aml$" } }
+    },
+    { "request": { "method": "session.close_project", "params": {} }, "expect": { "ok": true } },
+    { "request": { "method": "session.create_project", "params": { "dir": "${EXPORT_DIR}", "name": "HwCase49b" } }, "expect": { "ok": true } },
+    { "request": { "method": "project.list_devices", "params": {} }, "expect": { "ok": true, "result_equals": { "devices": [] } } },
+    { "request": { "method": "hw.import_aml", "params": { "export_id": "0000000000000000-999" } }, "expect": { "ok": false, "error_tia_code": "NOT_FOUND" } },
+    { "request": { "method": "project.hash", "params": {} }, "capture": { "h0": "/hash" }, "expect": { "ok": true } },
+    { "request": { "method": "hw.import_aml", "params": { "export_id": "${aml}", "dry_run": true } }, "expect": { "ok": true, "result_equals": { "changed": true } } },
+    { "request": { "method": "project.hash", "params": {} }, "expect": { "ok": true, "result_equals": { "hash": "${h0}" } } },
+    {
+      "request": { "method": "hw.import_aml", "params": { "export_id": "${aml}", "mode": "retain_tia_device" } },
+      "expect": { "ok": true, "result_equals": { "changed": true, "errors": 0, "devices": ["Devices/ET_1", "Devices/PLC_1"] } }
+    },
+    {
+      "request": { "method": "project.list_devices", "params": {} },
+      "expect": { "ok": true, "result_array_contains": { "/devices": [ { "path": "Devices/ET_1" }, { "path": "Devices/PLC_1" } ] } }
+    },
+    {
+      "request": { "method": "hw.list_subnets", "params": {} },
+      "expect": { "ok": true, "result_equals": { "subnets": [ { "name": "PN_1",
+        "io_systems": [ { "name": "IO_1", "controller": "Devices/PLC_1/PLC_1/PROFINET interface_1", "devices": ["Devices/ET_1/IM_1/PROFINET interface"] } ] } ] } }
+    },
+    {
+      "request": { "method": "hw.get_attributes", "params": { "path": "Devices/ET_1/IM_1/PROFINET interface", "scope": "node", "names": ["Address"] } },
+      "expect": { "ok": true, "result_equals": { "values": { "Address": "192.168.0.20" } } }
+    }
+  ]
+}

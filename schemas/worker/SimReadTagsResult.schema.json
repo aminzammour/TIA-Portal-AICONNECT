@@ -1,0 +1,38 @@
+{
+  "$defs": {
+    "SimTagValue": {
+      "description": "One tag value. `value` is a JSON bool / number / string by `data_type`.",
+      "properties": {
+        "data_type": {
+          "description": "`EPrimitiveDataType` in snake case (`bool`, `int16`, `float`, ...).",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": true
+      },
+      "required": [
+        "name",
+        "data_type",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`sim.read_tags` result.",
+  "properties": {
+    "values": {
+      "items": {
+        "$ref": "#/$defs/SimTagValue"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "values"
+  ],
+  "title": "SimReadTagsResult",
+  "type": "object"
+}

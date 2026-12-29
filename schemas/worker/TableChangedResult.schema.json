@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `tags.create_table` / `tags.rename_table`.",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "table": {
+      "description": "Path of the (new) tag table.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "changed",
+    "table"
+  ],
+  "title": "TableChangedResult",
+  "type": "object"
+}

@@ -1,0 +1,35 @@
+{
+  "name": "blocks.get_interface of FB_Motor and FC_Scale",
+  "requires_project": true,
+  "steps": [
+    {
+      "request": { "method": "blocks.get_interface", "params": { "path": "PLC_1/Program blocks/Motors/FB_Motor" } },
+      "expect": {
+        "ok": true,
+        "result_array_contains": {
+          "/sections": [
+            { "name": "Input", "members": [ { "name": "Start", "datatype": "Bool" }, { "name": "Stop", "datatype": "Bool" } ] },
+            { "name": "Output", "members": [ { "name": "Running", "datatype": "Bool" } ] },
+            { "name": "Static", "members": [ { "name": "state", "datatype": "Int" } ] }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "blocks.get_interface", "params": { "path": "PLC_1/Program blocks/FC_Scale" } },
+      "expect": {
+        "ok": true,
+        "result_array_contains": {
+          "/sections": [
+            { "name": "Input", "members": [ { "name": "Raw", "datatype": "Real" }, { "name": "Factor", "datatype": "Real" } ] },
+            { "name": "Output", "members": [ { "name": "Scaled", "datatype": "Real" } ] }
+          ]
+        }
+      }
+    },
+    {
+      "request": { "method": "blocks.get_interface", "params": { "path": "PLC_1/Program blocks/Missing" } },
+      "expect": { "ok": false, "error_tia_code": "NOT_FOUND" }
+    }
+  ]
+}

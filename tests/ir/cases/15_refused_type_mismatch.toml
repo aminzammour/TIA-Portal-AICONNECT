@@ -1,0 +1,19 @@
+description = "Negative: a contact on an Int member (bit pin) is refused (TYPE_MISMATCH); all-or-nothing, so the first op is rolled back too"
+expected = "refused"
+start = { golden = "lad/06_move_1out" }
+
+[[ops]]
+op = "add_network"
+network = { language = "LAD" }
+
+[[ops]]
+op = "add_instruction"
+network = { index = 1 }
+instruction = { instruction = { part = { name = "Contact" } }, inputs = [
+    { pin = "in", endpoint = "powerrail" },
+    { pin = "operand", endpoint = { operand = { local = { path = [{ name = "a" }] } } } },
+] }
+
+[expect]
+refuse_code = "VALIDATION"
+refuse_issue = "TYPE_MISMATCH"

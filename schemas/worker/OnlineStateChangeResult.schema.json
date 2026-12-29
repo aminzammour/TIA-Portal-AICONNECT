@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of `online.go_online` / `online.go_offline`.",
+  "properties": {
+    "changed": {
+      "description": "False when the project already was in the requested state (nothing was done).",
+      "type": "boolean"
+    },
+    "online_state": {
+      "description": "`OnlineProvider.State` after the call (snake case: `online`, `offline`, ...).",
+      "type": "string"
+    },
+    "plc": {
+      "type": "string"
+    },
+    "previous_state": {
+      "description": "`OnlineProvider.State` before the call (snake case; null when unreadable).",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "plc",
+    "online_state",
+    "changed"
+  ],
+  "title": "OnlineStateChangeResult",
+  "type": "object"
+}

@@ -1,0 +1,34 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_80_compare_or_contact" : Void
+    VAR_INPUT
+        "a" : Bool;
+        v : Int;
+    END_VAR
+    VAR_OUTPUT
+        q : Bool;
+    END_VAR
+    VAR_IN_OUT
+        edge : Bool;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            { S7_Templates := "SrcType := Int" }
+            GT_Contact(
+                in1 := #v,
+                in2 := 5
+            )
+            wire#w1
+            P_Trig( #edge )
+            S_Coil( #q )
+        END_RUNG
+        RUNG wire#powerrail
+            Contact( #"a" )
+        END_RUNG wire#w1
+    END_NETWORK
+END_FUNCTION

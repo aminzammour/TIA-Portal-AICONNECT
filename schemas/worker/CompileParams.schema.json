@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "CompileSeverityFilter": {
+      "description": "Which compile messages are listed (`plc.compile` `severity`); the others are only counted.",
+      "oneOf": [
+        {
+          "const": "error",
+          "description": "Errors only.",
+          "type": "string"
+        },
+        {
+          "const": "warning",
+          "description": "Errors and warnings.",
+          "type": "string"
+        },
+        {
+          "const": "all",
+          "description": "Every message (default).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`plc.compile` params.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "max_messages": {
+      "description": "Most messages listed (1..=1000, default 1000); every message is still counted (`listing`).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "path": {
+      "description": "PLC software or block path.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "severity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CompileSeverityFilter"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Messages listed (`error`, `warning` = errors and warnings, `all`, default); the others are counted only."
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "CompileParams",
+  "type": "object"
+}

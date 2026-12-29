@@ -1,0 +1,41 @@
+description = "FB multi-instance declared with the quoted FB name (sub : \"T_LADSUB_88\") instead of _.T_LADSUB_88"
+instructions = ["FB call (multi-instance, quoted type)"]
+expected = "unknown"
+source = "experiment for lad_check rule SD_MULTI_INSTANCE_TYPE (verified form: _.FbType, case 53)"
+block = "FB"
+
+[[setup]]
+kind = "scl_source"
+file_name = "T_LADSUB_88.scl"
+text = '''
+FUNCTION_BLOCK "T_LADSUB_88"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      inA : Bool;
+   END_VAR
+
+   VAR_OUTPUT
+      outQ : Bool;
+   END_VAR
+
+
+BEGIN
+	#outQ := #inA;
+END_FUNCTION_BLOCK
+'''
+
+[interface]
+input = ["a1 : Bool"]
+output = ["q1 : Bool"]
+static = ['sub : "T_LADSUB_88"']
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    #sub(
+        inA := #a1,
+        outQ => #q1
+    )
+END_RUNG
+"""

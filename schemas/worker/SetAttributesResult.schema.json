@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`object.set_attributes` result: the values read back after the write (on `dry_run` the\ncurrent values).",
+  "properties": {
+    "changed": {
+      "type": "boolean"
+    },
+    "values": {
+      "additionalProperties": true,
+      "type": "object"
+    }
+  },
+  "required": [
+    "changed",
+    "values"
+  ],
+  "title": "SetAttributesResult",
+  "type": "object"
+}

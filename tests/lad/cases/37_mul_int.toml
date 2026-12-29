@@ -1,0 +1,22 @@
+description = "Mul on Int (in1, in2 -> out) without element pragma (operand types explicit), EN from a contact"
+instructions = ["Mul"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): Mul( in1, in2, out ) with no element pragma when operand types are explicit"
+notes = "real V21 run 20261208-111550-lad1: TIA re-exports this new box ENO-disabled (empty line before the box), so the intent states it"
+
+[interface]
+input = ["go : Bool", "x : Int", "y : Int"]
+output = ["z : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+
+    Mul(
+        in1 := #x,
+        in2 := #y,
+        out => #z
+    )
+END_RUNG
+"""

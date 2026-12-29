@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Params of `$/probe_ui`.",
+  "properties": {
+    "method": {
+      "description": "Method of the request that is in flight (for the worker log only).",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "title": "UiProbeParams",
+  "type": "object"
+}

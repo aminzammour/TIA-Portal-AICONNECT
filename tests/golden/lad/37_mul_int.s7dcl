@@ -1,0 +1,28 @@
+{
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "T_LAD_37_mul_int" : Void
+    VAR_INPUT
+        go : Bool;
+        x : Int;
+        y : Int;
+    END_VAR
+    VAR_OUTPUT
+        "z" : Int;
+    END_VAR
+
+    { S7_Language := "LAD" }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #go )
+            
+            Mul(
+                in1 := #x,
+                in2 := #y,
+                out => #"z"
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

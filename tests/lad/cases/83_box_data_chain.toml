@@ -1,0 +1,28 @@
+description = "Add output wired straight into a Move input (data wire between two boxes)"
+instructions = ["Add", "Move"]
+expected = "unknown"
+source = "render equivalence (ADR-0025): experiment, the SD form of a box-to-box data wire is not in our sources"
+
+[interface]
+input = ["go : Bool", "x : Int", "y : Int"]
+output = ["z : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    {
+        S7_Templates := "SrcType := Int"
+    }
+    Add(
+        in1 := #x,
+        in2 := #y,
+        out => wire#w1
+    )
+
+    Move(
+        in := wire#w1,
+        out1 => #z
+    )
+END_RUNG
+"""

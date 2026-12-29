@@ -1,0 +1,19 @@
+# Online target allowlist (AC-070, SPEC 9.5, ADR-0016): the ONLY targets tia_online(action=compare|download)
+# may reach, in mode `online`, with a one-time token, after a compile with 0 errors.
+#
+# DEFAULT: EMPTY = nothing is allowed. Keep this repository file empty; a human points the server at a copy
+# with entries (`tia-mcp --mode online --online-allowlist <file>`) or adds single entries with
+# `--allowed-target plcsim:<instance>` / `--allowed-target device:<ip>/<pn_name>` (env TIA_MCP_ALLOWED_TARGETS).
+# The agent cannot change the allowlist: it is read once at server start.
+#
+# Entries (examples, commented out):
+#   a PLCSIM Advanced instance by name (reached through the softbus PG/PC interface "PLCSIM", no real network):
+#     { plcsim_instance = "tia-mcp-sim" }
+#   a real device: its IPv4 address AND its PROFINET device name (both must match):
+#     { ip = "192.168.0.10", pn_name = "plc-line1" }
+#
+# target = [
+#   { plcsim_instance = "tia-mcp-sim" },
+#   { ip = "192.168.0.10", pn_name = "plc-line1" },
+# ]
+target = []

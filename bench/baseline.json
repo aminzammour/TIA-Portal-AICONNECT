@@ -1,0 +1,100 @@
+{
+    "schema_version":  1,
+    "default_budget_pct":  20,
+    "recorded_run_id":  "20261208-190554-bench",
+    "recorded_at":  "2026-12-08T18:12:08Z",
+    "git_sha":  "e185c8e90cdad47bd039d8ba30ecf44df5f0af5d",
+    "rustc":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "machine":  {
+                    "host":  "dev-machine",
+                    "os":  "Microsoft Windows NT 10.0.26100.0",
+                    "cpu":  "13th Gen Intel(R) Core(TM) i7-13700H",
+                    "logical_cpus":  4,
+                    "memory_gb":  16
+                },
+    "notes":  [
+                  "Recorded by scripts/bench.ps1 -UpdateBaseline (run 20261208-190554-bench). Compared metric: median_ns (criterion) or p95_ns (MCP latency sample, 500 calls).",
+                  "Noise: recorded on the dev laptop (i7-13700H, process saw 4 logical CPUs, 16 GB) while other cargo builds/tests of a parallel agent were running on the same machine, on a working tree with uncommitted AC-021 edits in tia-protocol/tia-supervisor/tia-mcp/tia-fake-worker. Re-record with -UpdateBaseline on a quiet machine; keep per-bench budget overrides only with a reason.",
+                  "Default budget 20 % = SPEC 7.7 (stricter than the 25 % in the AC-096 request; SPEC is authoritative)."
+              ],
+    "benches":  {
+                    "analysis/analyse_570_blocks":  {
+                                                        "mean_ns":  28158710.7,
+                                                        "median_ns":  27547805.6
+                                                    },
+                    "analysis/load_570_blocks":  {
+                                                     "mean_ns":  37159993.6,
+                                                     "median_ns":  36402607.5
+                                                 },
+                    "analysis/load_and_analyse_570_blocks":  {
+                                                                 "mean_ns":  64220850.3,
+                                                                 "median_ns":  61892425
+                                                             },
+                    "hw/replan_50_converged":  {
+                                                   "mean_ns":  512503.8,
+                                                   "median_ns":  525280.7
+                                               },
+                    "hw/validate_and_plan_50_from_empty":  {
+                                                               "mean_ns":  1904980,
+                                                               "median_ns":  1918213.2
+                                                           },
+                    "ir/sd_parse_goldens":  {
+                                                "mean_ns":  734798.4,
+                                                "median_ns":  730630.4
+                                            },
+                    "ir/sd_parse_large_500net":  {
+                                                     "mean_ns":  2180018.9,
+                                                     "median_ns":  2188139.8
+                                                 },
+                    "ir/sd_print_goldens":  {
+                                                "mean_ns":  95707,
+                                                "median_ns":  95613.6
+                                            },
+                    "ir/sd_print_large_500net":  {
+                                                     "mean_ns":  359460.7,
+                                                     "median_ns":  357056.2
+                                                 },
+                    "ir/xml_parse_goldens":  {
+                                                 "mean_ns":  4361951.5,
+                                                 "median_ns":  4219863
+                                             },
+                    "ir/xml_write_goldens":  {
+                                                 "mean_ns":  323662.8,
+                                                 "median_ns":  316598
+                                             },
+                    "mcp/roundtrip_server_info":  {
+                                                      "mean_ns":  481436.9,
+                                                      "median_ns":  401607.8
+                                                  },
+                    "mcp/roundtrip_server_info/p95":  {
+                                                          "p95_ns":  512800,
+                                                          "p50_ns":  371000,
+                                                          "p99_ns":  750300
+                                                      },
+                    "mcp/roundtrip_session_status":  {
+                                                         "mean_ns":  565201.7,
+                                                         "median_ns":  575515.6
+                                                     },
+                    "mcp/roundtrip_session_status/p95":  {
+                                                             "p95_ns":  766900,
+                                                             "p50_ns":  558400,
+                                                             "p99_ns":  989900
+                                                         },
+                    "protocol/envelope_deserialize_500_items":  {
+                                                                    "mean_ns":  286156.7,
+                                                                    "median_ns":  289957.4
+                                                                },
+                    "protocol/envelope_deserialize_small":  {
+                                                                "mean_ns":  1386.1,
+                                                                "median_ns":  1356.9
+                                                            },
+                    "protocol/envelope_serialize_500_items":  {
+                                                                  "mean_ns":  51124.4,
+                                                                  "median_ns":  48796.6
+                                                              },
+                    "protocol/envelope_serialize_small":  {
+                                                              "mean_ns":  374.8,
+                                                              "median_ns":  367
+                                                          }
+                }
+}

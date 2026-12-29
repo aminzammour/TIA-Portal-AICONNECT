@@ -1,0 +1,46 @@
+{
+  "$defs": {
+    "ConstantInfo": {
+      "description": "A user constant of a tag table.",
+      "properties": {
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "datatype": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "description": "Value as literal text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "datatype",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`tags.list_constants` result (sorted by name).",
+  "properties": {
+    "constants": {
+      "items": {
+        "$ref": "#/$defs/ConstantInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "constants"
+  ],
+  "title": "ListConstantsResult",
+  "type": "object"
+}

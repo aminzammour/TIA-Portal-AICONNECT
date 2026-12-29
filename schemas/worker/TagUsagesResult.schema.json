@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "TagUsage": {
+      "description": "One usage of a tag.",
+      "properties": {
+        "location": {
+          "description": "Location inside the object as reported by TIA (e.g. network / line), when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Object that uses the tag (block path).",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "XrefSource": {
+      "description": "Where cross-reference data came from.",
+      "oneOf": [
+        {
+          "const": "openness_xref",
+          "description": "Openness cross-references.",
+          "type": "string"
+        },
+        {
+          "const": "unavailable",
+          "description": "Cross-references are not available: the usage list is empty and says nothing.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`xref.tag_usages` result (usages sorted by path).",
+  "properties": {
+    "source": {
+      "$ref": "#/$defs/XrefSource"
+    },
+    "usages": {
+      "items": {
+        "$ref": "#/$defs/TagUsage"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "usages",
+    "source"
+  ],
+  "title": "TagUsagesResult",
+  "type": "object"
+}

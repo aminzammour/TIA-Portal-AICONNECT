@@ -1,0 +1,21 @@
+description = "Add on Real (in1, in2 -> out), EN from a contact"
+instructions = ["Add"]
+expected = "pass"
+source = "real V21 corpus Add form; SrcType value Real by analogy"
+
+[interface]
+input = ["go : Bool", "x : Real", "y : Real"]
+output = ["z : Real"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    Contact( #go )
+    { S7_Templates := "SrcType := Real" }
+    Add(
+        in1 := #x,
+        in2 := #y,
+        out => #z
+    )
+END_RUNG
+"""

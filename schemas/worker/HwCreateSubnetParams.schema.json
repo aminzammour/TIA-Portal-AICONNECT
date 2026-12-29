@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`hw.create_subnet` params: `Project.Subnets.Create(type_identifier, name)`.",
+  "properties": {
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string"
+    },
+    "type_identifier": {
+      "default": "System:Subnet.Ethernet",
+      "description": "`System:Subnet.Ethernet` (default), `System:Subnet.Profibus`, `System:Subnet.Mpi`, `System:Subnet.Asi`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "title": "HwCreateSubnetParams",
+  "type": "object"
+}

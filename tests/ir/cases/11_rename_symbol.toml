@@ -1,0 +1,14 @@
+description = "rename_symbol: block-local rename of input a (member and every #a reference)"
+expected = "pass"
+source = "tests/golden/lad/67_multi_network.xml (a1 used in two networks)"
+start = { golden = "lad/67_multi_network" }
+
+[[ops]]
+op = "rename_symbol"
+from = "a1"
+to = "startSignal"
+
+[expect]
+members = ["Input.startSignal : Bool"]
+absent_members = ["Input.a1"]
+contains = ["<Component Name=\"startSignal\" />"]

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`blocks.list` params.",
+  "properties": {
+    "cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group": {
+      "description": "Full path of a block group to restrict the listing to.",
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "plc": {
+      "description": "PLC software name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plc"
+  ],
+  "title": "BlocksListParams",
+  "type": "object"
+}

@@ -1,0 +1,180 @@
+{
+  "$defs": {
+    "CompileListing": {
+      "description": "How complete the `messages` of a compile result are.",
+      "properties": {
+        "depth_limited": {
+          "description": "Messages nested deeper than the worker reads were not looked at (not counted in `total`).",
+          "type": "boolean"
+        },
+        "filter": {
+          "$ref": "#/$defs/CompileSeverityFilter",
+          "description": "Filter applied to the list."
+        },
+        "listed": {
+          "$ref": "#/$defs/SeverityCounts",
+          "description": "Messages in `messages`, per severity."
+        },
+        "max": {
+          "description": "Upper bound of listed messages for this result.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "$ref": "#/$defs/SeverityCounts",
+          "description": "Messages found in TIA's result tree, per severity (TIA's own `errors` / `warnings` counts of the\nresult may differ from these: they are kept as TIA reports them)."
+        },
+        "truncated": {
+          "description": "The list omits messages the filter admits (`listed` < `total` for an admitted severity), or\nnesting deeper than the worker reads was not looked at (`depth_limited`).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "truncated",
+        "max",
+        "filter",
+        "listed",
+        "total"
+      ],
+      "type": "object"
+    },
+    "CompileMessage": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "line": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Object the message refers to (raw string: TIA may report non-addressable locations).",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "path",
+        "severity",
+        "description"
+      ],
+      "type": "object"
+    },
+    "CompileSeverityFilter": {
+      "description": "Which compile messages are listed (`plc.compile` `severity`); the others are only counted.",
+      "oneOf": [
+        {
+          "const": "error",
+          "description": "Errors only.",
+          "type": "string"
+        },
+        {
+          "const": "warning",
+          "description": "Errors and warnings.",
+          "type": "string"
+        },
+        {
+          "const": "all",
+          "description": "Every message (default).",
+          "type": "string"
+        }
+      ]
+    },
+    "CompileState": {
+      "description": "Overall compile state.",
+      "enum": [
+        "success",
+        "warning",
+        "error"
+      ],
+      "type": "string"
+    },
+    "Severity": {
+      "description": "Diagnostic / message severity.",
+      "enum": [
+        "error",
+        "warning",
+        "info"
+      ],
+      "type": "string"
+    },
+    "SeverityCounts": {
+      "description": "Message counts per severity.",
+      "properties": {
+        "error": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "info": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warning": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "error",
+        "warning",
+        "info"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`plc.compile` result.",
+  "properties": {
+    "errors": {
+      "description": "TIA's error count of the result.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "listing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CompileListing"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How complete `messages` is: per-severity totals and listed counts, the explicit truncation signal.\nAbsent from workers older than 2026-12-15 and from results built from source-generation errors."
+    },
+    "messages": {
+      "description": "Bounded list (see `listing`).",
+      "items": {
+        "$ref": "#/$defs/CompileMessage"
+      },
+      "type": "array"
+    },
+    "state": {
+      "$ref": "#/$defs/CompileState"
+    },
+    "warnings": {
+      "description": "TIA's warning count of the result.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "state",
+    "errors",
+    "warnings",
+    "messages"
+  ],
+  "title": "CompileResult",
+  "type": "object"
+}

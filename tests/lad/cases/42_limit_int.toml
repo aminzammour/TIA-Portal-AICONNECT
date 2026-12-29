@@ -1,0 +1,24 @@
+description = "Limit an Int between two bounds"
+instructions = ["Limit"]
+expected = "pass"
+source = "real V21 corpus (customer project, local only, anonymised): multi-line pragma S7_Templates := \"value_type := Int\" + Limit( min, in, max, out ); real V21 run 20261208-111550-lad1: TIA adds S7_GenerateENO := \"TRUE\" to the Limit pragma"
+
+[interface]
+input = ["x : Int"]
+output = ["y : Int"]
+
+[[network]]
+lad = """
+RUNG wire#powerrail
+    {
+        S7_Templates := "value_type := Int";
+        S7_GenerateENO := "TRUE"
+    }
+    Limit(
+        min := 0,
+        in := #x,
+        max := 31,
+        out => #y
+    )
+END_RUNG
+"""
